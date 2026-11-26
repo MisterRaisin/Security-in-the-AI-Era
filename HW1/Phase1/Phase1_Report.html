@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1 – Saleor Reconnaissance</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#57606a; --line:#d0d7de; --bg:#ffffff; --soft:#f6f8fa; --acc:#0b5cad; --warn:#9a3412; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 34px 0 10px; padding-bottom: 4px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 15.5px; margin: 22px 0 8px; color: var(--acc); }
+  p, li { margin: 6px 0; }
+  .meta { color: var(--muted); margin: 2px 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12.5px; background: var(--soft); padding: 1px 4px; border-radius: 3px; }
+  .tbl { overflow-x: auto; margin: 8px 0 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: var(--soft); }
+  table.kv td:first-child { width: 170px; font-weight: 600; background: var(--soft); }
+  .note { border-left: 4px solid var(--acc); background: #eef5fc; padding: 8px 12px; margin: 12px 0; }
+  .lead { border-left: 4px solid var(--warn); background: #fff4ed; padding: 8px 12px; margin: 12px 0; }
+  figure { margin: 12px 0; }
+  figcaption { color: var(--muted); font-size: 12.5px; text-align: center; }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; }
+  .tag { display:inline-block; font-size: 11.5px; padding: 0 6px; border-radius: 10px; background:#e7eefb; color:#0b5cad; margin-left:4px; }
+  @media print {
+    main { max-width: none; padding: 0; }
+    h2 { break-after: avoid; }
+    .flow, table, figure { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Phase 1: Application Reconnaissance &amp; Attack-Surface Identification</h1>
+<p class="meta"><b>Application:</b> Saleor Commerce 3.23.50, commit <code>441357f16bac9cf38005b9447508a7cdfb80cc72</code> (the 3.23.50 release). All phases use this exact commit.</p>
+<p class="meta"><b>Scope:</b> Injection &amp; XSS only, in the 4 approved components: C1 product search · C2 EditorJS rich content · C3 order search/customer filter · C4 product attribute values</p>
+<p class="meta"><b>Environment:</b> local Docker instance only (<code>docker-compose.local.yml</code>), plus the official dashboard <code>saleor-dashboard</code> 3.23.46 (pinned image <code>ghcr.io/saleor/saleor-dashboard:3.23.46</code>) at <code>http://localhost:9000/dashboard/</code>. Data seeded with <code>populatedb</code> (29 products, 20 orders).</p>
+<p class="meta"><b>Local modifications:</b> no changes to application code. The only file we added is <code>docker-compose.local.yml</code>.</p>
+
+<h2>3.1 Application Architecture</h2>
+
+<div class="tbl"><table>
+<tr><th>Layer</th><th>Technology / version (verified in the running container)</th><th>Role</th></tr>
+<tr><td>Language</td><td>Python 3.12.16</td><td></td></tr>
+<tr><td>Web framework</td><td>Django 5.2.19</td><td>ORM, settings, URL routing (<code>saleor/urls.py</code>)</td></tr>
+<tr><td>API</td><td>GraphQL: graphene 2.1.9, graphql-core 2.3.2</td><td>Single endpoint <code>POST /graphql/</code> (<code>saleor/graphql/views.py:162</code>). All in-scope reads and writes go through it.</td></tr>
+<tr><td>ASGI server</td><td>Uvicorn 0.52.1</td><td>Serves <code>saleor.asgi:application</code> on port 8000</td></tr>
+<tr><td>Database</td><td>PostgreSQL 15.20</td><td>Relational data, plus full-text <code>search_vector</code> (tsvector) on Product and Order</td></tr>
+<tr><td>Async workers</td><td>Celery 5.6.3, Redis 7 (broker and cache)</td><td>Search-index updates, emails, webhooks</td></tr>
+<tr><td>HTML sanitizer</td><td>nh3 0.3.2 (Rust <i>ammonia</i>)</td><td>Cleans EditorJS text (<code>saleor/core/editorjs/cleaners.py:107</code>)</td></tr>
+<tr><td>Input schema</td><td>pydantic 2.13.4</td><td>EditorJS document models (<code>saleor/core/editorjs/models.py</code>)</td></tr>
+<tr><td>Email templating</td><td>pybars3 0.9.7 (Handlebars)</td><td>Order and account emails (<code>saleor/plugins/email_common.py:227</code>)</td></tr>
+<tr><td>Frontend</td><td><b>None in this repository.</b> Saleor is headless. Dashboard and storefront are separate React apps.</td><td></td></tr>
+<tr><td>Dashboard (test environment)</td><td>saleor-dashboard 3.23.46, image <code>ghcr.io/saleor/saleor-dashboard:3.23.46</code></td><td>Renders stored content in a browser; used to confirm stored XSS</td></tr>
+</table></div>
+
+<p><b>Installation:</b> <code>docker compose -f docker-compose.local.yml build</code>, then <code>run --rm api python3 manage.py migrate</code>, then <code>run --rm api python3 manage.py populatedb --createsuperuser</code>, then <code>up -d</code>. The API is at <code>http://localhost:8000/graphql/</code> and the dashboard at <code>http://localhost:9000/dashboard/</code>.</p>
+
+<h3>Architecture diagram</h3>
+<figure>
+<div class="tbl">
+<svg viewBox="0 0 960 430" width="100%" role="img" aria-label="Saleor architecture diagram">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker>
+  </defs>
+  <!-- clients -->
+  <rect x="10" y="30" width="170" height="220" rx="8" fill="#fff4ed" stroke="#9a3412" stroke-dasharray="5 4"/>
+  <text x="95" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">Untrusted clients</text>
+  <rect x="25" y="80" width="140" height="60" rx="6" fill="#fff" stroke="#9a3412"/>
+  <text x="95" y="105" text-anchor="middle" font-size="12">Anonymous customer</text>
+  <text x="95" y="122" text-anchor="middle" font-size="11" fill="#57606a">storefront / curl</text>
+  <rect x="25" y="170" width="140" height="60" rx="6" fill="#fff" stroke="#9a3412"/>
+  <text x="95" y="195" text-anchor="middle" font-size="12">Staff user / App</text>
+  <text x="95" y="212" text-anchor="middle" font-size="11" fill="#57606a">dashboard, token</text>
+  <rect x="25" y="300" width="140" height="70" rx="6" fill="#fff" stroke="#57606a"/>
+  <text x="95" y="322" text-anchor="middle" font-size="12">HTML renderers</text>
+  <text x="95" y="339" text-anchor="middle" font-size="11" fill="#57606a">dashboard, storefront,</text>
+  <text x="95" y="354" text-anchor="middle" font-size="11" fill="#57606a">email clients</text>
+
+  <!-- API container -->
+  <rect x="220" y="20" width="520" height="300" rx="8" fill="#eef5fc" stroke="#0b5cad"/>
+  <text x="480" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#0b5cad">Saleor backend: api (Uvicorn + Django) and worker (Celery)</text>
+  <rect x="240" y="120" width="120" height="60" rx="6" fill="#fff" stroke="#0b5cad"/>
+  <text x="300" y="145" text-anchor="middle" font-size="12" font-weight="600">GraphQLView</text>
+  <text x="300" y="162" text-anchor="middle" font-size="11" fill="#57606a">POST /graphql/</text>
+
+  <rect x="400" y="60" width="140" height="50" rx="6" fill="#fff" stroke="#0b5cad"/>
+  <text x="470" y="82" text-anchor="middle" font-size="12">Query resolvers</text>
+  <text x="470" y="98" text-anchor="middle" font-size="11" fill="#57606a">products / orders</text>
+  <rect x="580" y="60" width="140" height="50" rx="6" fill="#fff" stroke="#0b5cad"/>
+  <text x="650" y="82" text-anchor="middle" font-size="12">Filters + search.py</text>
+  <text x="650" y="98" text-anchor="middle" font-size="11" fill="#57606a">raw tsquery · ILIKE</text>
+
+  <rect x="400" y="150" width="140" height="50" rx="6" fill="#fff" stroke="#0b5cad"/>
+  <text x="470" y="172" text-anchor="middle" font-size="12">Mutations</text>
+  <text x="470" y="188" text-anchor="middle" font-size="11" fill="#57606a">product/page/checkout</text>
+  <rect x="580" y="130" width="140" height="44" rx="6" fill="#fff" stroke="#0b5cad"/>
+  <text x="650" y="150" text-anchor="middle" font-size="12">EditorJS cleaner</text>
+  <text x="650" y="165" text-anchor="middle" font-size="11" fill="#57606a">pydantic + nh3</text>
+  <rect x="580" y="186" width="140" height="44" rx="6" fill="#fff" stroke="#0b5cad"/>
+  <text x="650" y="206" text-anchor="middle" font-size="12">Attribute handlers</text>
+  <text x="650" y="221" text-anchor="middle" font-size="11" fill="#57606a">PlainText (raw) / RichText</text>
+
+  <rect x="400" y="245" width="320" height="55" rx="6" fill="#fff" stroke="#0b5cad"/>
+  <text x="560" y="268" text-anchor="middle" font-size="12">Email plugins (pybars templates)</text>
+  <text x="560" y="285" text-anchor="middle" font-size="11" fill="#57606a">run in Celery worker · format_address helper</text>
+
+  <!-- data stores -->
+  <rect x="790" y="70" width="155" height="90" rx="10" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="867" y="105" text-anchor="middle" font-size="12" font-weight="600">PostgreSQL 15</text>
+  <text x="867" y="122" text-anchor="middle" font-size="11" fill="#57606a">tables + tsvector</text>
+  <rect x="790" y="200" width="155" height="50" rx="10" fill="#f6f8fa" stroke="#57606a"/>
+  <text x="867" y="230" text-anchor="middle" font-size="12">Redis · Celery broker</text>
+
+  <!-- arrows -->
+  <line x1="165" y1="110" x2="238" y2="140" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="165" y1="200" x2="238" y2="160" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="360" y1="140" x2="398" y2="90" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="360" y1="160" x2="398" y2="175" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="540" y1="85" x2="578" y2="85" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="540" y1="170" x2="578" y2="155" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="540" y1="180" x2="578" y2="205" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="720" y1="85" x2="788" y2="105" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="720" y1="150" x2="788" y2="125" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="720" y1="205" x2="788" y2="140" stroke="#57606a" marker-end="url(#ar)"/>
+  <line x1="867" y1="250" x2="725" y2="270" stroke="#57606a" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+  <path d="M240 175 Q200 340 167 335" fill="none" stroke="#0b5cad" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="196" y="270" font-size="10.5" fill="#0b5cad" transform="rotate(-70 196 270)">JSON responses</text>
+  <path d="M400 290 Q300 380 167 355" fill="none" stroke="#9a3412" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="290" y="372" font-size="10.5" fill="#9a3412">HTML email</text>
+</svg>
+</div>
+<figcaption>Figure 1: Request and data flow. Orange marks untrusted input. Blue and orange arrows into "HTML renderers" are where stored data can reach a browser or email context.</figcaption>
+</figure>
+
+<div class="note"><b>Key observation:</b> the backend does not render stored content as HTML pages, apart from emails and the GraphQL Playground page. The injection sinks are inside the backend (ORM and raw full-text queries). For XSS, we check whether the backend sanitizer is sound (EditorJS), which fields are stored raw (plainText, name), and whether a server-side renderer (pybars emails) outputs data without encoding.</div>
+
+<h2>3.2 Relevant Components and Endpoints</h2>
+<div class="tbl"><table>
+<tr><th>ID</th><th>Component</th><th>GraphQL operation(s)</th><th>Privilege</th><th>Key code</th></tr>
+<tr><td>C1</td><td>Product search &amp; filtering</td><td><code>products(search:)</code>, <code>products(filter:{search})</code>, <code>productVariants(search:)</code></td><td>None (public; <code>channel</code> falls back to the default channel)</td><td><code>graphql/product/schema.py:511,609</code>, <code>graphql/product/filters/product.py:143</code>, <code>core/search.py:144</code></td></tr>
+<tr><td>C2</td><td>Rich content (EditorJS)</td><td><code>pageCreate/Update(input:{content})</code>, <code>productCreate/Update(input:{description})</code></td><td>MANAGE_PAGES / MANAGE_PRODUCTS</td><td><code>core/db/fields.py:25</code>, <code>core/editorjs/models.py</code>, <code>core/editorjs/cleaners.py:23,102</code></td></tr>
+<tr><td>C3</td><td>Order search &amp; customer filter</td><td><code>orders(search:)</code>, <code>orders(filter:{search, customer})</code>, <code>draftOrders(filter:{customer})</code></td><td>MANAGE_ORDERS (data comes from anonymous checkout)</td><td><code>graphql/order/schema.py:239</code>, <code>graphql/order/filters.py:136-185</code>, <code>core/db/filters.py:4</code></td></tr>
+<tr><td>C4</td><td>Product attribute values</td><td><code>productCreate/Update(input:{attributes:[{plainText, richText, file}]})</code></td><td>MANAGE_PRODUCTS</td><td><code>graphql/attribute/utils/type_handlers.py:495,655,677</code>, <code>attribute/models/base.py:391-402</code></td></tr>
+</table></div>
+
+<h2>3.3 User-Controlled Inputs</h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>Input</th><th>Source</th><th>Component / endpoint</th><th>How it is processed</th></tr>
+<tr><td>I1</td><td><code>search</code></td><td>GraphQL query argument (JSON body)</td><td>C1 <code>products(search:)</code>, <code>productVariants(search:)</code></td><td><code>prefix_search()</code> tokenizes the value and builds a <b>raw tsquery string</b> for <code>to_tsquery()</code></td></tr>
+<tr><td>I2</td><td><code>filter.search</code></td><td>GraphQL input object</td><td>C1 <code>products(filter:{search})</code> (deprecated <code>filter</code> input)</td><td><code>filter_search()</code> calls <code>prefix_search()</code>, the same path as I1</td></tr>
+<tr><td>I3</td><td><code>filter.search</code> / <code>search</code></td><td>GraphQL input / argument</td><td>C3 <code>orders</code>, <code>draftOrders</code></td><td><code>prefix_search()</code> over <code>Order.search_vector</code></td></tr>
+<tr><td>I4</td><td><code>filter.customer</code></td><td>GraphQL input object</td><td>C3 <code>orders</code>, <code>draftOrders</code></td><td><code>filter_customer()</code>: <code>iexact</code> email, or a full-name split, or the custom <code>ILIKE</code> lookup</td></tr>
+<tr><td>I5</td><td><code>email</code> (checkout)</td><td>Mutation input, anonymous</td><td>C3 source: <code>checkoutCreate</code>, then <code>checkoutComplete</code></td><td>Stored as <code>Order.user_email</code>, indexed in <code>search_vector</code>, shown to staff</td></tr>
+<tr><td>I6</td><td><code>shippingAddress</code>/<code>billingAddress</code> fields</td><td>Mutation input, anonymous</td><td>C3 source: checkout</td><td>Stored in <code>Address</code> and copied to the order. Rendered in emails by <code>format_address</code></td></tr>
+<tr><td>I7</td><td><code>content</code> (EditorJS JSON)</td><td>Mutation input (<code>JSONString</code>)</td><td>C2 <code>pageCreate/Update</code></td><td>pydantic validation, nh3 cleaning, URL-scheme allow-list, then JSONB</td></tr>
+<tr><td>I8</td><td><code>description</code> (EditorJS JSON)</td><td>Mutation input</td><td>C2 <code>productCreate/Update</code></td><td>Same <code>SanitizedJSONField</code> chain as I7</td></tr>
+<tr><td>I9</td><td><code>name</code> (product)</td><td>Mutation input</td><td>C2/C4 <code>productCreate/Update</code></td><td>Stored verbatim (<code>CharField</code>). Returned as a JSON string. Indexed for search</td></tr>
+<tr><td>I10</td><td><code>attributes[].plainText</code></td><td>Mutation input</td><td>C4 <code>productUpdate</code></td><td><code>PlainTextAttributeHandler</code> stores it <b>verbatim</b> in <code>plain_text</code> and the first 200 characters in <code>name</code></td></tr>
+<tr><td>I11</td><td><code>attributes[].richText</code></td><td>Mutation input</td><td>C4 <code>productUpdate</code></td><td><code>RichTextAttributeHandler</code>, then <code>SanitizedJSONField</code> (as I7)</td></tr>
+<tr><td>I12</td><td><code>attributes[].file</code> (file URL)</td><td>Mutation input</td><td>C4 <code>productUpdate</code></td><td>Must <code>startswith(storage_root_url)</code>. Every match of the root URL is then removed with <code>re.sub</code> (<code>type_handlers.py:506-513</code>), and the remainder is stored in <code>file_url</code></td></tr>
+</table></div>
+
+<h2>3.4 Potential Source-to-Sink Flows</h2>
+
+<div class="flow">
+<h3>F1: Product search, then raw PostgreSQL tsquery <span class="tag">C1 · Injection</span></h3>
+<div class="tbl"><table class="kv">
+<tr><td>Source</td><td><code>products(search:)</code>: <code>graphql/product/schema.py:515</code>. <code>productVariants(search:)</code>: <code>schema.py:616</code> → <code>:627</code>. <code>filter.search</code>: <code>graphql/product/filters/product.py:143</code> → <code>product_helpers.py:342</code></td></tr>
+<tr><td>Processing</td><td><code>core/search.py:159</code> <code>strip_accents</code>, then <code>:161</code> <code>parse_search_query</code>, then <code>:106</code> <code>_tokenize</code>, then <code>:22</code> <code>_sanitize_word</code> (regex <code>[()&amp;|!:&lt;&gt;'*]</code> replaced by a space). Then <code>:126</code> <code>f"{neg}{token['word']}:*"</code> concatenates the tokens into a query string</td></tr>
+<tr><td>Sink</td><td><code>core/search.py:168</code> <code>SearchQuery(parsed_query, search_type="raw")</code>, then <code>:173</code> <code>filter(search_vector=…)</code>, which becomes SQL <code>to_tsquery(%s::regconfig, %s)</code></td></tr>
+<tr><td>Existing controls</td><td>(1) The tsquery string is a <b>bound SQL parameter</b>. Verified: <code>to_tsquery(%s::regconfig, %s)</code> with params <code>('simple', 'x:* | 1=1--:*')</code>. (2) Metacharacter removal in <code>_sanitize_word</code>.</td></tr>
+<tr><td>Why investigate</td><td>SQL injection looks unlikely, but input is still concatenated into a <b>second query language</b> (tsquery). <code>_sanitize_word</code> does <b>not</b> remove the backslash. A preliminary probe showed that <code>a\</code> becomes <code>a\:*</code>, which PostgreSQL parses as <code>'a'</code> instead of <code>'a':*</code>, so the operator semantics change. We need to determine whether other characters can change query structure or cause DB errors (HTTP 500 / DoS).</td></tr>
+</table></div>
+</div>
+
+<div class="flow">
+<h3>F2: Order customer filter, then ILIKE <span class="tag">C3 · Injection</span></h3>
+<div class="tbl"><table class="kv">
+<tr><td>Source</td><td><code>orders(filter:{customer})</code>: <code>graphql/order/filters.py:395</code></td></tr>
+<tr><td>Processing</td><td><code>filter_customer</code> <code>:163</code>: valid email uses <code>iexact</code> (<code>:169</code>). Otherwise <code>_filter_by_customer_full_name</code> <code>:143</code>: a value containing a space is matched with <code>iexact</code> against <code>FlatConcat</code> (<code>:149-158</code>); a value without a space falls back to <code>_filter_customer_by_email_first_or_last_name</code> <code>:134</code>, which uses <code>__ilike</code></td></tr>
+<tr><td>Sink</td><td>Custom lookup <code>core/db/filters.py:7-11</code>: <code>f"{lhs} ILIKE {rhs}"</code>. Registered for all <code>CharField</code>/<code>TextField</code> in <code>core/apps.py:17-18</code></td></tr>
+<tr><td>Existing controls</td><td><code>rhs</code> comes from Django's <code>IContains.process_rhs</code>, so it is a <code>%s</code> placeholder. Verified SQL: <code>"user_email" ILIKE %s</code> with param <code>'%50\\%\\_off%'</code>, so wildcards are escaped and the value is bound.</td></tr>
+<tr><td>Why investigate</td><td>The lookup builds SQL with an f-string. That is the classic pattern SAST tools and LLMs flag. We must confirm that no path (bilateral transforms, <code>F()</code> expressions, other <code>__ilike</code> users in the checkout, giftcard, product and other filter modules) passes non-parameterized <code>rhs</code>.</td></tr>
+</table></div>
+</div>
+
+<div class="flow">
+<h3>F3: Anonymous checkout data, then order search and staff views <span class="tag">C3 · Injection / Stored XSS</span></h3>
+<div class="tbl"><table class="kv">
+<tr><td>Source</td><td><code>checkoutCreate(input:{email, shippingAddress{…}})</code> (anonymous), then <code>checkoutComplete</code>, which creates an <code>Order</code></td></tr>
+<tr><td>Processing</td><td><code>order/search.py:23</code> <code>prepare_order_search_vector_value</code> indexes email, names and addresses. Staff query them via <code>orders(search:)</code> (<code>graphql/order/schema.py:246</code>, which calls <code>prefix_search</code>, the F1 sink)</td></tr>
+<tr><td>Sink</td><td>(a) <code>to_tsquery</code> via F1. (b) The GraphQL <code>Order</code> JSON, rendered by the dashboard.</td></tr>
+<tr><td>Existing controls</td><td>Same as F1. JSON output, so encoding is the consumer's responsibility.</td></tr>
+<tr><td>Why investigate</td><td>This is the only path where a <b>low-privilege (anonymous)</b> attacker plants data that <b>high-privilege staff</b> later process. The anonymous attacker controls only stored values (shown to staff in the dashboard and in emails, F6). The search input itself requires <code>MANAGE_ORDERS</code>, so injection into the order search needs a staff attacker.</td></tr>
+</table></div>
+</div>
+
+<div class="flow">
+<h3>F4: EditorJS content, then the sanitizer, then the DB, then the renderer <span class="tag">C2 · Stored XSS</span></h3>
+<div class="tbl"><table class="kv">
+<tr><td>Source</td><td><code>pageCreate(input:{content})</code> <code>graphql/page/mutations/page_create.py:30</code>. <code>productCreate(input:{description})</code> <code>graphql/product/mutations/product/product_create.py:46</code></td></tr>
+<tr><td>Processing</td><td><code>SanitizedJSONField.get_db_prep_save</code> (<code>core/db/fields.py:25-31</code>), then <code>clean_editorjs</code> (<code>converters.py:43</code>), then <code>parse_editorjs</code>, which runs <code>EditorJSDocumentModel.model_validate</code> (<code>converters.py:27</code>; model at <code>models.py:499</code>). <code>extra="ignore"</code> (<code>models.py:52</code>). <code>Text</code> fields go through nh3 <code>_clean_text</code> (<code>cleaners.py:102-113</code>) and <code>URL</code> fields through <code>_clean_url_value</code> (<code>cleaners.py:23-62</code>)</td></tr>
+<tr><td>Sink</td><td>JSONB (<code>page/models.py:34</code>, <code>product/models.py:192</code>), returned as <code>JSONString</code>, rendered by the dashboard or storefront EditorJS renderer</td></tr>
+<tr><td>Existing controls</td><td>nh3 allow-list. URL-scheme allow-list. Unknown block types rejected. Extra fields dropped. Preliminary probe: <code>&lt;img onerror&gt;</code>, <code>&lt;script&gt;</code>, <code>javascript:</code> href and embed, extra field and unknown block were all neutralized or rejected.</td></tr>
+<tr><td>Why investigate</td><td>Edge cases: block fields that may bypass the annotated validators (table content, list <code>meta</code>, image <code>file.url</code>), env-widened allow-lists (<code>EDITOR_JS_ALLOWED_ATTRIBUTES</code>), and how the renderer treats the HTML that nh3 allows.</td></tr>
+</table></div>
+</div>
+
+<div class="flow">
+<h3>F5: Attribute plainText / product name, stored raw <span class="tag">C4 · Stored XSS</span></h3>
+<div class="tbl"><table class="kv">
+<tr><td>Source</td><td><code>productUpdate(input:{attributes:[{id, plainText}]})</code>. Input type <code>graphql/attribute/types.py:695</code></td></tr>
+<tr><td>Processing</td><td><code>HANDLER_MAPPING</code> (<code>attribute_assignment.py:63-76</code>), then <code>PlainTextAttributeHandler.pre_save_value</code> (<code>type_handlers.py:665-674</code>), which sets <code>plain_text = input</code> and <code>name = safe_truncate(input, 200)</code>. <b>No sanitization</b>. By contrast, the rich-text handler (<code>:688-697</code>) writes to a <code>SanitizedJSONField</code>, which is cleaned at save time</td></tr>
+<tr><td>Sink</td><td><code>AttributeValue.plain_text</code>/<code>name</code> (<code>attribute/models/base.py:392,402</code>), exposed by <code>graphql/attribute/types.py:149-168</code>, then rendered by a consumer (in our environment, the dashboard)</td></tr>
+<tr><td>Existing controls</td><td>None server-side. Output encoding is delegated to consumers.</td></tr>
+<tr><td>Why investigate</td><td>Exploitability depends on rendering. We need to check whether any server-side renderer (emails, see F6) or a common consumer inserts it as HTML, and whether the asymmetry with the sanitized rich-text path is intentional.</td></tr>
+</table></div>
+</div>
+
+<div class="flow">
+<h3>F6: Order address, then the email <code>format_address</code> helper <span class="tag">C3 downstream · HTML injection / XSS in email</span></h3>
+<div class="tbl"><table class="kv">
+<tr><td>Source</td><td>Checkout or account address fields (<code>firstName</code>, <code>lastName</code>, <code>streetAddress1</code>…), set anonymously. Model <code>account/models.py:64-67</code> (<code>CharField</code>)</td></tr>
+<tr><td>Processing</td><td>Order confirmation, then Celery tasks <code>plugins/user_email/tasks.py:170</code> and <code>plugins/admin_email/tasks.py:61</code>, then <code>email_common.py:227-237</code> (pybars compile and render)</td></tr>
+<tr><td>Sink</td><td><code>{{format_address order.billing_address}}</code> / <code>{{format_address order.shipping_address}}</code> in <code>user_email/…/confirm_order.html:266,273</code> and <code>admin_email/…/staff_confirm_order.html:332,339</code>. The helper <code>email_common.py:127-139</code> returns <code>pybars.strlist(["&lt;br&gt;".join(address_lines)])</code></td></tr>
+<tr><td>Existing controls</td><td>Handlebars escapes plain variables, but a helper returning <code>strlist</code> is emitted <b>unescaped</b>. Probe: <code>{{a.first_name}}</code> gives <code>&amp;lt;i&amp;gt;PROBE…</code>, while <code>{{format_address a}}</code> gives <code>&lt;i&gt;PROBE&lt;/i&gt; L&lt;br&gt;…</code>. Address validation (<code>graphql/account/i18n.py:157</code>) applies country-specific format rules; it does not visibly filter HTML characters.</td></tr>
+<tr><td>Why investigate</td><td>Customer-controlled text appears to reach an HTML email (including the <b>staff</b> notification) without encoding. We will verify end to end with a local SMTP catcher and assess impact. Email clients usually block scripts, so HTML or phishing injection is more likely than JS execution.</td></tr>
+</table></div>
+</div>
+
+<h2>3.5 Initial Explanation of the Attack Surface</h2>
+<p><b>Injection.</b> Saleor uses the Django ORM almost exclusively. A search of non-test code for <code>cursor.execute</code>, <code>.raw(</code>, <code>.extra(</code>, <code>RawSQL</code> and <code>subprocess</code> found only constant or internally generated SQL (sequences, advisory locks, migrations, <code>populatedb</code>), none built from request input. The realistic injection surface is where Saleor's own code turns user input into a query language:</p>
+<ol>
+<li>the hand-written <b>tsquery builder</b> (<code>core/search.py</code>, F1/F3). Its output is SQL-parameterized but is itself an interpreted language;</li>
+<li>the custom <b>ILIKE lookup</b> (<code>core/db/filters.py</code>, F2), which uses an f-string around ORM-generated placeholders.</li>
+</ol>
+<p>We found no OS-command, LDAP, XPath or NoSQL sinks in the selected components. Server-side template injection is not expected, because email templates are admin-configured.</p>
+<p><b>XSS.</b> The API returns JSON, so the API itself has <b>no reflected XSS</b>. The Playground template receives only server-built URLs (<code>views.py:182-189</code>), and Django autoescapes them. The remaining surface is <b>stored XSS</b>, with three sanitization profiles:</p>
+<ul>
+<li><b>Sanitized</b>: EditorJS fields (C2, rich-text attributes) go through pydantic + nh3 + a URL allow-list (F4);</li>
+<li><b>Raw by design</b>: product names and plain-text attributes (F5), where safety depends on the consumer;</li>
+<li><b>Server-rendered without encoding</b>: the email <code>format_address</code> helper (F6), our strongest preliminary lead.</li>
+</ul>
+<p><b>Attacker models.</b></p>
+<ul>
+<li>(a) Anonymous user: product search (F1, C1) and checkout data (F3, F6). Only C1 is reachable without permissions.</li>
+<li>(b) Low-privileged staff user or app with <code>MANAGE_PAGES</code> / <code>MANAGE_PRODUCTS</code>: content and attribute fields (F4, F5; C2, C4). The XSS payload targets a higher-privileged staff user who opens the item in the dashboard. Storefront visitors are outside our environment (no storefront).</li>
+<li>(c) Staff user or app with <code>MANAGE_ORDERS</code>: order search and customer filter (F2, F3; C3). The goal is to read data beyond that permission.</li>
+</ul>
+<p><b>Confirmation rule.</b> A stored XSS finding counts as confirmed only when the payload executes in a browser in the dashboard. A sanitizer bypass that does not execute there stays unconfirmed.</p>
+<div class="lead">All flows are <b>candidates for Phases 2–5</b>, not confirmed vulnerabilities.</div>
+
+<h3>Evidence files (<code>Phase1/evidence/</code>)</h3>
+<div class="tbl"><table>
+<tr><th>File</th><th>Purpose</th></tr>
+<tr><td><code>p1_search_and_ilike_sql</code></td><td>tsquery output for sample inputs. SQL and bound parameters for the search and ILIKE filters</td></tr>
+<tr><td><code>p2_tsquery_backslash</code></td><td>Backslash and hyphen edge cases, evaluated by PostgreSQL <code>to_tsquery</code></td></tr>
+<tr><td><code>p3_editorjs_sanitizer</code></td><td><code>clean_editorjs</code> against basic XSS payloads</td></tr>
+<tr><td><code>p4_email_format_address</code></td><td>pybars escaping of a variable compared with the <code>format_address</code> helper</td></tr>
+</table></div>
+<p>Run with: <code>docker exec -i saleor-api-1 python manage.py shell &lt; evidence/&lt;file&gt;.py</code></p>
+
+</main>
+</body>
+</html>

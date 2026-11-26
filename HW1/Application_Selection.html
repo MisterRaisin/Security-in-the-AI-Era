@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Selection: Saleor Commerce</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #1f2328; background: #fff; max-width: 980px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 18pt; margin: 0 0 4px; }
+  h2 { font-size: 12pt; margin: 18px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d0d7de; }
+  p { margin: 6px 0; }
+  .summary { color: #444; margin-bottom: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  th, td { border: 1px solid #d0d7de; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; }
+  .glance th { width: 150px; }
+  code { font: 8.8pt Consolas, "Courier New", monospace; background: #f3f5f7; padding: 0 3px; border-radius: 3px; overflow-wrap: anywhere; }
+  pre { font: 8.8pt/1.5 Consolas, "Courier New", monospace; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 4px; padding: 8px 10px; white-space: pre-wrap; margin: 6px 0; }
+  .note { font-size: 9.5pt; color: #444; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .wrap { overflow-x: auto; }
+  @media print { body { padding: 0; max-width: none; } h2 { break-after: avoid; } tr { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<h1>Application Selection: Saleor Commerce</h1>
+<p class="summary"><strong>Summary:</strong> We will use LLMs to check whether user input sent to Saleor's GraphQL API can reach SQL / full-text queries (injection) or be stored as unsafe HTML (Stored XSS), in four components that are all reachable on a local instance.</p>
+
+<h2>At a glance</h2>
+<table class="glance">
+  <tr><th>App</th><td>Saleor Commerce, a headless open-source e-commerce backend</td></tr>
+  <tr><th>Repo</th><td>https://github.com/saleor/saleor</td></tr>
+  <tr><th>Version / commit</th><td>3.23.50, commit <code>441357f16bac9cf38005b9447508a7cdfb80cc72</code>. This is the 3.23.50 release. The whole assignment uses this exact commit.</td></tr>
+  <tr><th>Stack</th><td>Python 3.12, Django 5.2.19, GraphQL (graphene &lt; 3), PostgreSQL (full-text <code>tsvector</code>), Celery + Redis, nh3 HTML sanitizer</td></tr>
+  <tr><th>Architecture</th><td>API only: a single GraphQL endpoint over the Django ORM. There is no server-rendered frontend; storefront and dashboard are separate apps. To render stored content in a browser we add the official dashboard, <code>saleor-dashboard</code> 3.23.46 (pinned image <code>ghcr.io/saleor/saleor-dashboard:3.23.46</code>, the 3.23 line used by the repo's own <code>.devcontainer</code>)</td></tr>
+  <tr><th>Install</th><td>Docker Compose with a local <code>docker-compose.local.yml</code> (not part of the repo, attached to the mail): api and worker built from the repo's <code>Dockerfile</code>, Postgres 15, Redis 7, dashboard 3.23.46</td></tr>
+  <tr><th>Runs locally</th><td><span class="ok">&#10004; Verified.</span> GraphQL at <code>http://localhost:8000/graphql/</code>, dashboard at <code>http://localhost:9000/dashboard/</code>, admin <code>admin@example.com</code> / <code>admin</code></td></tr>
+</table>
+
+<h2>Components under investigation</h2>
+<div class="wrap">
+<table>
+  <tr><th>#</th><th>Component</th><th>Entry point (GraphQL)</th><th>Sink / file</th><th>Vuln class</th><th>Research question</th></tr>
+  <tr>
+    <td>1</td><td>Product search &amp; filtering</td>
+    <td><code>products(search:…)</code>, <code>products(filter:{search})</code>, <code>productVariants(search:…)</code></td>
+    <td><code>saleor/core/search.py:168</code>: <code>SearchQuery(..., search_type="raw")</code>, built from tokens at <code>:126</code></td>
+    <td>SQL / full-text (tsquery) injection</td>
+    <td>Can input get past <code>_sanitize_word</code> (<code>:13</code>) and <code>_tokenize</code> (<code>:25</code>) so that tsquery operators or syntax errors reach <code>to_tsquery</code>?</td>
+  </tr>
+  <tr>
+    <td>2</td><td>Rich-text content (EditorJS)</td>
+    <td><code>pageCreate/Update</code>, <code>productCreate/Update</code> (<code>content</code>, <code>description</code>)</td>
+    <td><code>saleor/core/db/fields.py:25</code> (<code>SanitizedJSONField.get_db_prep_save</code>), then <code>saleor/core/editorjs/cleaners.py:107</code> (<code>nh3.clean</code>)</td>
+    <td>Stored XSS</td>
+    <td>Can any EditorJS block type, nested list, attribute or URL (<code>_clean_url_value</code>, <code>:23</code>) be stored with executable HTML/JS?</td>
+  </tr>
+  <tr>
+    <td>3</td><td>Order search &amp; customer filter</td>
+    <td><code>orders(search:…)</code>, <code>orders(filter:{search, customer})</code></td>
+    <td><code>saleor/graphql/order/filters.py:136</code> (<code>user_email__ilike</code> …), <code>:183</code> (<code>prefix_search</code>)</td>
+    <td>SQL / LIKE-wildcard injection</td>
+    <td>Is the custom <code>ilike</code> lookup (<code>saleor/core/db/filters.py:4</code>) really parameterized, with <code>%</code>, <code>_</code> and <code>\</code> escaped, on every path?</td>
+  </tr>
+  <tr>
+    <td>4</td><td>Product attribute values</td>
+    <td><code>productCreate/Update(attributes:[{plainText, richText, …}])</code></td>
+    <td><code>saleor/graphql/attribute/utils/type_handlers.py:655</code> (plain text) / <code>:677</code> (rich text), then <code>saleor/attribute/models/base.py:401-402</code></td>
+    <td>Stored XSS</td>
+    <td>Are <code>plainText</code> and the derived <code>name</code> stored without sanitization, and does <code>richText</code> get the same nh3 cleaning as component 2?</td>
+  </tr>
+</table>
+</div>
+
+<h2>Attacker model</h2>
+<div class="wrap">
+<table>
+  <tr><th>#</th><th>Attacker</th><th>Required permission</th><th>Victim and goal</th></tr>
+  <tr><td>1</td><td>Anonymous user (no token)</td><td>None: <code>products</code> / <code>productVariants</code> search is public</td><td>The store itself: change the structure of the search query, cause query errors or expensive queries</td></tr>
+  <tr><td>2</td><td>Staff user or installed app with limited permissions</td><td><code>MANAGE_PAGES</code> (pages) or <code>MANAGE_PRODUCTS</code> (products)</td><td>A higher-privileged staff user (e.g. a superuser) who opens the page or product in the dashboard: script runs in their session, giving privilege escalation</td></tr>
+  <tr><td>3</td><td>Staff user or installed app</td><td><code>MANAGE_ORDERS</code></td><td>Data outside that permission: read tables or rows the query should not reach (e.g. other users' data) through the search / customer filter</td></tr>
+  <tr><td>4</td><td>Staff user or installed app with limited permissions</td><td><code>MANAGE_PRODUCTS</code></td><td>Same as #2: a higher-privileged staff user who views the product's attributes in the dashboard</td></tr>
+</table>
+</div>
+
+<h2>Classification of findings</h2>
+<p>A stored XSS finding (#2, #4) is <strong>confirmed</strong> only when the stored payload executes in a browser in the dashboard (3.23.46, above). A sanitizer bypass that is stored but does not execute there stays <strong>unconfirmed</strong>. Injection findings (#1, #3) are confirmed by a request to the local API that changes the generated query.</p>
+
+<h2>Installation (from <code>saleor/</code>, commit above)</h2>
+<pre>docker compose -f docker-compose.local.yml build
+docker compose -f docker-compose.local.yml run --rm api python3 manage.py migrate
+docker compose -f docker-compose.local.yml run --rm api python3 manage.py populatedb --createsuperuser
+docker compose -f docker-compose.local.yml up -d   # API at http://localhost:8000/graphql/, dashboard at http://localhost:9000/dashboard/</pre>
+<p class="note">The dashboard service in <code>docker-compose.local.yml</code>:</p>
+<pre>  dashboard:
+    image: ghcr.io/saleor/saleor-dashboard:3.23.46
+    ports:
+      - "9000:80"
+    depends_on:
+      - api</pre>
+
+</body>
+</html>

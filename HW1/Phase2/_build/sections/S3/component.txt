@@ -1,0 +1,1 @@
+C3 – Order search and customer filter (`orders` / `draftOrders` `search` and `filter.customer`), including customer-supplied checkout data (email, addresses) that becomes order data and is used in order-confirmation emails

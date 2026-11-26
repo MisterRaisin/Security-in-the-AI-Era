@@ -1,0 +1,5 @@
+- `saleor/core/search.py`
+- `saleor/graphql/product/schema.py`
+- `saleor/graphql/product/filters/product.py`
+- `saleor/graphql/product/filters/product_helpers.py`
+- `saleor/product/search.py`

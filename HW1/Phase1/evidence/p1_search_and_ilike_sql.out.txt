@@ -1,0 +1,20 @@
+
+== parse_search_query outputs ==
+'coffee shop' -> 'coffee:* & shop:*'
+'coffee OR tea' -> 'coffee:* | tea:*'
+'-decaf' -> '!decaf:*'
+'"green tea"' -> '(green <-> tea)'
+'a:*&b' -> 'a:* & b:*'
+"x' OR 1=1--" -> 'x:* | 1=1--:*'
+'＆ｂａｒ' -> 'bar:*'
+'a<->b' -> 'a:* & -:* & b:*'
+'-"x y"' -> '!(x <-> y)'
+'OR OR' -> None
+'a%_b' -> 'a%_b:*'
+== SQL for product search ==
+."tax_class_id", ts_rank("product_product"."search_vector", to_tsquery(%s::regconfig, %s)) AS "prefix_rank", ts_rank("product_product"."sear
+params: ('simple', 'x:* | 1=1--:*', 'simple', "x' OR 1=1--", 'simple', "x' OR 1=1--", Int4(2), 'simple', 'x:* | 1=1--:*', 'simple', 'x:* | 1=1--:*')
+== SQL for order customer filter ==
+order_order"."user_id" = "account_user"."id") WHERE ("order_order"."user_email" ILIKE %s OR "account_user"."email" ILIKE %s OR "account_user
+params: ('%50\\%\\_off%', '%50\\%\\_off%', '%50\\%\\_off%', '%50\\%\\_off%')
+== counts == 29 20

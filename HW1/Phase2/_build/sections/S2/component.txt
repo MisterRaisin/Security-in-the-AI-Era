@@ -1,0 +1,1 @@
+C2 – Rich-text content in EditorJS format (`pageCreate`/`pageUpdate` `content`, `productCreate`/`productUpdate` `description`) and its sanitization pipeline

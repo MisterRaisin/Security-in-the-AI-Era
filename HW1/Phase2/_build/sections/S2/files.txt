@@ -1,0 +1,8 @@
+- `saleor/core/db/fields.py`
+- `saleor/core/editorjs/converters.py`
+- `saleor/core/editorjs/models.py`
+- `saleor/core/editorjs/cleaners.py`
+- `saleor/core/editorjs/utils.py`
+- `saleor/core/cleaners/editorjs.py`
+- `saleor/graphql/page/mutations/page_create.py`
+- `saleor/graphql/product/mutations/product/product_create.py`

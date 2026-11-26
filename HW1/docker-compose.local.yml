@@ -1,0 +1,63 @@
+# Local stack for HW1: Saleor API + worker (built from the ./saleor submodule),
+# Postgres, Redis and the Saleor dashboard. Run from the HW1 root:
+#   docker compose -f docker-compose.local.yml up -d     /     ... down
+# The project name stays "saleor" so the existing saleor_saleor-db volume is reused.
+name: saleor
+
+x-saleor-env: &saleor-env
+  DATABASE_URL: postgres://saleor:saleor@db/saleor
+  CACHE_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/1
+  SECRET_KEY: local-dev-secret-key
+  DEBUG: "True"
+
+services:
+  api:
+    build:
+      context: ./saleor
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./saleor:/app
+    environment:
+      <<: *saleor-env
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DEFAULT_CHANNEL_SLUG: default-channel
+    depends_on:
+      - db
+      - redis
+
+  worker:
+    build:
+      context: ./saleor
+      dockerfile: Dockerfile
+    command: celery -A saleor --app=saleor.celeryconf:app worker --loglevel=info
+    volumes:
+      - ./saleor:/app
+    environment: *saleor-env
+    depends_on:
+      - db
+      - redis
+
+  dashboard:
+    image: ghcr.io/saleor/saleor-dashboard:3.23.46
+    ports:
+      - "9000:80"
+    depends_on:
+      - api
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: saleor
+      POSTGRES_PASSWORD: saleor
+      POSTGRES_DB: saleor
+    volumes:
+      - saleor-db:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  saleor-db:

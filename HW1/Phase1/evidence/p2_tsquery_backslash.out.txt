@@ -1,0 +1,7 @@
+
+'a\\' | tsquery: 'a\\:*' | pg: "'a'"
+'\\&' | tsquery: '\\:*' | pg: ''
+'a\\ b' | tsquery: 'a\\:* & b:*' | pg: "'a' & 'b':*"
+'\\' | tsquery: '\\:*' | pg: ''
+'x\\|y' | tsquery: 'x\\:* & y:*' | pg: "'x' & 'y':*"
+'-' | tsquery: '-:*' | pg: ''

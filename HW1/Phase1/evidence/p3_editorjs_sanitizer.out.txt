@@ -1,0 +1,7 @@
+
+{"blocks": [{"type": "paragraph", "data": {"text": "<img src=\"x\">hi"}}]}
+{"blocks": [{"type": "paragraph", "data": {"text": "<a rel=\"noopener noreferrer\">x</a>"}}]}
+{"blocks": [{"type": "paragraph", "data": {"text": "<b>ok</b>"}}]}
+{"blocks": [{"type": "embed", "data": {"embed": "#invalid", "source": "https://a.b"}}]}
+{"blocks": [{"type": "paragraph", "data": {"text": "x"}}]}
+REJECTED: ValidationError ['Invalid EditorJS input']

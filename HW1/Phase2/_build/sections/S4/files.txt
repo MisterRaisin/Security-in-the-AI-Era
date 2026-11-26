@@ -1,0 +1,6 @@
+- `saleor/graphql/attribute/utils/type_handlers.py`
+- `saleor/graphql/attribute/utils/attribute_assignment.py`
+- `saleor/attribute/models/base.py`
+- `saleor/graphql/attribute/types.py`
+- `saleor/core/db/fields.py`
+- `saleor/plugins/email_common.py`

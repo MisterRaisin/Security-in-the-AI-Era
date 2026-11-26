@@ -1,0 +1,960 @@
+Run started:2026-11-26 09:16:08.030124+00:00
+
+Test results:
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_reset_link_sent'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\__init__.py:8:31
+7	    ACCOUNT_DEACTIVATED = "account_deactivated"
+8	    PASSWORD_RESET_LINK_SENT = "password_reset_link_sent"
+9	    PASSWORD_RESET = "password_reset"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_reset'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\__init__.py:9:21
+8	    PASSWORD_RESET_LINK_SENT = "password_reset_link_sent"
+9	    PASSWORD_RESET = "password_reset"
+10	    PASSWORD_CHANGED = "password_changed"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_changed'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\__init__.py:10:23
+9	    PASSWORD_RESET = "password_reset"
+10	    PASSWORD_CHANGED = "password_changed"
+11	    EMAIL_CHANGE_REQUEST = "email_changed_request"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'invalid_password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:17:23
+16	    INVALID = "invalid"
+17	    INVALID_PASSWORD = "invalid_password"
+18	    LEFT_NOT_MANAGEABLE_PERMISSION = "left_not_manageable_permission"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_entirely_numeric'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:24:32
+23	    OUT_OF_SCOPE_PERMISSION = "out_of_scope_permission"
+24	    PASSWORD_ENTIRELY_NUMERIC = "password_entirely_numeric"
+25	    PASSWORD_TOO_COMMON = "password_too_common"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_too_common'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:25:26
+24	    PASSWORD_ENTIRELY_NUMERIC = "password_entirely_numeric"
+25	    PASSWORD_TOO_COMMON = "password_too_common"
+26	    PASSWORD_TOO_SHORT = "password_too_short"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_too_short'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:26:25
+25	    PASSWORD_TOO_COMMON = "password_too_common"
+26	    PASSWORD_TOO_SHORT = "password_too_short"
+27	    PASSWORD_TOO_SIMILAR = "password_too_similar"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_too_similar'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:27:27
+26	    PASSWORD_TOO_SHORT = "password_too_short"
+27	    PASSWORD_TOO_SIMILAR = "password_too_similar"
+28	    PASSWORD_RESET_ALREADY_REQUESTED = "password_reset_already_requested"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_reset_already_requested'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:28:39
+27	    PASSWORD_TOO_SIMILAR = "password_too_similar"
+28	    PASSWORD_RESET_ALREADY_REQUESTED = "password_reset_already_requested"
+29	    REQUIRED = "required"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'invalid_token'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:32:24
+31	    JWT_SIGNATURE_EXPIRED = "signature_has_expired"
+32	    JWT_INVALID_TOKEN = "invalid_token"
+33	    JWT_DECODE_ERROR = "decode_error"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'missing_token'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:34:24
+33	    JWT_DECODE_ERROR = "decode_error"
+34	    JWT_MISSING_TOKEN = "missing_token"
+35	    JWT_INVALID_CSRF_TOKEN = "invalid_csrf_token"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'invalid_csrf_token'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\error_codes.py:35:29
+34	    JWT_MISSING_TOKEN = "missing_token"
+35	    JWT_INVALID_CSRF_TOKEN = "invalid_csrf_token"
+36	    CHANNEL_INACTIVE = "channel_inactive"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\account\management\commands\createsuperuser.py:25:17
+24	
+25	PASSWORD_FIELD = "password"
+26	
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: ''
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: saleor/saleor\account\migrations\0076_fill_empty_passwords.py:9:4
+8	    User = apps.get_model("account", "User")
+9	    User.objects.filter(password="").update(password=make_password(None))
+10	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\asgi\gzip_compression.py:75:28
+74	                        if not started:
+75	                            assert start_message is not None
+76	                            started = True
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\asgi\gzip_compression.py:80:24
+79	                    elif message["type"] == "http.response.body" and not started:
+80	                        assert start_message is not None
+81	                        started = True
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\asgi\usage_telemetry.py:31:24
+30	    # Randomize the start of actual logic to avoid sending data more than once.
+31	    await asyncio.sleep(random.randint(0, 5))
+32	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\core\development\random_data.py:137:23
+136	
+137	DUMMY_STAFF_PASSWORD = "password"
+138	
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:645:19
+644	            product.save(update_fields=["default_variant", "updated_at"])
+645	        quantity = random.randint(100, 500)
+646	        create_stocks(variant, quantity=quantity)
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:927:11
+926	    refund_psp = uuid.uuid4()
+927	    pick = random.random()
+928	
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1225:15
+1224	    product = variant.product
+1225	    quantity = random.randrange(
+1226	        1,
+1227	        variant_channel_listing.preorder_quantity_threshold
+1228	        or variant.preorder_global_threshold
+1229	        or 5,
+1230	    )
+1231	    untaxed_unit_price = variant.get_price(
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1260:11
+1259	    for line in order.lines.all():
+1260	        if random.choice([False, True]):
+1261	            fulfillment, _ = Fulfillment.objects.get_or_create(order=order)
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1262:23
+1261	            fulfillment, _ = Fulfillment.objects.get_or_create(order=order)
+1262	            quantity = random.randrange(0, line.quantity) + 1
+1263	            allocation = line.allocations.get()
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1291:15
+1290	    )
+1291	    customer = random.choice([None, customers.first()])
+1292	
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1294:27
+1293	    # # 10% chance to be unconfirmed order.
+1294	    will_be_unconfirmed = (random.random() < 0.1) if not create_preorder_lines else True
+1295	
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1340:42
+1339	    else:
+1340	        lines = create_order_lines(order, random.randrange(1, max_order_lines))
+1341	    order.total = sum([line.total_price for line in lines], shipping_price)
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1418:32
+1417	                "reward_value_type": RewardValueType.PERCENTAGE,
+1418	                "reward_value": random.choice([10, 20, 30, 40, 50]),
+1419	                "variants_dirty": True,
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1431:32
+1430	                "reward_value_type": RewardValueType.PERCENTAGE,
+1431	                "reward_value": random.choice([10, 20, 30, 40, 50]),
+1432	                "variants_dirty": True,
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1469:32
+1468	                "reward_value_type": RewardValueType.PERCENTAGE,
+1469	                "reward_value": random.choice([10, 20, 30, 40, 50]),
+1470	                "reward_type": RewardType.SUBTOTAL_DISCOUNT,
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1479:32
+1478	                "reward_value_type": RewardValueType.FIXED,
+1479	                "reward_value": random.choice([10, 20, 30, 40, 50]),
+1480	                "reward_type": RewardType.SUBTOTAL_DISCOUNT,
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:1666:23
+1665	                    ShippingMethodType.PRICE_BASED
+1666	                    if random.randint(0, 1)
+1667	                    else ShippingMethodType.WEIGHT_BASED
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:2012:21
+2011	        shipping_zone_name = shipping_zone.name
+2012	        is_private = random.choice([True, False])
+2013	        cc_option = random.choice(
+
+--------------------------------------------------
+>> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+   Severity: Low   Confidence: High
+   CWE: CWE-330 (https://cwe.mitre.org/data/definitions/330.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b311-random
+   Location: saleor/saleor\core\development\random_data.py:2013:20
+2012	        is_private = random.choice([True, False])
+2013	        cc_option = random.choice(
+2014	            [
+2015	                option[0]
+2016	                for option in WarehouseClickAndCollectOption.CHOICES
+2017	                if not (
+2018	                    is_private and option == WarehouseClickAndCollectOption.LOCAL_STOCK
+2019	                )
+2020	            ]
+2021	        )
+2022	        address = base_generate_fake_address(
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_auth_restriction'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\core\error_codes.py:12:32
+11	    UNIQUE = "unique"
+12	    PASSWORD_AUTH_RESTRICTION = "password_auth_restriction"
+13	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'refreshToken'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\core\jwt.py:23:32
+22	JWT_THIRDPARTY_ACCESS_TYPE = "thirdparty"
+23	JWT_REFRESH_TOKEN_COOKIE_NAME = "refreshToken"
+24	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_password_reset'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\core\notify.py:24:29
+23	    ACCOUNT_CONFIRMATION = "account_confirmation"
+24	    ACCOUNT_PASSWORD_RESET = "account_password_reset"
+25	    ACCOUNT_CHANGE_EMAIL_REQUEST = "account_change_email_request"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_set_customer_password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\core\notify.py:28:36
+27	    ACCOUNT_DELETE = "account_delete"
+28	    ACCOUNT_SET_CUSTOMER_PASSWORD = "account_set_customer_password"
+29	    INVOICE_READY = "invoice_ready"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_set_staff_password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\core\notify.py:59:33
+58	class AdminNotifyEvent:
+59	    ACCOUNT_SET_STAFF_PASSWORD = "account_set_staff_password"
+60	    ACCOUNT_STAFF_RESET_PASSWORD = "account_staff_reset_password"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_staff_reset_password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\core\notify.py:60:35
+59	    ACCOUNT_SET_STAFF_PASSWORD = "account_set_staff_password"
+60	    ACCOUNT_STAFF_RESET_PASSWORD = "account_staff_reset_password"
+61	    CSV_EXPORT_SUCCESS = "csv_export_success"
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-89 (https://cwe.mitre.org/data/definitions/89.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+   Location: saleor/saleor\discount\models.py:477:20
+476	            cursor.execute(
+477	                f"""
+478	                SELECT nextval('discount_promotionrule_old_channel_listing_id_seq')
+479	                FROM generate_series(1, {qunatity})
+480	                """
+481	            )
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Invalid or expired token.'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\graphql\account\mutations\account\confirm_account.py:29:16
+28	
+29	INVALID_TOKEN = "Invalid or expired token."
+30	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\account\mutations\account\confirm_account.py:114:8
+113	        # to strings
+114	        assert password is None or isinstance(password, str)
+115	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Invalid or expired token.'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\graphql\account\mutations\base.py:40:16
+39	SHIPPING_ADDRESS_FIELD = "default_shipping_address"
+40	INVALID_TOKEN = "Invalid or expired token."
+41	
+
+--------------------------------------------------
+>> Issue: [B324:hashlib] Use of weak MD5 hash for security. Consider usedforsecurity=False
+   Severity: High   Confidence: High
+   CWE: CWE-327 (https://cwe.mitre.org/data/definitions/327.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html
+   Location: saleor/saleor\graphql\app\dataloaders\app.py:17:31
+16	    """Create a cache key for the app based on the token."""
+17	    return f"AppByTokenLoader:{hashlib.md5(token.encode('utf-8')).hexdigest()}"
+18	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\app\mutations\app_problem_dismiss.py:207:8
+206	        items = ids or keys
+207	        assert items is not None
+208	        cls._validate_items_limit(items, "ids" if ids else "keys")
+
+--------------------------------------------------
+>> Issue: [B112:try_except_continue] Try, Except, Continue detected.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b112_try_except_continue.html
+   Location: saleor/saleor\graphql\context.py:58:12
+57	                value = promise.get()
+58	            except Exception:
+59	                continue
+60	            if hasattr(value, "_state"):
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\connection.py:390:12
+389	        if first:
+390	            assert first <= max_limit, (
+391	                f"Requesting {first} records on the `{info.field_name}` connection "
+392	                f"exceeds the `first` limit of {max_limit} records."
+393	            )
+394	            args["first"] = min(first, max_limit)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\connection.py:397:12
+396	        if last:
+397	            assert last <= max_limit, (
+398	                f"Requesting {last} records on the `{info.field_name}` connection "
+399	                f"exceeds the `last` limit of {max_limit} records."
+400	            )
+401	            args["last"] = min(last, max_limit)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\dataloaders.py:31:8
+30	        loader = context.dataloaders[key]
+31	        assert isinstance(loader, cls)
+32	        return loader
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\dataloaders.py:38:12
+37	        if current_thread_id != thread_id:
+38	            assert current_thread_id is None, (
+39	                "Dataloaders cannot be shared between threads"
+40	            )
+41	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\fields.py:49:8
+48	        auto_permission_message = kwargs.pop("auto_permission_message", True)
+49	        assert isinstance(self.permissions, list), (
+50	            "FieldWithPermissions `permissions` argument must be a list: "
+51	            f"{self.permissions}"
+52	        )
+53	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\fields.py:126:8
+125	
+126	        assert issubclass(connection_type, Connection), (
+127	            f"{self.__class__.__name__} type have to be a subclass of Connection. "
+128	            f'Received "{connection_type}".'
+129	        )
+130	        return type
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\filters\filters.py:40:8
+39	    def __init__(self, input_class, *args, **kwargs):
+40	        assert kwargs.get("method"), (
+41	            "Providing exact filter method is required for EnumFilter"
+42	        )
+43	        self.input_class = input_class
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\filters\where_filters.py:45:12
+44	            queryset = self.filters[name].filter(queryset, value)
+45	            assert isinstance(queryset, models.QuerySet), (
+46	                f"Expected '{type(self).__name__}.{name}' to return a QuerySet, but got a {type(queryset).__name__} instead."
+47	            )
+48	        return queryset
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\core\filters\where_filters.py:121:8
+120	    def __init__(self, input_class, *args, **kwargs):
+121	        assert kwargs.get("method"), (
+122	            "Providing exact filter method is required for EnumFilter"
+123	        )
+124	        self.input_class = input_class
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\order\bulk_mutations\order_bulk_create.py:1349:16
+1348	            else:
+1349	                assert order_data.channel
+1350	                lookup_key = f"shipping_price.{delivery_method.shipping_method.id}"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\order\bulk_mutations\order_bulk_create.py:1649:12
+1648	        try:
+1649	            assert order_data.order
+1650	            order = TransactionCreate.validate_input(
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\graphql\utils\__init__.py:154:8
+153	    for pk in pks:
+154	        assert pk in nodes_pk_list, (
+155	            f"There is no node of type {graphene_type} with pk {pk}"
+156	        )
+157	    return nodes
+
+--------------------------------------------------
+>> Issue: [B324:hashlib] Use of weak MD5 hash for security. Consider usedforsecurity=False
+   Severity: High   Confidence: High
+   CWE: CWE-327 (https://cwe.mitre.org/data/definitions/327.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html
+   Location: saleor/saleor\graphql\utils\__init__.py:276:17
+275	            break
+276	    query_hash = hashlib.md5(document.document_string.encode("utf-8")).hexdigest()
+277	    return f"{label}:{query_hash}"
+
+--------------------------------------------------
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: ''
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: saleor/saleor\order\actions.py:1006:18
+1005	            gateway=CustomPaymentChoices.MANUAL,
+1006	            payment_token="",
+1007	            currency=order.total.gross.currency,
+1008	            email=order.user_email,
+1009	            total=order.total.gross.amount,
+1010	            order=order,
+1011	            external_reference=external_reference,
+1012	        )
+1013	        payment.charge_status = ChargeStatus.FULLY_CHARGED
+1014	        payment.captured_amount = order.total.gross.amount
+1015	        payment.save(update_fields=["captured_amount", "charge_status", "modified_at"])
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: ''
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\payment\utils.py:306:25
+305	        user_id = None
+306	        checkout_token = ""
+307	        checkout_metadata = None
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'set_staff_password_template'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:10:36
+9	STAFF_ORDER_CONFIRMATION_TEMPLATE_FIELD = "staff_order_confirmation_template"
+10	SET_STAFF_PASSWORD_TEMPLATE_FIELD = "set_staff_password_template"
+11	CSV_EXPORT_SUCCESS_TEMPLATE_FIELD = "csv_export_success_template"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'staff_password_reset_template'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:13:38
+12	CSV_EXPORT_FAILED_TEMPLATE_FIELD = "csv_export_failed_template"
+13	STAFF_PASSWORD_RESET_TEMPLATE_FIELD = "staff_password_reset_template"
+14	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'set_password.html'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:24:38
+23	
+24	SET_STAFF_PASSWORD_DEFAULT_TEMPLATE = "set_password.html"
+25	CSV_EXPORT_SUCCESS_DEFAULT_TEMPLATE = "export_success.html"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_reset.html'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:28:40
+27	STAFF_ORDER_CONFIRMATION_DEFAULT_TEMPLATE = "staff_confirm_order.html"
+28	STAFF_PASSWORD_RESET_DEFAULT_TEMPLATE = "password_reset.html"
+29	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'set_staff_password_subject'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:31:35
+30	STAFF_ORDER_CONFIRMATION_SUBJECT_FIELD = "staff_order_confirmation_subject"
+31	SET_STAFF_PASSWORD_SUBJECT_FIELD = "set_staff_password_subject"
+32	CSV_EXPORT_SUCCESS_SUBJECT_FIELD = "csv_export_success_subject"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'staff_password_reset_subject'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:34:37
+33	CSV_EXPORT_FAILED_SUBJECT_FIELD = "csv_export_failed_subject"
+34	STAFF_PASSWORD_RESET_SUBJECT_FIELD = "staff_password_reset_subject"
+35	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'You’re invited to join Saleor'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:38:37
+37	STAFF_ORDER_CONFIRMATION_DEFAULT_SUBJECT = "Order {{ order.number }} details"
+38	SET_STAFF_PASSWORD_DEFAULT_SUBJECT = "You’re invited to join Saleor"
+39	CSV_EXPORT_SUCCESS_DEFAULT_SUBJECT = "Your exported {{ data_type }} data is ready"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Reset your Saleor password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\admin_email\constants.py:41:39
+40	CSV_EXPORT_FAILED_DEFAULT_SUBJECT = "Exporting {{ data_type }} data failed"
+41	STAFF_PASSWORD_RESET_DEFAULT_SUBJECT = "Reset your Saleor password"
+42	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Secret'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\base_plugin.py:77:13
+76	    BOOLEAN = "Boolean"
+77	    SECRET = "Secret"
+78	    SECRET_MULTILINE = "SecretMultiline"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'SecretMultiline'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\base_plugin.py:78:23
+77	    SECRET = "Secret"
+78	    SECRET_MULTILINE = "SecretMultiline"
+79	    PASSWORD = "Password"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\base_plugin.py:79:15
+78	    SECRET_MULTILINE = "SecretMultiline"
+79	    PASSWORD = "Password"
+80	    OUTPUT = "OUTPUT"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'oauth_refresh_token'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\openid_connect\utils.py:60:28
+59	
+60	OAUTH_TOKEN_REFRESH_FIELD = "oauth_refresh_token"
+61	CSRF_FIELD = "csrf_token"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_set_customer_password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:13:47
+12	ACCOUNT_CONFIRMATION_TEMPLATE_FIELD = "account_confirmation"
+13	ACCOUNT_SET_CUSTOMER_PASSWORD_TEMPLATE_FIELD = "account_set_customer_password"
+14	ACCOUNT_DELETE_TEMPLATE_FIELD = "account_delete"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_password_reset'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:17:40
+16	ACCOUNT_CHANGE_EMAIL_REQUEST_TEMPLATE_FIELD = "account_change_email_request"
+17	ACCOUNT_PASSWORD_RESET_TEMPLATE_FIELD = "account_password_reset"
+18	INVOICE_READY_TEMPLATE_FIELD = "invoice_ready"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'set_customer_password.html'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:47:49
+46	ACCOUNT_CONFIRMATION_DEFAULT_TEMPLATE = "confirm.html"
+47	ACCOUNT_SET_CUSTOMER_PASSWORD_DEFAULT_TEMPLATE = "set_customer_password.html"
+48	ACCOUNT_DELETE_DEFAULT_TEMPLATE = "account_delete.html"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_reset.html'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:51:42
+50	ACCOUNT_CHANGE_EMAIL_REQUEST_DEFAULT_TEMPLATE = "request_email_change.html"
+51	ACCOUNT_PASSWORD_RESET_DEFAULT_TEMPLATE = "password_reset.html"
+52	INVOICE_READY_DEFAULT_TEMPLATE = "send_invoice.html"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_set_customer_password_subject'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:64:46
+63	ACCOUNT_CONFIRMATION_SUBJECT_FIELD = "account_confirmation_subject"
+64	ACCOUNT_SET_CUSTOMER_PASSWORD_SUBJECT_FIELD = "account_set_customer_password_subject"
+65	ACCOUNT_DELETE_SUBJECT_FIELD = "account_delete_subject"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_password_reset_subject'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:68:39
+67	ACCOUNT_CHANGE_EMAIL_REQUEST_SUBJECT_FIELD = "account_change_email_request_subject"
+68	ACCOUNT_PASSWORD_RESET_SUBJECT_FIELD = "account_password_reset_subject"
+69	INVOICE_READY_SUBJECT_FIELD = "invoice_ready_subject"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Hello from {{ site_name }}!'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:81:48
+80	ACCOUNT_CONFIRMATION_DEFAULT_SUBJECT = "Account confirmation e-mail"
+81	ACCOUNT_SET_CUSTOMER_PASSWORD_DEFAULT_SUBJECT = "Hello from {{ site_name }}!"
+82	ACCOUNT_DELETE_DEFAULT_SUBJECT = "Delete your account"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'Password reset e-mail'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\plugins\user_email\constants.py:85:41
+84	ACCOUNT_CHANGE_EMAIL_REQUEST_DEFAULT_SUBJECT = "Email change e-mail"
+85	ACCOUNT_PASSWORD_RESET_DEFAULT_SUBJECT = "Password reset e-mail"
+86	INVOICE_READY_DEFAULT_SUBJECT = "Invoice"
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\product\migrations\0104_fix_invalid_attributes_map.py:20:20
+19	                    loaded = json.loads(v.replace("'", '"'))
+20	                    assert isinstance(loaded, list)
+21	                    assert all(isinstance(v_pk, str) for v_pk in loaded)
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\product\migrations\0104_fix_invalid_attributes_map.py:21:20
+20	                    assert isinstance(loaded, list)
+21	                    assert all(isinstance(v_pk, str) for v_pk in loaded)
+22	                    new_attributes[k] = loaded
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'django.contrib.auth.tokens.PasswordResetTokenGenerator'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\settings.py:1190:24
+1189	
+1190	TOKEN_GENERATOR_CLASS = "django.contrib.auth.tokens.PasswordResetTokenGenerator"
+1191	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'require_password'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\site\__init__.py:48:23
+47	    MERGE_DISABLED = "merge_disabled"
+48	    REQUIRE_PASSWORD = "require_password"
+49	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\warehouse\management.py:472:4
+471	    """
+472	    assert order_line.variant
+473	    stock = (
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'account_set_password_requested'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\webhook\event_types.py:30:37
+29	    ACCOUNT_CHANGE_EMAIL_REQUESTED = "account_change_email_requested"
+30	    ACCOUNT_SET_PASSWORD_REQUESTED = "account_set_password_requested"
+31	    ACCOUNT_CONFIRMED = "account_confirmed"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'staff_set_password_requested'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\webhook\event_types.py:200:35
+199	    STAFF_DELETED = "staff_deleted"
+200	    STAFF_SET_PASSWORD_REQUESTED = "staff_set_password_requested"
+201	
+
+--------------------------------------------------
+>> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+   Severity: Low   Confidence: High
+   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
+   Location: saleor/saleor\webhook\serializers.py:24:8
+23	    if product:
+24	        assert product.id == variant.product_id, (
+25	            "Product does not belong to provided variant."
+26	        )
+27	    else:
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 223470
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 86
+		Medium: 1
+		High: 2
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 50
+		High: 39
+Files skipped (0):

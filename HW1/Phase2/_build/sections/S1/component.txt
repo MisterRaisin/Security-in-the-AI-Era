@@ -1,0 +1,1 @@
+C1 – Product search and filtering (GraphQL `products` query: `search` argument and `filter.search` / `where` search input)

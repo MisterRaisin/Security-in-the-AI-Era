@@ -1,0 +1,76 @@
+saleor git version we use: 441357f16bac9cf38005b9447508a7cdfb80cc72 (tag 3.23.50)
+
+
+
+HOW TO DEPLOY:
+# 1. Print and save your exact commit hash for the report
+git rev-parse HEAD
+
+# 2. Create the backend-only Docker Compose file
+cat << 'EOF' > docker-compose.local.yml
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      DATABASE_URL: postgres://saleor:saleor@db/saleor
+      CACHE_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      SECRET_KEY: local-dev-secret-key
+      DEBUG: "True"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DEFAULT_CHANNEL_SLUG: default-channel
+    depends_on:
+      - db
+      - redis
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A saleor --app=saleor.celeryconf:app worker --loglevel=info
+    volumes:
+      - .:/app
+    environment:
+      DATABASE_URL: postgres://saleor:saleor@db/saleor
+      CACHE_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      SECRET_KEY: local-dev-secret-key
+      DEBUG: "True"
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: saleor
+      POSTGRES_PASSWORD: saleor
+      POSTGRES_DB: saleor
+    volumes:
+      - saleor-db:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  saleor-db:
+EOF
+
+# 3. Build the image, run migrations, and seed sample data + admin user (admin@example.com / admin)
+docker compose -f docker-compose.local.yml build
+docker compose -f docker-compose.local.yml run --rm api python3 manage.py migrate
+docker compose -f docker-compose.local.yml run --rm api python3 manage.py populatedb --createsuperuser
+
+# 4. Start the backend server in the background
+docker compose -f docker-compose.local.yml up -d
+
+# 5. Verify the GraphQL API is live
+curl -X POST http://localhost:8000/graphql/ \
+  -H "Content-Type: application/json" \
+  -d '{"query": "{ products(first: 3, channel: \"default-channel\") { edges { node { id name } } } }"}'

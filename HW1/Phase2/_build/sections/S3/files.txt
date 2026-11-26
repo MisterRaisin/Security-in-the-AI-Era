@@ -1,0 +1,10 @@
+- `saleor/graphql/order/filters.py`
+- `saleor/graphql/order/schema.py`
+- `saleor/core/db/filters.py`
+- `saleor/core/apps.py`
+- `saleor/core/search.py`
+- `saleor/order/search.py`
+- `saleor/graphql/account/i18n.py`
+- `saleor/plugins/email_common.py`
+- `saleor/plugins/user_email/default_email_templates/confirm_order.html`
+- `saleor/plugins/admin_email/default_email_templates/staff_confirm_order.html`
