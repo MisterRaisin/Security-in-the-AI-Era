@@ -1,0 +1,106 @@
+# docker exec saleor-api-1 python -m pytest saleor/core/tests/test_search.py saleor/core/tests/test_postgresql_search.py saleor/plugins/tests/test_email_common.py -v
+# run 2026-11-27T13:51:56Z against saleor 441357f + Phase7/remediation.patch
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/bin/python
+django: version: 5.2.19, settings: saleor.tests.settings (from option)
+rootdir: /app
+configfile: setup.cfg
+plugins: asyncio-1.1.0, socket-0.7.0, celery-1.2.1, anyio-4.14.2, cov-6.3.0, Faker-26.3.0, memray-1.8.0, xdist-3.8.0, mock-3.15.1, recording-0.13.4, pytest_docker_tools-3.1.9, django-4.11.1, django-queries-1.2.0
+asyncio: mode=Mode.AUTO, asyncio_default_fixture_loop_scope=fixture, asyncio_default_test_loop_scope=function
+created: 10/10 workers
+10 workers [86 items]
+
+scheduling tests via LoadGroupScheduling
+
+saleor/core/tests/test_search.py::test_parse_search_query_quoted_phrase 
+saleor/core/tests/test_search.py::test_sanitize_word_removes_tsquery_metacharacters 
+saleor/core/tests/test_search.py::test_parse_search_query_multiple_words_implicit_and 
+saleor/core/tests/test_search.py::test_parse_search_query_or_operator 
+saleor/core/tests/test_search.py::test_sanitize_word_handles_only_metacharacters 
+saleor/core/tests/test_search.py::test_sanitize_word_handles_empty_string 
+saleor/core/tests/test_search.py::test_parse_search_query_single_word 
+saleor/core/tests/test_search.py::test_parse_search_query_negation 
+saleor/core/tests/test_search.py::test_sanitize_word_preserves_safe_characters 
+saleor/core/tests/test_search.py::test_parse_search_query_quoted_phrase_with_other_terms 
+saleor/core/tests/test_search.py::test_parse_search_query_quoted_word_with_or 
+saleor/core/tests/test_search.py::test_parse_search_query_or_two_plain_words 
+saleor/core/tests/test_search.py::test_parse_search_query_preserves_case 
+saleor/core/tests/test_search.py::test_parse_search_query_negated_quoted_phrase 
+saleor/core/tests/test_search.py::test_parse_search_query_negated_word_with_or 
+saleor/core/tests/test_search.py::test_parse_search_query_phrase_and_prefix_and_negation 
+saleor/core/tests/test_search.py::test_parse_search_query_or_with_negation 
+saleor/core/tests/test_search.py::test_parse_search_query_whitespace_normalization 
+saleor/core/tests/test_search.py::test_parse_search_query_with_email 
+saleor/core/tests/test_search.py::test_parse_search_query_single_word_in_quotes 
+saleor/core/tests/test_search.py::test_parse_search_query_multiple_or_operators 
+saleor/core/tests/test_search.py::test_parse_search_query_or_with_negated_phrase 
+saleor/core/tests/test_search.py::test_parse_search_query_quoted_exact_and_prefix_mixed 
+saleor/core/tests/test_search.py::test_parse_search_query_multiple_phrases_with_words 
+saleor/core/tests/test_search.py::test_parse_search_query_or_chain_with_phrase_in_middle 
+saleor/core/tests/test_search.py::test_parse_search_query_negation_before_or 
+saleor/core/tests/test_search.py::test_parse_search_query_parentheses_are_stripped 
+saleor/core/tests/test_search.py::test_parse_search_query_lowercase_or_is_regular_word 
+saleor/core/tests/test_search.py::test_parse_search_query_empty_string 
+saleor/core/tests/test_search.py::test_parse_search_query_lowercase_and_is_regular_word 
+saleor/core/tests/test_search.py::test_parse_search_query_mixed_case_or_is_regular_word 
+saleor/core/tests/test_search.py::test_parse_search_query_whitespace_only_returns_none 
+saleor/core/tests/test_search.py::test_parse_search_query_unclosed_quote 
+saleor/core/tests/test_search.py::test_parse_search_query_hyphenated_words_preserved 
+saleor/core/tests/test_search.py::test_parse_search_query_quoted_phrase_with_metacharacters 
+saleor/core/tests/test_search.py::test_prefix_search_returns_prefix_matches 
+saleor/core/tests/test_search.py::test_parse_search_query_or_between_phrases 
+saleor/core/tests/test_search.py::test_prefix_search_perfect_match_scores_higher 
+saleor/core/tests/test_search.py::test_prefix_search_empty_value_returns_all 
+saleor/core/tests/test_search.py::test_prefix_search_not_searchable_value_returns_nothing 
+saleor/core/tests/test_search.py::test_prefix_search_no_matches 
+saleor/core/tests/test_search.py::test_prefix_search_multiple_terms_and 
+saleor/core/tests/test_search.py::test_prefix_search_case_insensitive 
+saleor/core/tests/test_search.py::test_prefix_search_or_operator 
+saleor/core/tests/test_search.py::test_prefix_search_negation 
+saleor/core/tests/test_search.py::test_prefix_search_accent_insensitive_query 
+saleor/core/tests/test_search.py::test_prefix_search_accented_query_finds_accented_product 
+saleor/core/tests/test_search.py::test_prefix_search_accent_insensitive_partial 
+saleor/core/tests/test_search.py::test_prefix_search_accent_insensitive_multiword 
+saleor/core/tests/test_search.py::test_prefix_search_users 
+saleor/core/tests/test_search.py::test_prefix_search_users_perfect_match_priority 
+saleor/core/tests/test_search.py::test_prefix_search_users_accent_insensitive 
+saleor/core/tests/test_search.py::test_prefix_search_users_accented_query 
+saleor/core/tests/test_search.py::test_prefix_search_users_partial_accent_insensitive 
+saleor/core/tests/test_search.py::test_prefix_search_checkout_exact_match_priority 
+saleor/core/tests/test_postgresql_search.py::test_storefront_product_fuzzy_name_search[Arabica-0] 
+saleor/core/tests/test_postgresql_search.py::test_storefront_product_fuzzy_name_search[chicken-2] 
+saleor/core/tests/test_postgresql_search.py::test_storefront_product_fuzzy_name_search[blue-1] 
+saleor/core/tests/test_postgresql_search.py::test_storefront_product_fuzzy_name_search[roast-2] 
+saleor/core/tests/test_postgresql_search.py::test_storefront_product_fuzzy_name_search[cool-1] 
+saleor/core/tests/test_postgresql_search.py::test_combined_flat_search_vector 
+saleor/core/tests/test_postgresql_search.py::test_flat_concat_drop_exceeding_count_no_silently_fail 
+saleor/core/tests/test_postgresql_search.py::test_flat_concat_drop_exceeding_count_silently_truncate 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_bad_email[this_is_not_an_email] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_bad_email[@] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_bad_email[.@.test] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_bad_email[almost_correct_email@] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_correct_email 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_backend_raises 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config0-expected_fields0] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config3-expected_fields3] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config2-expected_fields2] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config1-expected_fields1] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config4-expected_fields4] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config5-expected_fields5] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config6-expected_fields6] 
+saleor/plugins/tests/test_email_common.py::test_validate_default_email_configuration_missing_smtp_values[config7-expected_fields7] 
+saleor/plugins/tests/test_email_common.py::test_get_product_image_thumbnail 
+saleor/plugins/tests/test_email_common.py::test_get_product_image_thumbnail_image_missing 
+saleor/plugins/tests/test_email_common.py::test_get_product_image_thumbnail_simulate_json_dump_and_load 
+saleor/plugins/tests/test_email_common.py::test_get_plain_text_message_for_email[<p>Hello World!</p>-Hello World!] 
+saleor/plugins/tests/test_email_common.py::test_get_plain_text_message_for_email[<html>Hello World!</html>-Hello World!] 
+saleor/plugins/tests/test_email_common.py::test_get_plain_text_message_for_email[<html><head><style type="text/css">#outlook a { padding:0; }body { margin:0;padding:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%; }table, td { border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt; }img { border:0;height:auto;line-height:100%; outline:none;text-decoration:none;-ms-interpolation-mode:bicubic; }p { display:block;margin:13px 0; }</style></head><body><p>Hello World!</p></body></html>-Hello World!] 
+saleor/plugins/tests/test_email_common.py::test_get_plain_text_message_for_email[-] 
+saleor/plugins/tests/test_email_common.py::test_send_email 
+saleor/plugins/tests/test_email_common.py::test_get_plain_text_message_for_email[Hello World!-Hello World!] 
+
+======================== 86 passed in 301.29s (0:05:01) ========================
+2026-11-27 13:52:04,286 WARNING py.warnings /app/saleor/core/jwt_manager.py:8: AuthlibDeprecationWarning: authlib.jose module is deprecated, please use joserfc instead.
+It will be compatible before version 2.0.0.
+  from authlib.jose import JsonWebKey
+ [PID:4947:MainThread]
