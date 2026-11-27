@@ -1,0 +1,10 @@
+[
+ {
+  "outerHTML": "<img class=\"image-tool__image-picture\" src=\"https://&quot;data-p4-host=&quot;p4host/p.png\">",
+  "attrCount": 2,
+  "attrNames": [
+   "class",
+   "src"
+  ]
+ }
+]

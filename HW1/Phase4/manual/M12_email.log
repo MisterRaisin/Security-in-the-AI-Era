@@ -1,0 +1,165 @@
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{message}}}",
+  "variables": {
+    "e": "admin@example.com",
+    "p": "admin"
+  }
+}
+<<< HTTP 200 (333 ms)
+{"data":{"tokenCreate":{"token":"<JWT-REDACTED>","errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT (store setup)>)
+{
+  "query": "mutation($id:ID!,$ch:ID!,$c:[ConfigurationItemInput!]){pluginUpdate(id:$id,channelId:$ch,input:{active:true,configuration:$c}){errors{field message}}}",
+  "variables": {
+    "id": "mirumee.notifications.user_email",
+    "ch": "Q2hhbm5lbDox",
+    "c": [
+      {
+        "name": "host",
+        "value": "phase4-mailpit"
+      },
+      {
+        "name": "port",
+        "value": "1025"
+      },
+      {
+        "name": "use_tls",
+        "value": "false"
+      },
+      {
+        "name": "use_ssl",
+        "value": "false"
+      },
+      {
+        "name": "sender_name",
+        "value": "Saleor Local"
+      },
+      {
+        "name": "sender_address",
+        "value": "store@example.com"
+      }
+    ]
+  }
+}
+<<< HTTP 200 (112 ms)
+{"data":{"pluginUpdate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT (store setup)>)
+{
+  "query": "mutation($id:ID!,$c:[ConfigurationItemInput!]){pluginUpdate(id:$id,input:{active:true,configuration:$c}){errors{field message}}}",
+  "variables": {
+    "id": "mirumee.notifications.admin_email",
+    "c": [
+      {
+        "name": "host",
+        "value": "phase4-mailpit"
+      },
+      {
+        "name": "port",
+        "value": "1025"
+      },
+      {
+        "name": "use_tls",
+        "value": "false"
+      },
+      {
+        "name": "use_ssl",
+        "value": "false"
+      },
+      {
+        "name": "sender_name",
+        "value": "Saleor Local"
+      },
+      {
+        "name": "sender_address",
+        "value": "store@example.com"
+      }
+    ]
+  }
+}
+<<< HTTP 200 (64 ms)
+{"data":{"pluginUpdate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### email plugins pointed at Mailpit
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT (store setup)>)
+{
+  "query": "mutation($e:String!){staffNotificationRecipientCreate(input:{email:$e,active:true}){staffNotificationRecipient{id} errors{field message}}}",
+  "variables": {
+    "e": "ops@example.com"
+  }
+}
+<<< HTTP 200 (35 ms)
+{"data":{"staffNotificationRecipientCreate":{"staffNotificationRecipient":null,"errors":[{"field":"staffEmail","message":"Staff notification recipient with this Staff email already exists."}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### staff recipient: {"staffNotificationRecipient":null,"errors":[{"field":"staffEmail","message":"Staff notification recipient with this Staff email already exists."}]}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"guest-m12@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a,billingAddress:$a}){checkout{id} errors{field message code}}}",
+  "variables": {
+    "a": {
+      "firstName": "<b data-p4=1>P4-INJECT</b>",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "+12025550123"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (221 ms)
+{"data":{"checkoutCreate":{"checkout":{"id":"Q2hlY2tvdXQ6NjE0YjlmNzgtZjc0OC00MzI5LThhOTEtYWZjMjkyY2Y5MDg5"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### checkout: Q2hlY2tvdXQ6NjE0YjlmNzgtZjc0OC00MzI5LThhOTEtYWZjMjkyY2Y5MDg5
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($id:ID!){checkout(id:$id){shippingMethods{id name} totalPrice{gross{amount currency}}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6NjE0YjlmNzgtZjc0OC00MzI5LThhOTEtYWZjMjkyY2Y5MDg5"
+  }
+}
+<<< HTTP 200 (346 ms)
+{"data":{"checkout":{"shippingMethods":[{"id":"U2hpcHBpbmdNZXRob2Q6MQ==","name":"Default"},{"id":"U2hpcHBpbmdNZXRob2Q6MTY=","name":"EMS"},{"id":"U2hpcHBpbmdNZXRob2Q6MTU=","name":"FedEx"},{"id":"U2hpcHBpbmdNZXRob2Q6MTQ=","name":"UPS"},{"id":"U2hpcHBpbmdNZXRob2Q6MTM=","name":"DHL"}],"totalPrice":{"gross":{"amount":45.0,"currency":"USD"}}}},"extensions":{"cost":{"requestedQueryCost":2,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$m:ID!){checkoutDeliveryMethodUpdate(id:$id,deliveryMethodId:$m){errors{field message}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6NjE0YjlmNzgtZjc0OC00MzI5LThhOTEtYWZjMjkyY2Y5MDg5",
+    "m": "U2hpcHBpbmdNZXRob2Q6MQ=="
+  }
+}
+<<< HTTP 200 (208 ms)
+{"data":{"checkoutDeliveryMethodUpdate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$a:PositiveDecimal!){checkoutPaymentCreate(id:$id,input:{gateway:\"mirumee.payments.dummy\",token:\"charged\",amount:$a}){errors{field message}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6NjE0YjlmNzgtZjc0OC00MzI5LThhOTEtYWZjMjkyY2Y5MDg5",
+    "a": 45
+  }
+}
+<<< HTTP 200 (155 ms)
+{"data":{"checkoutPaymentCreate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$r:String){checkoutComplete(id:$id,redirectUrl:$r){order{id number} errors{field message code}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6NjE0YjlmNzgtZjc0OC00MzI5LThhOTEtYWZjMjkyY2Y5MDg5",
+    "r": "http://localhost:9000/order/"
+  }
+}
+<<< HTTP 200 (595 ms)
+{"data":{"checkoutComplete":{"order":{"id":"T3JkZXI6ZGEyNjQ5MGQtMTZiNi00MzM3LTljNGItM2M4NTMwMDIxNDM5","number":"23"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### checkoutComplete: {"id":"T3JkZXI6ZGEyNjQ5MGQtMTZiNi00MzM3LTljNGItM2M4NTMwMDIxNDM5","number":"23"}

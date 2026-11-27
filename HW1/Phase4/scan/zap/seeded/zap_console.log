@@ -1,0 +1,121 @@
+Found Java version 17.0.21
+Available memory: 7806 MB
+Using JVM args: -Xmx4g
+512 [main] INFO  org.parosproxy.paros.Constant - Copying default configuration to /home/zap/.ZAP/config.xml
+639 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/session
+639 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/dirbuster
+640 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/fuzzers
+641 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/plugin
+Nov 27, 2026 11:25:46 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+Job replacer set deleteAllRules = true
+Job replacer set description = staff seeds: scanner App token
+Job replacer set url = http://localhost:8000/graphql/.*
+Job replacer set matchType = req_header_str
+Job replacer set matchString = __TOKEN__
+Job replacer set matchRegex = false
+Job replacer set replacementString = ${ZAP_AUTH_TOKEN}
+Job import set type = har
+Job import set fileName = /zap/wrk/seeded/_seed_runtime.har
+Job passiveScan-wait set maxDuration = 5
+Job activeScan set context = saleor-api
+Job activeScan set maxRuleDurationInMins = 25
+Job activeScan set maxScanDurationInMins = 180
+Job activeScan set threadPerHost = 4
+Job activeScan set addQueryParam = false
+Job activeScan set handleAntiCSRFTokens = false
+Job activeScan set injectPluginIdInHeader = true
+Job activeScan set scanHeadersAllRequests = false
+Job activeScan set defaultStrength = medium
+Job activeScan set defaultThreshold = off
+Unrecognised active scan rule ID for job activeScan : 40024
+Unrecognised active scan rule ID for job activeScan : 40033
+Unrecognised active scan rule ID for job activeScan : 40015
+Unrecognised active scan rule ID for job activeScan : 90025
+Job passiveScan-wait set maxDuration = 10
+Job report set template = traditional-html-plus
+Job report set reportDir = /zap/wrk/seeded
+Job report set reportFile = zap_api_active_seeded.html
+Job report set reportTitle = Saleor 3.23.50 GraphQL API: guided active scan (injection + XSS policy)
+Job report set template = traditional-json-plus
+Job report set reportDir = /zap/wrk/seeded
+Job report set reportFile = zap_api_active_seeded.json
+Job report set template = traditional-xml
+Job report set reportDir = /zap/wrk/seeded
+Job report set reportFile = zap_api_active_seeded.xml
+Job report set template = traditional-md
+Job report set reportDir = /zap/wrk/seeded
+Job report set reportFile = zap_api_active_seeded.md
+Job replacer set deleteAllRules = true
+Job replacer started
+Existing Replace rules deleted
+Job replacer finished, time taken: 00:00:00
+Job import started
+Job import finished, time taken: 00:00:00
+Job passiveScan-wait started
+Job passiveScan-wait finished, time taken: 00:00:02
+Job activeScan started
+Job activeScan set default strength to MEDIUM
+Job activeScan set default threshold to OFF
+Job activeScan set rule 40012 strength to HIGH
+Job activeScan set rule 40012 threshold to LOW
+Job activeScan set rule 40014 strength to HIGH
+Job activeScan set rule 40014 threshold to LOW
+Job activeScan set rule 40016 strength to HIGH
+Job activeScan set rule 40016 threshold to LOW
+Job activeScan set rule 40017 strength to HIGH
+Job activeScan set rule 40017 threshold to LOW
+Job activeScan set rule 40018 strength to HIGH
+Job activeScan set rule 40018 threshold to LOW
+Job activeScan set rule 40022 strength to HIGH
+Job activeScan set rule 40022 threshold to LOW
+Job activeScan set rule 40019 strength to MEDIUM
+Job activeScan set rule 40019 threshold to MEDIUM
+Job activeScan set rule 40020 strength to MEDIUM
+Job activeScan set rule 40020 threshold to MEDIUM
+Job activeScan set rule 40021 strength to MEDIUM
+Job activeScan set rule 40021 threshold to MEDIUM
+Job activeScan set rule 40027 strength to MEDIUM
+Job activeScan set rule 40027 threshold to MEDIUM
+Job activeScan set rule 90020 strength to HIGH
+Job activeScan set rule 90020 threshold to LOW
+Job activeScan set rule 90037 strength to MEDIUM
+Job activeScan set rule 90037 threshold to MEDIUM
+Job activeScan set rule 90019 strength to MEDIUM
+Job activeScan set rule 90019 threshold to MEDIUM
+Job activeScan set rule 90035 strength to HIGH
+Job activeScan set rule 90035 threshold to LOW
+Job activeScan set rule 90036 strength to MEDIUM
+Job activeScan set rule 90036 threshold to MEDIUM
+Job activeScan set rule 90021 strength to MEDIUM
+Job activeScan set rule 90021 threshold to MEDIUM
+Job activeScan set rule 90023 strength to MEDIUM
+Job activeScan set rule 90023 threshold to MEDIUM
+Job activeScan set rule 90017 strength to MEDIUM
+Job activeScan set rule 90017 threshold to MEDIUM
+Job activeScan set rule 40003 strength to MEDIUM
+Job activeScan set rule 40003 threshold to MEDIUM
+Job activeScan set rule 40009 strength to MEDIUM
+Job activeScan set rule 40009 threshold to MEDIUM
+Job activeScan set rule 30002 strength to MEDIUM
+Job activeScan set rule 30002 threshold to MEDIUM
+Job activeScan finished, time taken: 00:10:14
+Job passiveScan-wait started
+Job passiveScan-wait finished, time taken: 00:00:00
+Job report started
+Job report generated report /zap/wrk/seeded/zap_api_active_seeded.html
+Job report finished, time taken: 00:00:01
+Job report started
+Job report generated report /zap/wrk/seeded/zap_api_active_seeded.json
+Job report finished, time taken: 00:00:00
+Job report started
+Job report generated report /zap/wrk/seeded/zap_api_active_seeded.xml
+Job report finished, time taken: 00:00:00
+Job report started
+Job report generated report /zap/wrk/seeded/zap_api_active_seeded.md
+Job report finished, time taken: 00:00:00
+Automation plan warnings:
+	Unrecognised active scan rule ID for job activeScan : 40024
+	Unrecognised active scan rule ID for job activeScan : 40033
+	Unrecognised active scan rule ID for job activeScan : 40015
+	Unrecognised active scan rule ID for job activeScan : 90025

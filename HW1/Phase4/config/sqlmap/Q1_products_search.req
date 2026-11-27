@@ -1,0 +1,6 @@
+POST /graphql/ HTTP/1.1
+Host: localhost:8000
+Content-Type: application/json
+Accept: application/json
+
+{"query":"query($s:String){products(first:5,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}","variables":{"s":"juice*"}}

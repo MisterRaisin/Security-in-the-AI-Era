@@ -1,0 +1,88 @@
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_0@example.com",
+    "r": "http://localhost:9000/order/"
+  }
+}
+<<< HTTP 200 (247 ms)
+{"data":{"accountRegister":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_1@example.com",
+    "r": "https://localhost:9000/x"
+  }
+}
+<<< HTTP 200 (191 ms)
+{"data":{"accountRegister":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_2@example.com",
+    "r": "http://evil.example.com/x"
+  }
+}
+<<< HTTP 200 (28 ms)
+{"data":{"accountRegister":{"errors":[{"field":"redirectUrl","code":"INVALID","message":"evil.example.com is not allowed. Please check `ALLOWED_CLIENT_HOSTS` configuration."}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_3@example.com",
+    "r": "//evil.example.com/x"
+  }
+}
+<<< HTTP 200 (27 ms)
+{"data":{"accountRegister":{"errors":[{"field":"redirectUrl","code":"INVALID","message":"evil.example.com is not allowed. Please check `ALLOWED_CLIENT_HOSTS` configuration."}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_4@example.com",
+    "r": "javascript://localhost/%0aconsole.log(1)"
+  }
+}
+<<< HTTP 200 (189 ms)
+{"data":{"accountRegister":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_5@example.com",
+    "r": "data:text/html;base64,PHA+,localhost"
+  }
+}
+<<< HTTP 200 (27 ms)
+{"data":{"accountRegister":{"errors":[{"field":"redirectUrl","code":"INVALID","message":"Invalid URL. Please check if URL is in RFC 1808 format."}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_6@example.com",
+    "r": "not a url"
+  }
+}
+<<< HTTP 200 (26 ms)
+{"data":{"accountRegister":{"errors":[{"field":"redirectUrl","code":"INVALID","message":"Invalid URL. Please check if URL is in RFC 1808 format."}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$r:String){accountRegister(input:{email:$e,password:\"Zap-Probe-12345\",redirectUrl:$r,channel:\"default-channel\"}){errors{field code message}}}",
+  "variables": {
+    "e": "m13_7@example.com",
+    "r": "/relative/only"
+  }
+}
+<<< HTTP 200 (26 ms)
+{"data":{"accountRegister":{"errors":[{"field":"redirectUrl","code":"INVALID","message":"Invalid URL. Please check if URL is in RFC 1808 format."}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}

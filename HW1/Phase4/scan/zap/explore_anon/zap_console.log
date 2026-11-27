@@ -1,0 +1,48 @@
+Found Java version 17.0.21
+Available memory: 7806 MB
+Using JVM args: -Xmx4g
+485 [main] INFO  org.parosproxy.paros.Constant - Copying default configuration to /home/zap/.ZAP/config.xml
+607 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/session
+608 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/dirbuster
+608 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/fuzzers
+608 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/plugin
+Nov 27, 2026 11:18:32 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+Job graphql set endpoint = http://localhost:8000/graphql/
+Job graphql set schemaFile = /zap/schema/schema.graphql
+Job graphql set maxQueryDepth = 2
+Job graphql set lenientMaxQueryDepthEnabled = true
+Job graphql set maxAdditionalQueryDepth = 1
+Job graphql set maxArgsDepth = 2
+Job graphql set optionalArgsEnabled = true
+Job graphql set argsType = inline
+Job graphql set querySplitType = rootField
+Job graphql set requestMethod = post_json
+Job graphql set queryGenEnabled = true
+Job passiveScan-wait set maxDuration = 10
+Job export set context = saleor-api
+Job export set type = har
+Job export set source = History
+Job export set fileName = /zap/wrk/explore_anon/explore_anon_history.har
+Job report set template = traditional-html
+Job report set reportDir = /zap/wrk/explore_anon
+Job report set reportFile = explore_anon_passive.html
+Job report set reportTitle = Saleor 3.23.50 GraphQL API: exploration + passive scan (anonymous)
+Job report set template = traditional-json
+Job report set reportDir = /zap/wrk/explore_anon
+Job report set reportFile = explore_anon_passive.json
+Job graphql started
+Job graphql importing schema from file: /zap/schema/schema.graphql target: http://localhost:8000/graphql/
+Job graphql finished, time taken: 00:01:29
+Job passiveScan-wait started
+Job passiveScan-wait finished, time taken: 00:00:02
+Job export started
+Job export: Exported 2,473 message(s) / node(s) to /zap/wrk/explore_anon/explore_anon_history.har.
+Job export finished, time taken: 00:00:01
+Job report started
+Job report generated report /zap/wrk/explore_anon/explore_anon_passive.html
+Job report finished, time taken: 00:00:00
+Job report started
+Job report generated report /zap/wrk/explore_anon/explore_anon_passive.json
+Job report finished, time taken: 00:00:00
+Automation plan succeeded!

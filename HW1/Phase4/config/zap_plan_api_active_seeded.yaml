@@ -1,0 +1,105 @@
+# ZAP 2.17.0 Automation Framework plan, step 2: guided active scan of the Saleor GraphQL API.
+# Input: the 22 seed requests built by Phase4/scripts/build_seed_har.mjs (one valid request per
+# Phase 1 input, every user value passed as a GraphQL variable). Staff seeds carry the placeholder
+# "Bearer __TOKEN__", which the replacer rule swaps for the scanner App token (env ZAP_AUTH_TOKEN).
+# Active scan policy: injection and XSS rules only (everything else is switched off).
+# Run from HW1/:  bash Phase4/scripts/run_zap_seeded.sh
+env:
+  contexts:
+    - name: saleor-api
+      urls: ["http://localhost:8000/graphql/"]
+      includePaths: ["http://localhost:8000/graphql/.*"]
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  - type: replacer
+    parameters:
+      deleteAllRules: true
+    rules:
+      - description: "staff seeds: scanner App token"
+        url: "http://localhost:8000/graphql/.*"
+        matchType: req_header_str
+        matchString: "__TOKEN__"
+        matchRegex: false
+        replacementString: "${ZAP_AUTH_TOKEN}"
+
+  - type: import
+    parameters:
+      type: har
+      fileName: /zap/wrk/seeded/_seed_runtime.har
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  - type: activeScan
+    parameters:
+      context: saleor-api
+      maxRuleDurationInMins: 25
+      maxScanDurationInMins: 180
+      threadPerHost: 4
+      addQueryParam: false
+      handleAntiCSRFTokens: false
+      injectPluginIdInHeader: true
+      scanHeadersAllRequests: false
+    policyDefinition:
+      defaultStrength: medium
+      defaultThreshold: "off"
+      rules:
+        # XSS
+        - { id: 40012, name: "Cross Site Scripting (Reflected)", strength: high, threshold: low }
+        - { id: 40014, name: "Cross Site Scripting (Persistent)", strength: high, threshold: low }
+        - { id: 40016, name: "Cross Site Scripting (Persistent) - Prime", strength: high, threshold: low }
+        - { id: 40017, name: "Cross Site Scripting (Persistent) - Spider", strength: high, threshold: low }
+        # SQL injection
+        - { id: 40018, name: "SQL Injection", strength: high, threshold: low }
+        - { id: 40022, name: "SQL Injection - PostgreSQL (Time Based)", strength: high, threshold: low }
+        - { id: 40019, name: "SQL Injection - MySQL (Time Based)", strength: medium, threshold: medium }
+        - { id: 40020, name: "SQL Injection - Hypersonic SQL (Time Based)", strength: medium, threshold: medium }
+        - { id: 40021, name: "SQL Injection - Oracle (Time Based)", strength: medium, threshold: medium }
+        - { id: 40024, name: "SQL Injection - SQLite (Time Based)", strength: medium, threshold: medium }
+        - { id: 40027, name: "SQL Injection - MsSQL (Time Based)", strength: medium, threshold: medium }
+        # NoSQL, OS command, code, template, LDAP, XPath, XML, EL, CRLF, SSI, format string
+        - { id: 40033, name: "NoSQL Injection - MongoDB", strength: medium, threshold: medium }
+        - { id: 90020, name: "Remote OS Command Injection", strength: high, threshold: low }
+        - { id: 90037, name: "Remote OS Command Injection (Time Based)", strength: medium, threshold: medium }
+        - { id: 90019, name: "Server Side Code Injection", strength: medium, threshold: medium }
+        - { id: 90035, name: "Server Side Template Injection", strength: high, threshold: low }
+        - { id: 90036, name: "Server Side Template Injection (Blind)", strength: medium, threshold: medium }
+        - { id: 40015, name: "LDAP Injection", strength: medium, threshold: medium }
+        - { id: 90021, name: "XPath Injection", strength: medium, threshold: medium }
+        - { id: 90023, name: "XML External Entity Attack", strength: medium, threshold: medium }
+        - { id: 90017, name: "XSLT Injection", strength: medium, threshold: medium }
+        - { id: 90025, name: "Expression Language Injection", strength: medium, threshold: medium }
+        - { id: 40003, name: "CRLF Injection", strength: medium, threshold: medium }
+        - { id: 40009, name: "Server Side Include", strength: medium, threshold: medium }
+        - { id: 30002, name: "Format String Error", strength: medium, threshold: medium }
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 10
+
+  - type: report
+    parameters:
+      template: traditional-html-plus
+      reportDir: /zap/wrk/seeded
+      reportFile: zap_api_active_seeded.html
+      reportTitle: "Saleor 3.23.50 GraphQL API: guided active scan (injection + XSS policy)"
+  - type: report
+    parameters:
+      template: traditional-json-plus
+      reportDir: /zap/wrk/seeded
+      reportFile: zap_api_active_seeded.json
+  - type: report
+    parameters:
+      template: traditional-xml
+      reportDir: /zap/wrk/seeded
+      reportFile: zap_api_active_seeded.xml
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: /zap/wrk/seeded
+      reportFile: zap_api_active_seeded.md

@@ -1,0 +1,7 @@
+{
+  "name": "hw1-phase4-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Phase 4 manual-test and coverage scripts (Node 24). Browser checks use playwright-core with the locally installed Google Chrome.",
+  "dependencies": { "playwright-core": "1.48.2" }
+}

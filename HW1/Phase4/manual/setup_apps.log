@@ -1,0 +1,78 @@
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{message}}}",
+  "variables": {
+    "e": "admin@example.com",
+    "p": "admin"
+  }
+}
+<<< HTTP 200 (296 ms)
+{"data":{"tokenCreate":{"token":"<JWT-REDACTED>","errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT>)
+{
+  "query": "{ shop { permissions { code } } }",
+  "variables": {}
+}
+<<< HTTP 200 (38 ms)
+{"data":{"shop":{"permissions":[{"code":"HANDLE_CHECKOUTS"},{"code":"HANDLE_PAYMENTS"},{"code":"HANDLE_TAXES"},{"code":"IMPERSONATE_USER"},{"code":"MANAGE_APPS"},{"code":"MANAGE_CHANNELS"},{"code":"MANAGE_CHECKOUTS"},{"code":"MANAGE_CUSTOMER_TYPES_AND_ATTRIBUTES"},{"code":"MANAGE_DISCOUNTS"},{"code":"MANAGE_GIFT_CARD"},{"code":"MANAGE_MENUS"},{"code":"MANAGE_OBSERVABILITY"},{"code":"MANAGE_ORDERS"},{"code":"MANAGE_ORDERS_IMPORT"},{"code":"MANAGE_PAGE_TYPES_AND_ATTRIBUTES"},{"code":"MANAGE_PAGES"},{"code":"MANAGE_PLUGINS"},{"code":"MANAGE_PRODUCT_TYPES_AND_ATTRIBUTES"},{"code":"MANAGE_PRODUCTS"},{"code":"MANAGE_SETTINGS"},{"code":"MANAGE_SHIPPING"},{"code":"MANAGE_STAFF"},{"code":"MANAGE_TAXES"},{"code":"MANAGE_TRANSLATIONS"},{"code":"MANAGE_USERS"}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### permissions available: HANDLE_CHECKOUTS, HANDLE_PAYMENTS, HANDLE_TAXES, IMPERSONATE_USER, MANAGE_APPS, MANAGE_CHANNELS, MANAGE_CHECKOUTS, MANAGE_CUSTOMER_TYPES_AND_ATTRIBUTES, MANAGE_DISCOUNTS, MANAGE_GIFT_CARD, MANAGE_MENUS, MANAGE_OBSERVABILITY, MANAGE_ORDERS, MANAGE_ORDERS_IMPORT, MANAGE_PAGE_TYPES_AND_ATTRIBUTES, MANAGE_PAGES, MANAGE_PLUGINS, MANAGE_PRODUCT_TYPES_AND_ATTRIBUTES, MANAGE_PRODUCTS, MANAGE_SETTINGS, MANAGE_SHIPPING, MANAGE_STAFF, MANAGE_TAXES, MANAGE_TRANSLATIONS, MANAGE_USERS
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT>)
+{
+  "query": "mutation($i:AppInput!){appCreate(input:$i){authToken app{id name permissions{code}} errors{field message}}}",
+  "variables": {
+    "i": {
+      "name": "phase4-zap-scanner",
+      "permissions": [
+        "HANDLE_CHECKOUTS",
+        "HANDLE_PAYMENTS",
+        "HANDLE_TAXES",
+        "IMPERSONATE_USER",
+        "MANAGE_APPS",
+        "MANAGE_CHANNELS",
+        "MANAGE_CHECKOUTS",
+        "MANAGE_CUSTOMER_TYPES_AND_ATTRIBUTES",
+        "MANAGE_DISCOUNTS",
+        "MANAGE_GIFT_CARD",
+        "MANAGE_MENUS",
+        "MANAGE_OBSERVABILITY",
+        "MANAGE_ORDERS",
+        "MANAGE_ORDERS_IMPORT",
+        "MANAGE_PAGE_TYPES_AND_ATTRIBUTES",
+        "MANAGE_PAGES",
+        "MANAGE_PLUGINS",
+        "MANAGE_PRODUCT_TYPES_AND_ATTRIBUTES",
+        "MANAGE_PRODUCTS",
+        "MANAGE_SETTINGS",
+        "MANAGE_SHIPPING",
+        "MANAGE_STAFF",
+        "MANAGE_TAXES",
+        "MANAGE_TRANSLATIONS",
+        "MANAGE_USERS"
+      ]
+    }
+  }
+}
+<<< HTTP 200 (239 ms)
+{"data":{"appCreate":{"authToken":"<REDACTED>","app":{"id":"QXBwOjE=","name":"phase4-zap-scanner","permissions":[{"code":"HANDLE_CHECKOUTS"},{"code":"HANDLE_PAYMENTS"},{"code":"HANDLE_TAXES"},{"code":"IMPERSONATE_USER"},{"code":"MANAGE_APPS"},{"code":"MANAGE_CHANNELS"},{"code":"MANAGE_CHECKOUTS"},{"code":"MANAGE_CUSTOMER_TYPES_AND_ATTRIBUTES"},{"code":"MANAGE_DISCOUNTS"},{"code":"MANAGE_GIFT_CARD"},{"code":"MANAGE_MENUS"},{"code":"MANAGE_OBSERVABILITY"},{"code":"MANAGE_ORDERS"},{"code":"MANAGE_ORDERS_IMPORT"},{"code":"MANAGE_PAGE_TYPES_AND_ATTRIBUTES"},{"code":"MANAGE_PAGES"},{"code":"MANAGE_PLUGINS"},{"code":"MANAGE_PRODUCT_TYPES_AND_ATTRIBUTES"},{"code":"MANAGE_PRODUCTS"},{"code":"MANAGE_SETTINGS"},{"code":"MANAGE_SHIPPING"},{"code":"MANAGE_STAFF"},{"code":"MANAGE_TAXES"},{"code":"MANAGE_TRANSLATIONS"},{"code":"MANAGE_USERS"}]},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT>)
+{
+  "query": "mutation($i:AppInput!){appCreate(input:$i){authToken app{id name permissions{code}} errors{field message}}}",
+  "variables": {
+    "i": {
+      "name": "phase4-attacker",
+      "permissions": [
+        "MANAGE_PRODUCTS",
+        "MANAGE_PAGES"
+      ]
+    }
+  }
+}
+<<< HTTP 200 (220 ms)
+{"data":{"appCreate":{"authToken":"<REDACTED>","app":{"id":"QXBwOjI=","name":"phase4-attacker","permissions":[{"code":"MANAGE_PAGES"},{"code":"MANAGE_PRODUCTS"}]},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### created apps: scanner=QXBwOjE= attacker=QXBwOjI= (tokens in Phase4/config/.tokens.json, git-ignored)

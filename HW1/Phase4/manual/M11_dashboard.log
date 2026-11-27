@@ -1,0 +1,46 @@
+CONSOLE warning: Warning: fragment with name PinnedModelType already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this i
+after login url: http://localhost:9000/dashboard/home
+CONSOLE warning: Warning: fragment with name PinnedModelType already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this i
+CONSOLE warning: Warning: fragment with name ProductVariantAttributes already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more abo
+CONSOLE warning: Warning: fragment with name VariantAttribute already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this 
+CONSOLE warning: Warning: fragment with name SearchProduct already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this in 
+CONSOLE error: Block «embed» skipped because of plugins error %o {data: Object, error: TypeError: Cannot destructure property 'html' of 'Uy.services[this.data.service]' as it 
+CONSOLE error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+CONSOLE error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED
+
+== L3_L4_page (pages/UGFnZToxOA==) ==
+console P4 hits: []
+DOM: {"p4Elements":[],"p4injectImg":[],"bodyHasMarkerText":false}
+CONSOLE warning: Warning: fragment with name PinnedModelType already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this i
+CONSOLE warning: Warning: fragment with name ProductVariantAttributes already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more abo
+CONSOLE warning: Warning: fragment with name VariantAttribute already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this 
+CONSOLE warning: Warning: fragment with name SearchProduct already exists.
+graphql-tag enforces all fragment names across your application to be unique; read more about
+this in 
+
+== L11_L12_product (products/UHJvZHVjdDoxNjU=) ==
+console P4 hits: []
+DOM: {"p4Elements":[],"p4injectImg":[],"bodyHasMarkerText":false}
+login url: http://localhost:9000/dashboard/home
+
+== PRODUCT L11/L12 ==
+console P4: []
+DOM: {"plainTextInInput":["<img src=x onerror=\"console.log('P4-L12')\">"],"suspiciousImgSrc":[],"offStorageLinks":[],"hasOnerrorText":false}
+
+== PAGE L3/L4 ==
+console P4: []
+DOM: {"breakoutAttrs":[],"hostInImgSrc":["https://\"data-p4-host=\"p4host/p.png"]}

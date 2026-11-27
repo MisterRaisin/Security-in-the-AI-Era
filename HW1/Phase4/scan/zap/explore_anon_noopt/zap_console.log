@@ -1,0 +1,48 @@
+Found Java version 17.0.21
+Available memory: 7806 MB
+Using JVM args: -Xmx4g
+448 [main] INFO  org.parosproxy.paros.Constant - Copying default configuration to /home/zap/.ZAP/config.xml
+554 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/session
+554 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/dirbuster
+555 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/fuzzers
+555 [main] INFO  org.parosproxy.paros.Constant - Creating directory /home/zap/.ZAP/plugin
+Nov 27, 2026 11:21:49 AM java.util.prefs.FileSystemPreferences$1 run
+INFO: Created user preferences directory.
+Job graphql set endpoint = http://localhost:8000/graphql/
+Job graphql set schemaFile = /zap/schema/schema.graphql
+Job graphql set maxQueryDepth = 2
+Job graphql set lenientMaxQueryDepthEnabled = true
+Job graphql set maxAdditionalQueryDepth = 1
+Job graphql set maxArgsDepth = 2
+Job graphql set optionalArgsEnabled = false
+Job graphql set argsType = inline
+Job graphql set querySplitType = rootField
+Job graphql set requestMethod = post_json
+Job graphql set queryGenEnabled = true
+Job passiveScan-wait set maxDuration = 10
+Job export set context = saleor-api
+Job export set type = har
+Job export set source = History
+Job export set fileName = /zap/wrk/explore_anon_noopt/explore_anon_noopt_history.har
+Job report set template = traditional-html
+Job report set reportDir = /zap/wrk/explore_anon_noopt
+Job report set reportFile = explore_anon_noopt_passive.html
+Job report set reportTitle = Saleor 3.23.50 GraphQL API: exploration + passive scan (anonymous, optional args off)
+Job report set template = traditional-json
+Job report set reportDir = /zap/wrk/explore_anon_noopt
+Job report set reportFile = explore_anon_noopt_passive.json
+Job graphql started
+Job graphql importing schema from file: /zap/schema/schema.graphql target: http://localhost:8000/graphql/
+Job graphql finished, time taken: 00:01:09
+Job passiveScan-wait started
+Job passiveScan-wait finished, time taken: 00:00:01
+Job export started
+Job export: Exported 2,473 message(s) / node(s) to /zap/wrk/explore_anon_noopt/explore_anon_noopt_history.har.
+Job export finished, time taken: 00:00:02
+Job report started
+Job report generated report /zap/wrk/explore_anon_noopt/explore_anon_noopt_passive.html
+Job report finished, time taken: 00:00:00
+Job report started
+Job report generated report /zap/wrk/explore_anon_noopt/explore_anon_noopt_passive.json
+Job report finished, time taken: 00:00:00
+Automation plan succeeded!

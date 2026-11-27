@@ -1,0 +1,869 @@
+<?xml version="1.0"?>
+<OWASPZAPReport programName="ZAP" version="2.17.0" generated="Fri, 27 Nov 2026 11:36:11" created="2026-11-27T11:36:11.655276401Z">
+	
+		<site name="http://localhost:8000" host="localhost" port="8000" ssl="false">
+			<alerts>
+				
+					<alertitem>
+						<pluginid>40018</pluginid>
+						<alertRef>40018</alertRef>
+						<alert>SQL Injection</alert>
+						<name>SQL Injection</name>
+						<riskcode>3</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>High (Medium)</riskdesc>
+						<confidencedesc>Medium</confidencedesc>
+						<desc>&lt;p&gt;SQL injection may be possible.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S10_token_create%22+AND+%221%22%3D%221</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,p}})</nodeName>
+									<method>POST</method>
+									<param>seed</param>
+									<attack>S10_token_create&quot; AND &quot;1&quot;=&quot;1</attack>
+									<evidence></evidence>
+									<otherinfo>The page results were successfully manipulated using the boolean conditions [S10_token_create&quot; AND &quot;1&quot;=&quot;1] and [S10_token_create&quot; AND &quot;1&quot;=&quot;2]
+The parameter value being modified was stripped from the HTML output for the purposes of the comparison.
+Data was returned for the original parameter.
+The vulnerability was detected by successfully restricting the data originally returned, by manipulating the parameter.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S01_products_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>s</param>
+									<attack>juice%</attack>
+									<evidence></evidence>
+									<otherinfo>The page results were successfully manipulated using the boolean conditions [juice%] and [juiceXYZABCDEFGHIJ]
+The parameter value being modified was stripped from the HTML output for the purposes of the comparison.
+Data was returned for the original parameter.
+The vulnerability was detected by successfully restricting the data originally returned, by manipulating the parameter.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>2</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;Do not trust client side input, even if there is client side validation in place.&lt;/p&gt;&lt;p&gt;In general, type check all data on the server side.&lt;/p&gt;&lt;p&gt;If the application uses JDBC, use PreparedStatement or CallableStatement, with parameters passed by &apos;?&apos;&lt;/p&gt;&lt;p&gt;If the application uses ASP, use ADO Command Objects with strong type checking and parameterized queries.&lt;/p&gt;&lt;p&gt;If database Stored Procedures can be used, use them.&lt;/p&gt;&lt;p&gt;Do *not* concatenate strings into queries in the stored procedure, or use &apos;exec&apos;, &apos;exec immediate&apos;, or equivalent functionality!&lt;/p&gt;&lt;p&gt;Do not create dynamic SQL queries using simple string concatenation.&lt;/p&gt;&lt;p&gt;Escape all data received from the client.&lt;/p&gt;&lt;p&gt;Apply an &apos;allow list&apos; of allowed characters, or a &apos;deny list&apos; of disallowed characters in user input.&lt;/p&gt;&lt;p&gt;Apply the principle of least privilege by using the least privileged database user possible.&lt;/p&gt;&lt;p&gt;In particular, avoid using the &apos;sa&apos; or &apos;db-owner&apos; database users. This does not eliminate SQL injection, but minimizes its impact.&lt;/p&gt;&lt;p&gt;Grant the minimum database access that is necessary for the application.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;The page results were successfully manipulated using the boolean conditions [S10_token_create&quot; AND &quot;1&quot;=&quot;1] and [S10_token_create&quot; AND &quot;1&quot;=&quot;2]&lt;/p&gt;&lt;p&gt;The parameter value being modified was stripped from the HTML output for the purposes of the comparison.&lt;/p&gt;&lt;p&gt;Data was returned for the original parameter.&lt;/p&gt;&lt;p&gt;The vulnerability was detected by successfully restricting the data originally returned, by manipulating the parameter.&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html&lt;/p&gt;</reference>
+						<cweid>89</cweid>
+						<wascid>19</wascid>
+						<sourceid>106</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>40012</pluginid>
+						<alertRef>40012</alertRef>
+						<alert>Cross Site Scripting Weakness (Reflected in JSON Response)</alert>
+						<name>Cross Site Scripting Weakness (Reflected in JSON Response)</name>
+						<riskcode>1</riskcode>
+						<confidence>1</confidence>
+						<riskdesc>Low (Low)</riskdesc>
+						<confidencedesc>Low</confidencedesc>
+						<desc>&lt;p&gt;A XSS attack was reflected in a JSON response, this might leave content consumers vulnerable to attack if they don&apos;t appropriately handle the data (response).&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>c</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>checkoutCreate.input</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>country</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>firstName</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>phone</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>streetAddress1</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>v</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S11_account_register</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,f,r,c}})</nodeName>
+									<method>POST</method>
+									<param>accountRegister.input</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S11_account_register</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,f,r,c}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S10_token_create</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,p}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S10_token_create</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,p}})</nodeName>
+									<method>POST</method>
+									<param>tokenCreate.email</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S10_token_create</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,p}})</nodeName>
+									<method>POST</method>
+									<param>tokenCreate.password</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S21_product_update_richtext</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,a,v:{blocks:[{type,data:{text}}]}}})</nodeName>
+									<method>POST</method>
+									<param>productUpdate.id</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S21_product_update_richtext</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,a,v:{blocks:[{type,data:{text}}]}}})</nodeName>
+									<method>POST</method>
+									<param>productUpdate.input</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S21_product_update_richtext</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,a,v:{blocks:[{type,data:{text}}]}}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S22_product_update_file</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,a,v}})</nodeName>
+									<method>POST</method>
+									<param>productUpdate.id</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S22_product_update_file</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,a,v}})</nodeName>
+									<method>POST</method>
+									<param>productUpdate.input</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S22_product_update_file</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,a,v}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S21_product_update_richtext</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,a,v}})</nodeName>
+									<method>POST</method>
+									<param>v</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S19_product_update_desc</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,n,d:{blocks:[{type,data:{text}}]}}})</nodeName>
+									<method>POST</method>
+									<param>productUpdate.id</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S19_product_update_desc</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,n,d:{blocks:[{type,data:{text}}]}}})</nodeName>
+									<method>POST</method>
+									<param>productUpdate.input</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S19_product_update_desc</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,n,d:{blocks:[{type,data:{text}}]}}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S19_product_update_desc</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{id,n,d}})</nodeName>
+									<method>POST</method>
+									<param>d</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S07_collections_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>collections.channel</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S07_collections_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>collections.filter</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S07_collections_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>collections.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S05_product_by_slug</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>product.channel</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S05_product_by_slug</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>product.slug</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S01_products_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>products.channel</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S02_products_filter_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>products.filter</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S01_products_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>products.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S01_products_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>products.search</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S03_products_where_name</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>products.where</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S04_variants_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>productVariants.channel</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S04_variants_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>productVariants.filter</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S04_variants_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>productVariants.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S07_collections_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S17_attributes_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>attributes.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S17_attributes_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>attributes.search</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S08_categories_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>categories.filter</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S08_categories_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>categories.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S15_customers_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>customers.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S15_customers_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>customers.search</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S14_draft_orders_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>draftOrders.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S14_draft_orders_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>draftOrders.search</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S13_orders_filter_customer</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>orders.filter</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S12_orders_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>orders.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S12_orders_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>orders.search</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S06_pages_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>pages.filter</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S06_pages_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>pages.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S08_categories_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S16_staff_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>staffUsers.filter</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S16_staff_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>staffUsers.first</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S18_page_create_content</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{t,c,pt}})</nodeName>
+									<method>POST</method>
+									<param>c</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S18_page_create_content</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{t,c:{blocks:[{type,data:{text}}]},pt}})</nodeName>
+									<method>POST</method>
+									<param>pageCreate.input</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S18_page_create_content</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{t,c:{blocks:[{type,data:{text}}]},pt}})</nodeName>
+									<method>POST</method>
+									<param>query</param>
+									<attack>&lt;scrIpt&gt;alert(1);&lt;/scRipt&gt;</attack>
+									<evidence></evidence>
+									<otherinfo>Raised with LOW confidence as the Content-Type is not HTML.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>57</count>
+						<systemic>false</systemic>
+						<solution>&lt;p&gt;Phase: Architecture and Design&lt;/p&gt;&lt;p&gt;Use a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid.&lt;/p&gt;&lt;p&gt;Examples of libraries and frameworks that make it easier to generate properly encoded output include Microsoft&apos;s Anti-XSS library, the OWASP ESAPI Encoding module, and Apache Wicket.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Phases: Implementation; Architecture and Design&lt;/p&gt;&lt;p&gt;Understand the context in which your data will be used and the encoding that will be expected. This is especially important when transmitting data between different components, or when generating outputs that can contain multiple encodings at the same time, such as web pages or multi-part mail messages. Study all expected communication protocols and data representations to determine the required encoding strategies.&lt;/p&gt;&lt;p&gt;For any data that will be output to another web page, especially any data that was received from external inputs, use the appropriate encoding on all non-alphanumeric characters.&lt;/p&gt;&lt;p&gt;Consult the XSS Prevention Cheat Sheet for more details on the types of encoding and escaping that are needed.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Phase: Architecture and Design&lt;/p&gt;&lt;p&gt;For any security checks that are performed on the client side, ensure that these checks are duplicated on the server side, in order to avoid CWE-602. Attackers can bypass the client-side checks by modifying values after the checks have been performed, or by changing the client to remove the client-side checks entirely. Then, these modified values would be submitted to the server.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;If available, use structured mechanisms that automatically enforce the separation between data and code. These mechanisms may be able to provide the relevant quoting, encoding, and validation automatically, instead of relying on the developer to provide this capability at every point where output is generated.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Phase: Implementation&lt;/p&gt;&lt;p&gt;For every web page that is generated, use and specify a character encoding such as ISO-8859-1 or UTF-8. When an encoding is not specified, the web browser may choose a different encoding by guessing which encoding is actually being used by the web page. This can cause the web browser to treat certain sequences as special, opening up the client to subtle XSS attacks. See CWE-116 for more mitigations related to encoding/escaping.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;To help mitigate XSS attacks against the user&apos;s session cookie, set the session cookie to be HttpOnly. In browsers that support the HttpOnly feature (such as more recent versions of Internet Explorer and Firefox), this attribute can prevent the user&apos;s session cookie from being accessible to malicious client-side scripts that use document.cookie. This is not a complete solution, since HttpOnly is not supported by all browsers. More importantly, XMLHTTPRequest and other powerful browser technologies provide read access to HTTP headers, including the Set-Cookie header in which the HttpOnly flag is set.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Assume all input is malicious. Use an &quot;accept known good&quot; input validation strategy, i.e., use an allow list of acceptable inputs that strictly conform to specifications. Reject any input that does not strictly conform to specifications, or transform it into something that does. Do not rely exclusively on looking for malicious or malformed inputs (i.e., do not rely on a deny list). However, deny lists can be useful for detecting potential attacks or determining which inputs are so malformed that they should be rejected outright.&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;When performing input validation, consider all potentially relevant properties, including length, type of input, the full range of acceptable values, missing or extra inputs, syntax, consistency across related fields, and conformance to business rules. As an example of business rule logic, &quot;boat&quot; may be syntactically valid because it only contains alphanumeric characters, but it is not valid if you are expecting colors such as &quot;red&quot; or &quot;blue.&quot;&lt;/p&gt;&lt;p&gt;&lt;/p&gt;&lt;p&gt;Ensure that you perform input validation at well-defined interfaces within the application. This will help protect the application even if a component is reused or moved elsewhere.&lt;/p&gt;&lt;p&gt;	&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;Raised with LOW confidence as the Content-Type is not HTML.&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://owasp.org/www-community/attacks/xss/&lt;/p&gt;&lt;p&gt;https://cwe.mitre.org/data/definitions/79.html&lt;/p&gt;</reference>
+						<cweid>79</cweid>
+						<wascid>8</wascid>
+						<sourceid>44</sourceid>
+					</alertitem>
+				
+				
+					<alertitem>
+						<pluginid>10021</pluginid>
+						<alertRef>10021</alertRef>
+						<alert>X-Content-Type-Options Header Missing</alert>
+						<name>X-Content-Type-Options Header Missing</name>
+						<riskcode>1</riskcode>
+						<confidence>2</confidence>
+						<riskdesc>Low (Medium)</riskdesc>
+						<confidencedesc>Medium</confidencedesc>
+						<desc>&lt;p&gt;The Anti-MIME-Sniffing header X-Content-Type-Options was not set to &apos;nosniff&apos;. This allows older versions of Internet Explorer and Chrome to perform MIME-sniffing on the response body, potentially causing the response body to be interpreted and displayed as a content type other than the declared content type. Current (early 2014) and legacy versions of Firefox will use the declared content type (if one is set), rather than performing MIME-sniffing.&lt;/p&gt;</desc>
+						<instances>
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S09_checkout_create_address</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,a:{firstName,lastName,streetAddress1,city,postalCode,country,countryArea,phone,companyName},v,c}})</nodeName>
+									<method>POST</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S11_account_register</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,f,r,c}})</nodeName>
+									<method>POST</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S10_token_create</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{e,p}})</nodeName>
+									<method>POST</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S04_variants_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s,c}})</nodeName>
+									<method>POST</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+							
+								<instance>
+									<uri>http://localhost:8000/graphql/?seed=S08_categories_search</uri>
+									<nodeName>http://localhost:8000/graphql/ (seed)({query,variables:{s}})</nodeName>
+									<method>POST</method>
+									<param>x-content-type-options</param>
+									<attack></attack>
+									<evidence></evidence>
+									<otherinfo>This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.
+At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.</otherinfo>
+								</instance>
+							
+						</instances>
+						<count>5</count>
+						<systemic>true</systemic>
+						<solution>&lt;p&gt;Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to &apos;nosniff&apos; for all web pages.&lt;/p&gt;&lt;p&gt;If possible, ensure that the end user uses a standards-compliant and modern web browser that does not perform MIME-sniffing at all, or that can be directed by the web application/web server to not perform MIME-sniffing.&lt;/p&gt;</solution>
+						<otherinfo>&lt;p&gt;This issue still applies to error type pages (401, 403, 500, etc.) as those pages are often still affected by injection issues, in which case there is still concern for browsers sniffing pages away from their actual content type.&lt;/p&gt;&lt;p&gt;At &quot;High&quot; threshold this scan rule will not alert on client or server error responses.&lt;/p&gt;</otherinfo>
+						<reference>&lt;p&gt;https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)&lt;/p&gt;&lt;p&gt;https://owasp.org/www-community/Security_Headers&lt;/p&gt;</reference>
+						<cweid>693</cweid>
+						<wascid>15</wascid>
+						<sourceid>12</sourceid>
+					</alertitem>
+				
+			</alerts>
+		</site>
+	
+	
+		<insights>
+			
+				<insight>
+					<level>Low</level>
+					<reason>Warning</reason>
+					<site></site>
+					<key>insight.log.warn</key>
+					<description>ZAP warnings logged - see the zap.log file for details</description>
+					<statistic>2</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Informational</reason>
+					<site>http://localhost:8000</site>
+					<key>insight.code.2xx</key>
+					<description>Percentage of responses with status code 2xx</description>
+					<statistic>28</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Informational</reason>
+					<site>http://localhost:8000</site>
+					<key>insight.code.4xx</key>
+					<description>Percentage of responses with status code 4xx</description>
+					<statistic>71</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Informational</reason>
+					<site>http://localhost:8000</site>
+					<key>insight.endpoint.ctype.application/json</key>
+					<description>Percentage of endpoints with content type application/json</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Informational</reason>
+					<site>http://localhost:8000</site>
+					<key>insight.endpoint.method.POST</key>
+					<description>Percentage of endpoints with method POST</description>
+					<statistic>100</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Informational</reason>
+					<site>http://localhost:8000</site>
+					<key>insight.endpoint.total</key>
+					<description>Count of total endpoints</description>
+					<statistic>34</statistic>
+				</insight>
+			
+			
+				<insight>
+					<level>Info</level>
+					<reason>Informational</reason>
+					<site>http://localhost:8000</site>
+					<key>insight.response.slow</key>
+					<description>Percentage of slow responses</description>
+					<statistic>15</statistic>
+				</insight>
+			
+		</insights>
+	
+	
+	
+</OWASPZAPReport>

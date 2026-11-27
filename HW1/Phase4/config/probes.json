@@ -1,0 +1,11 @@
+{
+  "_comment": "Inert probe markers for Phase 4 stored-content tests. The only 'active' token is a console.log marker and quote characters used to test attribute-context breakout. No alert()/network calls.",
+  "quote": "\"",
+  "apos": "'",
+  "markerAttr": "data-p4",
+  "consoleMarker": "P4",
+  "l2_text": "L2 probe",
+  "l2_handler": "onclick",
+  "urlHostMarker": "p4host",
+  "urlPathMarker": "p4path"
+}

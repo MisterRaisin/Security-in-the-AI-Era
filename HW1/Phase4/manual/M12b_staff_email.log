@@ -1,0 +1,96 @@
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{message}}}",
+  "variables": {
+    "e": "admin@example.com",
+    "p": "admin"
+  }
+}
+<<< HTTP 200 (214 ms)
+{"data":{"tokenCreate":{"token":"<JWT-REDACTED>","errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT>)
+{
+  "query": "{me{id email}}",
+  "variables": {}
+}
+<<< HTTP 200 (20 ms)
+{"data":{"me":{"id":"VXNlcjoyMQ==","email":"admin@example.com"}},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <admin JWT>)
+{
+  "query": "mutation($u:ID!){staffNotificationRecipientCreate(input:{user:$u,active:true}){staffNotificationRecipient{id email} errors{field message}}}",
+  "variables": {
+    "u": "VXNlcjoyMQ=="
+  }
+}
+<<< HTTP 200 (34 ms)
+{"data":{"staffNotificationRecipientCreate":{"staffNotificationRecipient":{"id":"2","email":"admin@example.com"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### recipient linked to staff user: {"staffNotificationRecipient":{"id":"2","email":"admin@example.com"},"errors":[]}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"guest-m12b@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a,billingAddress:$a}){checkout{id} errors{message code}}}",
+  "variables": {
+    "a": {
+      "firstName": "<b data-p4s=1>P4-STAFF</b>",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "+12025550123"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (139 ms)
+{"data":{"checkoutCreate":{"checkout":{"id":"Q2hlY2tvdXQ6YzgyZTYwM2YtZjBmMS00MTNmLTkzOTAtZTg5MTVlZmUwYmUy"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($id:ID!){checkout(id:$id){shippingMethods{id} totalPrice{gross{amount}}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6YzgyZTYwM2YtZjBmMS00MTNmLTkzOTAtZTg5MTVlZmUwYmUy"
+  }
+}
+<<< HTTP 200 (142 ms)
+{"data":{"checkout":{"shippingMethods":[{"id":"U2hpcHBpbmdNZXRob2Q6MQ=="},{"id":"U2hpcHBpbmdNZXRob2Q6MTY="},{"id":"U2hpcHBpbmdNZXRob2Q6MTU="},{"id":"U2hpcHBpbmdNZXRob2Q6MTQ="},{"id":"U2hpcHBpbmdNZXRob2Q6MTM="}],"totalPrice":{"gross":{"amount":45.0}}}},"extensions":{"cost":{"requestedQueryCost":2,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$m:ID!){checkoutDeliveryMethodUpdate(id:$id,deliveryMethodId:$m){errors{message}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6YzgyZTYwM2YtZjBmMS00MTNmLTkzOTAtZTg5MTVlZmUwYmUy",
+    "m": "U2hpcHBpbmdNZXRob2Q6MQ=="
+  }
+}
+<<< HTTP 200 (87 ms)
+{"data":{"checkoutDeliveryMethodUpdate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$a:PositiveDecimal!){checkoutPaymentCreate(id:$id,input:{gateway:\"mirumee.payments.dummy\",token:\"charged\",amount:$a}){errors{message}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6YzgyZTYwM2YtZjBmMS00MTNmLTkzOTAtZTg5MTVlZmUwYmUy",
+    "a": 45
+  }
+}
+<<< HTTP 200 (135 ms)
+{"data":{"checkoutPaymentCreate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$r:String){checkoutComplete(id:$id,redirectUrl:$r){order{number} errors{message code}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6YzgyZTYwM2YtZjBmMS00MTNmLTkzOTAtZTg5MTVlZmUwYmUy",
+    "r": "http://localhost:9000/order/"
+  }
+}
+<<< HTTP 200 (566 ms)
+{"data":{"checkoutComplete":{"order":{"number":"22"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### order: {"number":"22"}

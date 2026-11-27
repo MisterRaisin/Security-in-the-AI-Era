@@ -1,0 +1,562 @@
+
+### M01: ZAP SQLi alert on ?seed= (tokenCreate seed)
+
+>>> POST /graphql/?seed=S10_token_create
+{"query":"mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{field code}}}","variables":{"e":"nobody@example.com","p":"wrong"}}
+<<< HTTP 200
+{"data":{"tokenCreate":{"token":null,"errors":[{"field":"email","code":"INVALID_CREDENTIALS"}]}},"extensions":{"cost":{,"maximumAvailable":50000}}}
+
+>>> POST /graphql/?seed=S10_token_create
+{"query":"mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{field code}}}","variables":{"e":"nobody@example.com","p":"wrong"}}
+<<< HTTP 200
+{"data":{"tokenCreate":{"token":null,"errors":[{"field":null,"code":"LOGIN_ATTEMPT_DELAYED"}]}},"extensions":{"cost":{,"maximumAvailable":50000}}}
+
+>>> POST /graphql/?seed=S10_token_create" AND "1"="1
+{"query":"mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{field code}}}","variables":{"e":"nobody@example.com","p":"wrong"}}
+<<< HTTP 200
+{"data":{"tokenCreate":{"token":null,"errors":[{"field":null,"code":"LOGIN_ATTEMPT_DELAYED"}]}},"extensions":{"cost":{,"maximumAvailable":50000}}}
+
+>>> POST /graphql/?seed=S10_token_create" AND "1"="1
+{"query":"mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{field code}}}","variables":{"e":"nobody@example.com","p":"wrong"}}
+<<< HTTP 200
+{"data":{"tokenCreate":{"token":null,"errors":[{"field":null,"code":"LOGIN_ATTEMPT_DELAYED"}]}},"extensions":{"cost":{,"maximumAvailable":50000}}}
+
+>>> POST /graphql/?seed=S10_token_create" AND "1"="2
+{"query":"mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{field code}}}","variables":{"e":"nobody@example.com","p":"wrong"}}
+<<< HTTP 200
+{"data":{"tokenCreate":{"token":null,"errors":[{"field":null,"code":"LOGIN_ATTEMPT_DELAYED"}]}},"extensions":{"cost":{,"maximumAvailable":50000}}}
+
+>>> POST /graphql/?seed=S10_token_create" AND "1"="2
+{"query":"mutation($e:String!,$p:String!){tokenCreate(email:$e,password:$p){token errors{field code}}}","variables":{"e":"nobody@example.com","p":"wrong"}}
+<<< HTTP 200
+{"data":{"tokenCreate":{"token":null,"errors":[{"field":null,"code":"LOGIN_ATTEMPT_DELAYED"}]}},"extensions":{"cost":{,"maximumAvailable":50000}}}
+
+### M02: SQL and LIKE metacharacters in search inputs
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juice"
+  }
+}
+<<< HTTP 200 (36 ms)
+{"data":{"products":{"totalCount":4,"edges":[{"node":{"name":"Carrot Juice"}},{"node":{"name":"Banana Juice"}},{"node":{"name":"Bean Juice"}},{"node":{"name":"Apple Juice"}}]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juice%"
+  }
+}
+<<< HTTP 200 (30 ms)
+{"data":{"products":{"totalCount":4,"edges":[{"node":{"name":"Carrot Juice"}},{"node":{"name":"Banana Juice"}},{"node":{"name":"Bean Juice"}},{"node":{"name":"Apple Juice"}}]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juiceXYZABCDEFGHIJ"
+  }
+}
+<<< HTTP 200 (29 ms)
+{"data":{"products":{"totalCount":0,"edges":[]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juice'"
+  }
+}
+<<< HTTP 200 (30 ms)
+{"data":{"products":{"totalCount":4,"edges":[{"node":{"name":"Carrot Juice"}},{"node":{"name":"Banana Juice"}},{"node":{"name":"Bean Juice"}},{"node":{"name":"Apple Juice"}}]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juice' OR '1'='1"
+  }
+}
+<<< HTTP 200 (37 ms)
+{"data":{"products":{"totalCount":16,"edges":[{"node":{"name":"Team Shirt"}},{"node":{"name":"Paul's Balance 420"}},{"node":{"name":"Enterprise Cloud + On-premises"}},{"node":{"name":"Carrot Juice"}},{"node":{"name":"Banana Juice"}},{"node":{"name":"Bean Juice"}},{"node":{"name":"Apple Juice"}},{"node":{"name":"Dark Polygon Tee"}},{"node":{"name":"Darko Polo"}},{"node":{"name":"Own your stack and data"}},{"node":{"name":"Gift card 100"}},{"node":{"name":"Cubes Fountain Tee"}},{"node":{"name":"Reversed Monotype Tee"}},{"node":{"name":"Neck Warmer"}},{"node":{"name":"Blue Polygon Shirt"}},{"node":{"name":"Monospace Tee"}}]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juice' AND '1'='2"
+  }
+}
+<<< HTTP 200 (32 ms)
+{"data":{"products":{"totalCount":1,"edges":[{"node":{"name":"Carrot Juice"}}]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juice\" OR \"1\"=\"1"
+  }
+}
+<<< HTTP 200 (33 ms)
+{"data":{"products":{"totalCount":4,"edges":[{"node":{"name":"Carrot Juice"}},{"node":{"name":"Banana Juice"}},{"node":{"name":"Bean Juice"}},{"node":{"name":"Apple Juice"}}]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "juice;--"
+  }
+}
+<<< HTTP 200 (33 ms)
+{"data":{"products":{"totalCount":4,"edges":[{"node":{"name":"Carrot Juice"}},{"node":{"name":"Banana Juice"}},{"node":{"name":"Bean Juice"}},{"node":{"name":"Apple Juice"}}]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "' OR 1=1--"
+  }
+}
+<<< HTTP 200 (31 ms)
+{"data":{"products":{"totalCount":0,"edges":[]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "%"
+  }
+}
+<<< HTTP 200 (30 ms)
+{"data":{"products":{"totalCount":0,"edges":[]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "%%"
+  }
+}
+<<< HTTP 200 (29 ms)
+{"data":{"products":{"totalCount":0,"edges":[]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount edges{node{name}}}}",
+  "variables": {
+    "s": "_"
+  }
+}
+<<< HTTP 200 (32 ms)
+{"data":{"products":{"totalCount":0,"edges":[]}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": "payne"
+  }
+}
+<<< HTTP 200 (31 ms)
+{"data":{"orders":{"totalCount":1}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,search:$s){totalCount}}",
+  "variables": {
+    "s": "payne"
+  }
+}
+<<< HTTP 200 (32 ms)
+{"data":{"orders":{"totalCount":1}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": "%"
+  }
+}
+<<< HTTP 200 (29 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,search:$s){totalCount}}",
+  "variables": {
+    "s": "%"
+  }
+}
+<<< HTTP 200 (25 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": "_"
+  }
+}
+<<< HTTP 200 (28 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,search:$s){totalCount}}",
+  "variables": {
+    "s": "_"
+  }
+}
+<<< HTTP 200 (26 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": "pay%e"
+  }
+}
+<<< HTTP 200 (29 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,search:$s){totalCount}}",
+  "variables": {
+    "s": "pay%e"
+  }
+}
+<<< HTTP 200 (28 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": "pay_e"
+  }
+}
+<<< HTTP 200 (29 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,search:$s){totalCount}}",
+  "variables": {
+    "s": "pay_e"
+  }
+}
+<<< HTTP 200 (27 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": "payne' OR '1'='1"
+  }
+}
+<<< HTTP 200 (29 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,search:$s){totalCount}}",
+  "variables": {
+    "s": "payne' OR '1'='1"
+  }
+}
+<<< HTTP 200 (27 ms)
+{"data":{"orders":{"totalCount":19}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": "\\"
+  }
+}
+<<< HTTP 200 (27 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,search:$s){totalCount}}",
+  "variables": {
+    "s": "\\"
+  }
+}
+<<< HTTP 200 (24 ms)
+{"data":{"orders":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:String){orders(first:100,filter:{customer:$s}){totalCount}}",
+  "variables": {
+    "s": ""
+  }
+}
+<<< HTTP 200 (25 ms)
+{"data":{"orders":{"totalCount":20}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+### all orders: 20
+
+### M03: L1 tsquery metacharacters (backslash)
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "jui"
+  }
+}
+<<< HTTP 200 (34 ms)
+{"data":{"products":{"totalCount":4}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "jui\\"
+  }
+}
+<<< HTTP 200 (31 ms)
+{"data":{"products":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "juice"
+  }
+}
+<<< HTTP 200 (33 ms)
+{"data":{"products":{"totalCount":4}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "juice\\"
+  }
+}
+<<< HTTP 200 (34 ms)
+{"data":{"products":{"totalCount":4}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "\\"
+  }
+}
+<<< HTTP 200 (38 ms)
+{"data":{"products":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "a\\ b"
+  }
+}
+<<< HTTP 200 (50 ms)
+{"data":{"products":{"totalCount":8}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "\"juice\\\""
+  }
+}
+<<< HTTP 200 (72 ms)
+{"errors":[{"message":"there is no escaped character: \"juice\\\"","locations":[{"line":1,"column":18}],"path":["products"],"extensions":{"exception":{"code":"ProgrammingError","stacktrace":["Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","psycopg.errors.SyntaxError: there is no escaped character: \"juice\\\"","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/promise/promise.py\", line 87, in try_catch","    return (handler(*args, **kwargs), None)","            ^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/product/schema.py\", line 537, in _resolve_products","    return create_connection_slice(qs, info, kwargs, ProductCountableConnection)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 350, in create_connection_slice","    slice = connection_from_queryset_slice(","            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 295, in connection_from_queryset_slice","    edges, page_info = _get_edges_for_connection(","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 224, in _get_edges_for_connection","    matching_records = list(qs)","                       ^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 386, in __iter__","    self._fetch_all()","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 1954, in _fetch_all","    self._result_cache = list(self._iterable_class(self))","                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 93, in __iter__","    results = compiler.execute_sql(","              ^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/sql/compiler.py\", line 1623, in execute_sql","    cursor.execute(sql, params)","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 122, in execute","    return super().execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 79, in execute","    return self._execute_with_wrappers(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 92, in _execute_with_wrappers","    return executor(sql, params, many, context)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 100, in _execute","    with self.db.wrap_database_errors:","         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/utils.py\", line 91, in __exit__","    raise dj_exc_value.with_traceback(traceback) from exc_value","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","django.db.utils.ProgrammingError: there is no escaped character: \"juice\\\""]}}}],"data":{"products":null},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "\"apple juice\\\""
+  }
+}
+<<< HTTP 200 (79 ms)
+{"errors":[{"message":"syntax error in tsquery: \"(apple <-> juice\\)\"","locations":[{"line":1,"column":18}],"path":["products"],"extensions":{"exception":{"code":"ProgrammingError","stacktrace":["Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","psycopg.errors.SyntaxError: syntax error in tsquery: \"(apple <-> juice\\)\"","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/promise/promise.py\", line 87, in try_catch","    return (handler(*args, **kwargs), None)","            ^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/product/schema.py\", line 537, in _resolve_products","    return create_connection_slice(qs, info, kwargs, ProductCountableConnection)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 350, in create_connection_slice","    slice = connection_from_queryset_slice(","            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 295, in connection_from_queryset_slice","    edges, page_info = _get_edges_for_connection(","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 224, in _get_edges_for_connection","    matching_records = list(qs)","                       ^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 386, in __iter__","    self._fetch_all()","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 1954, in _fetch_all","    self._result_cache = list(self._iterable_class(self))","                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 93, in __iter__","    results = compiler.execute_sql(","              ^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/sql/compiler.py\", line 1623, in execute_sql","    cursor.execute(sql, params)","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 122, in execute","    return super().execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 79, in execute","    return self._execute_with_wrappers(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 92, in _execute_with_wrappers","    return executor(sql, params, many, context)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 100, in _execute","    with self.db.wrap_database_errors:","         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/utils.py\", line 91, in __exit__","    raise dj_exc_value.with_traceback(traceback) from exc_value","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","django.db.utils.ProgrammingError: syntax error in tsquery: \"(apple <-> juice\\)\""]}}}],"data":{"products":null},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "-\\"
+  }
+}
+<<< HTTP 200 (31 ms)
+{"data":{"products":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "juice OR \\"
+  }
+}
+<<< HTTP 200 (32 ms)
+{"data":{"products":{"totalCount":4}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "\"\\\""
+  }
+}
+<<< HTTP 200 (52 ms)
+{"errors":[{"message":"there is no escaped character: \"\\\"","locations":[{"line":1,"column":18}],"path":["products"],"extensions":{"exception":{"code":"ProgrammingError","stacktrace":["Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","psycopg.errors.SyntaxError: there is no escaped character: \"\\\"","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/promise/promise.py\", line 87, in try_catch","    return (handler(*args, **kwargs), None)","            ^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/product/schema.py\", line 537, in _resolve_products","    return create_connection_slice(qs, info, kwargs, ProductCountableConnection)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 350, in create_connection_slice","    slice = connection_from_queryset_slice(","            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 295, in connection_from_queryset_slice","    edges, page_info = _get_edges_for_connection(","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 224, in _get_edges_for_connection","    matching_records = list(qs)","                       ^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 386, in __iter__","    self._fetch_all()","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 1954, in _fetch_all","    self._result_cache = list(self._iterable_class(self))","                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 93, in __iter__","    results = compiler.execute_sql(","              ^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/sql/compiler.py\", line 1623, in execute_sql","    cursor.execute(sql, params)","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 122, in execute","    return super().execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 79, in execute","    return self._execute_with_wrappers(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 92, in _execute_with_wrappers","    return executor(sql, params, many, context)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 100, in _execute","    with self.db.wrap_database_errors:","         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/utils.py\", line 91, in __exit__","    raise dj_exc_value.with_traceback(traceback) from exc_value","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","django.db.utils.ProgrammingError: there is no escaped character: \"\\\""]}}}],"data":{"products":null},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "\"a\\ b\\\""
+  }
+}
+<<< HTTP 200 (52 ms)
+{"errors":[{"message":"syntax error in tsquery: \"(a\\ <-> b\\)\"","locations":[{"line":1,"column":18}],"path":["products"],"extensions":{"exception":{"code":"ProgrammingError","stacktrace":["Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","psycopg.errors.SyntaxError: syntax error in tsquery: \"(a\\ <-> b\\)\"","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/promise/promise.py\", line 87, in try_catch","    return (handler(*args, **kwargs), None)","            ^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/product/schema.py\", line 537, in _resolve_products","    return create_connection_slice(qs, info, kwargs, ProductCountableConnection)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 350, in create_connection_slice","    slice = connection_from_queryset_slice(","            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 295, in connection_from_queryset_slice","    edges, page_info = _get_edges_for_connection(","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/connection.py\", line 224, in _get_edges_for_connection","    matching_records = list(qs)","                       ^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 386, in __iter__","    self._fetch_all()","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 1954, in _fetch_all","    self._result_cache = list(self._iterable_class(self))","                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/query.py\", line 93, in __iter__","    results = compiler.execute_sql(","              ^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/models/sql/compiler.py\", line 1623, in execute_sql","    cursor.execute(sql, params)","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 122, in execute","    return super().execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 79, in execute","    return self._execute_with_wrappers(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 92, in _execute_with_wrappers","    return executor(sql, params, many, context)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 100, in _execute","    with self.db.wrap_database_errors:","         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/db/utils.py\", line 91, in __exit__","    raise dj_exc_value.with_traceback(traceback) from exc_value","  File \"/usr/local/lib/python3.12/site-packages/django/db/backends/utils.py\", line 105, in _execute","    return self.cursor.execute(sql, params)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/psycopg/__init__.py\", line 368, in execute","    return _cursor_tracer.traced_execution(","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/opentelemetry/instrumentation/dbapi/__init__.py\", line 597, in traced_execution","    return query_method(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/psycopg/cursor.py\", line 97, in execute","    raise ex.with_traceback(None)","django.db.utils.ProgrammingError: syntax error in tsquery: \"(a\\ <-> b\\)\""]}}}],"data":{"products":null},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($s:String){products(first:100,channel:\"default-channel\",search:$s){totalCount}}",
+  "variables": {
+    "s": "x\\:y"
+  }
+}
+<<< HTTP 200 (37 ms)
+{"data":{"products":{"totalCount":0}},"extensions":{"cost":{"requestedQueryCost":100,"maximumAvailable":50000}}}
+
+### M03: generated tsquery strings evaluated in PostgreSQL (docker exec saleor-db-1 psql)
+
+### M04: L8 %-format directives in address.phone (anonymous checkoutCreate)
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"m04@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a}){checkout{id} errors{field code message}}}",
+  "variables": {
+    "a": {
+      "firstName": "Ann",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "+12025550123"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (148 ms)
+{"data":{"checkoutCreate":{"checkout":{"id":"Q2hlY2tvdXQ6OTgzMzI1MzktNDEzMy00YzIzLTk3MjUtM2VlZWVmYmNhYTc5"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"m04@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a}){checkout{id} errors{field code message}}}",
+  "variables": {
+    "a": {
+      "firstName": "Ann",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "%s"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (22 ms)
+{"data":{"checkoutCreate":{"checkout":null,"errors":[{"field":"phone","code":"INVALID","message":"'{'address_type': 'shipping'}' is not a valid phone number."}]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"m04@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a}){checkout{id} errors{field code message}}}",
+  "variables": {
+    "a": {
+      "firstName": "Ann",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "%(phone)s"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (85 ms)
+{"errors":[{"message":"'phone'","locations":[{"line":1,"column":34}],"path":["checkoutCreate"],"extensions":{"exception":{"code":"KeyError","stacktrace":["Traceback (most recent call last):","  File \"/app/saleor/graphql/account/i18n.py\", line 89, in _validate_address_form","    validate_possible_number(phone, address_data.get(\"country\"))","  File \"/app/saleor/account/validators.py\", line 15, in validate_possible_number","    raise ValidationError(","django.core.exceptions.ValidationError: ['The phone number entered is not valid.']","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/app/saleor/graphql/core/mutations.py\", line 526, in mutate","    response = cls.perform_mutation(root, info, **data)","               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 549, in perform_mutation","    cleaned_input = cls.clean_input(info, instance, input)","                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 407, in clean_input","    shipping_address = cls.retrieve_shipping_address(user, data, info)","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 312, in retrieve_shipping_address","    return cls.validate_address(","           ^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 185, in validate_address","    address_form = cls._validate_address_form(","                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 92, in _validate_address_form","    raise ValidationError(","django.core.exceptions.ValidationError: <exception str() failed>","","During handling of the above exception, another exception occurred:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executor.py\", line 452, in resolve_or_error","    return executor.execute(resolve_fn, source, info, **args)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executors/sync.py\", line 16, in execute","    return fn(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/contextlib.py\", line 81, in inner","    return func(*args, **kwds)","           ^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 531, in mutate","    return cls.handle_errors(e)","           ^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 539, in handle_errors","    error_list = validation_error_to_error_type(error, cls._meta.error_type_class)","                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 104, in validation_error_to_error_type","    message=err.messages[0],","            ^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 192, in messages","    return list(self)","           ^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 210, in __iter__","    message %= error.params","KeyError: 'phone'"]}}}],"data":{"checkoutCreate":null},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"m04@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a}){checkout{id} errors{field code message}}}",
+  "variables": {
+    "a": {
+      "firstName": "Ann",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "%(x)s"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (218 ms)
+{"errors":[{"message":"'x'","locations":[{"line":1,"column":34}],"path":["checkoutCreate"],"extensions":{"exception":{"code":"KeyError","stacktrace":["Traceback (most recent call last):","  File \"/app/saleor/graphql/account/i18n.py\", line 89, in _validate_address_form","    validate_possible_number(phone, address_data.get(\"country\"))","  File \"/app/saleor/account/validators.py\", line 15, in validate_possible_number","    raise ValidationError(","django.core.exceptions.ValidationError: ['The phone number entered is not valid.']","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/app/saleor/graphql/core/mutations.py\", line 526, in mutate","    response = cls.perform_mutation(root, info, **data)","               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 549, in perform_mutation","    cleaned_input = cls.clean_input(info, instance, input)","                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 407, in clean_input","    shipping_address = cls.retrieve_shipping_address(user, data, info)","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 312, in retrieve_shipping_address","    return cls.validate_address(","           ^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 185, in validate_address","    address_form = cls._validate_address_form(","                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 92, in _validate_address_form","    raise ValidationError(","django.core.exceptions.ValidationError: <exception str() failed>","","During handling of the above exception, another exception occurred:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executor.py\", line 452, in resolve_or_error","    return executor.execute(resolve_fn, source, info, **args)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executors/sync.py\", line 16, in execute","    return fn(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/contextlib.py\", line 81, in inner","    return func(*args, **kwds)","           ^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 531, in mutate","    return cls.handle_errors(e)","           ^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 539, in handle_errors","    error_list = validation_error_to_error_type(error, cls._meta.error_type_class)","                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 104, in validation_error_to_error_type","    message=err.messages[0],","            ^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 192, in messages","    return list(self)","           ^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 210, in __iter__","    message %= error.params","KeyError: 'x'"]}}}],"data":{"checkoutCreate":null},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"m04@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a}){checkout{id} errors{field code message}}}",
+  "variables": {
+    "a": {
+      "firstName": "Ann",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "%d"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (205 ms)
+{"errors":[{"message":"%d format: a real number is required, not dict","locations":[{"line":1,"column":34}],"path":["checkoutCreate"],"extensions":{"exception":{"code":"TypeError","stacktrace":["Traceback (most recent call last):","  File \"/app/saleor/graphql/account/i18n.py\", line 89, in _validate_address_form","    validate_possible_number(phone, address_data.get(\"country\"))","  File \"/app/saleor/account/validators.py\", line 15, in validate_possible_number","    raise ValidationError(","django.core.exceptions.ValidationError: ['The phone number entered is not valid.']","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/app/saleor/graphql/core/mutations.py\", line 526, in mutate","    response = cls.perform_mutation(root, info, **data)","               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 549, in perform_mutation","    cleaned_input = cls.clean_input(info, instance, input)","                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 407, in clean_input","    shipping_address = cls.retrieve_shipping_address(user, data, info)","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 312, in retrieve_shipping_address","    return cls.validate_address(","           ^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 185, in validate_address","    address_form = cls._validate_address_form(","                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 92, in _validate_address_form","    raise ValidationError(","django.core.exceptions.ValidationError: <exception str() failed>","","During handling of the above exception, another exception occurred:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executor.py\", line 452, in resolve_or_error","    return executor.execute(resolve_fn, source, info, **args)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executors/sync.py\", line 16, in execute","    return fn(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/contextlib.py\", line 81, in inner","    return func(*args, **kwds)","           ^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 531, in mutate","    return cls.handle_errors(e)","           ^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 539, in handle_errors","    error_list = validation_error_to_error_type(error, cls._meta.error_type_class)","                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 104, in validation_error_to_error_type","    message=err.messages[0],","            ^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 192, in messages","    return list(self)","           ^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 210, in __iter__","    message %= error.params","TypeError: %d format: a real number is required, not dict"]}}}],"data":{"checkoutCreate":null},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!){checkoutCreate(input:{channel:\"default-channel\",email:\"m04@example.com\",lines:[{variantId:$v,quantity:1}],shippingAddress:$a}){checkout{id} errors{field code message}}}",
+  "variables": {
+    "a": {
+      "firstName": "Ann",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "+1202555%(x)s"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4"
+  }
+}
+<<< HTTP 200 (349 ms)
+{"errors":[{"message":"'x'","locations":[{"line":1,"column":34}],"path":["checkoutCreate"],"extensions":{"exception":{"code":"KeyError","stacktrace":["Traceback (most recent call last):","  File \"/app/saleor/graphql/account/i18n.py\", line 89, in _validate_address_form","    validate_possible_number(phone, address_data.get(\"country\"))","  File \"/app/saleor/account/validators.py\", line 15, in validate_possible_number","    raise ValidationError(","django.core.exceptions.ValidationError: ['The phone number entered is not valid.']","","The above exception was the direct cause of the following exception:","Traceback (most recent call last):","  File \"/app/saleor/graphql/core/mutations.py\", line 526, in mutate","    response = cls.perform_mutation(root, info, **data)","               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 549, in perform_mutation","    cleaned_input = cls.clean_input(info, instance, input)","                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 407, in clean_input","    shipping_address = cls.retrieve_shipping_address(user, data, info)","                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/checkout/mutations/checkout_create.py\", line 312, in retrieve_shipping_address","    return cls.validate_address(","           ^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 185, in validate_address","    address_form = cls._validate_address_form(","                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/account/i18n.py\", line 92, in _validate_address_form","    raise ValidationError(","django.core.exceptions.ValidationError: <exception str() failed>","","During handling of the above exception, another exception occurred:","Traceback (most recent call last):","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executor.py\", line 452, in resolve_or_error","    return executor.execute(resolve_fn, source, info, **args)","           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/graphql/execution/executors/sync.py\", line 16, in execute","    return fn(*args, **kwargs)","           ^^^^^^^^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/contextlib.py\", line 81, in inner","    return func(*args, **kwds)","           ^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 531, in mutate","    return cls.handle_errors(e)","           ^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 539, in handle_errors","    error_list = validation_error_to_error_type(error, cls._meta.error_type_class)","                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^","  File \"/app/saleor/graphql/core/mutations.py\", line 104, in validation_error_to_error_type","    message=err.messages[0],","            ^^^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 192, in messages","    return list(self)","           ^^^^^^^^^^","  File \"/usr/local/lib/python3.12/site-packages/django/core/exceptions.py\", line 210, in __iter__","    message %= error.params","KeyError: 'x'"]}}}],"data":{"checkoutCreate":null},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}

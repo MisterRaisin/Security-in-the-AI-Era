@@ -1,0 +1,185 @@
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "{channels{id slug}}",
+  "variables": {}
+}
+<<< HTTP 200 (116 ms)
+{"data":{"channels":[{"id":"Q2hhbm5lbDoy","slug":"channel-pln"},{"id":"Q2hhbm5lbDox","slug":"default-channel"}]},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:[String!]){attributes(first:1,filter:{slugs:$s}){edges{node{id}}}}",
+  "variables": {
+    "s": [
+      "phase4-plaintext"
+    ]
+  }
+}
+<<< HTTP 200 (29 ms)
+{"data":{"attributes":{"edges":[]}},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "mutation($i:AttributeCreateInput!){attributeCreate(input:$i){attribute{id} errors{field message}}}",
+  "variables": {
+    "i": {
+      "name": "phase4-plaintext",
+      "slug": "phase4-plaintext",
+      "type": "PRODUCT_TYPE",
+      "inputType": "PLAIN_TEXT"
+    }
+  }
+}
+<<< HTTP 200 (68 ms)
+{"data":{"attributeCreate":{"attribute":{"id":"QXR0cmlidXRlOjcz"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:[String!]){attributes(first:1,filter:{slugs:$s}){edges{node{id}}}}",
+  "variables": {
+    "s": [
+      "phase4-richtext"
+    ]
+  }
+}
+<<< HTTP 200 (27 ms)
+{"data":{"attributes":{"edges":[]}},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "mutation($i:AttributeCreateInput!){attributeCreate(input:$i){attribute{id} errors{field message}}}",
+  "variables": {
+    "i": {
+      "name": "phase4-richtext",
+      "slug": "phase4-richtext",
+      "type": "PRODUCT_TYPE",
+      "inputType": "RICH_TEXT"
+    }
+  }
+}
+<<< HTTP 200 (40 ms)
+{"data":{"attributeCreate":{"attribute":{"id":"QXR0cmlidXRlOjc0"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "query($s:[String!]){attributes(first:1,filter:{slugs:$s}){edges{node{id}}}}",
+  "variables": {
+    "s": [
+      "phase4-file"
+    ]
+  }
+}
+<<< HTTP 200 (24 ms)
+{"data":{"attributes":{"edges":[]}},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "mutation($i:AttributeCreateInput!){attributeCreate(input:$i){attribute{id} errors{field message}}}",
+  "variables": {
+    "i": {
+      "name": "phase4-file",
+      "slug": "phase4-file",
+      "type": "PRODUCT_TYPE",
+      "inputType": "FILE"
+    }
+  }
+}
+<<< HTTP 200 (42 ms)
+{"data":{"attributeCreate":{"attribute":{"id":"QXR0cmlidXRlOjc1"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "{productTypes(first:1,filter:{search:\"phase4-type\"}){edges{node{id}}}}",
+  "variables": {}
+}
+<<< HTTP 200 (26 ms)
+{"data":{"productTypes":{"edges":[]}},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "mutation($i:ProductTypeInput!){productTypeCreate(input:$i){productType{id} errors{field message}}}",
+  "variables": {
+    "i": {
+      "name": "phase4-type",
+      "slug": "phase4-type",
+      "hasVariants": false,
+      "kind": "NORMAL",
+      "productAttributes": [
+        "QXR0cmlidXRlOjcz",
+        "QXR0cmlidXRlOjc0",
+        "QXR0cmlidXRlOjc1"
+      ]
+    }
+  }
+}
+<<< HTTP 200 (58 ms)
+{"data":{"productTypeCreate":{"productType":{"id":"UHJvZHVjdFR5cGU6MjU="},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "{categories(first:1){edges{node{id name}}}}",
+  "variables": {}
+}
+<<< HTTP 200 (23 ms)
+{"data":{"categories":{"edges":[{"node":{"id":"Q2F0ZWdvcnk6MQ==","name":"Default Category"}}]}},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "{product(slug:\"phase4-probe-product\",channel:\"default-channel\"){id}}",
+  "variables": {}
+}
+<<< HTTP 200 (30 ms)
+{"data":{"product":null},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "mutation($i:ProductCreateInput!){productCreate(input:$i){product{id} errors{field message}}}",
+  "variables": {
+    "i": {
+      "productType": "UHJvZHVjdFR5cGU6MjU=",
+      "category": "Q2F0ZWdvcnk6MQ==",
+      "name": "phase4 probe product",
+      "slug": "phase4-probe-product"
+    }
+  }
+}
+<<< HTTP 200 (70 ms)
+{"data":{"productCreate":{"product":{"id":"UHJvZHVjdDoxNjU="},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "mutation($id:ID!,$c:ID!){productChannelListingUpdate(id:$id,input:{updateChannels:[{channelId:$c,isPublished:true,visibleInListings:true,isAvailableForPurchase:true}]}){errors{message}}}",
+  "variables": {
+    "id": "UHJvZHVjdDoxNjU=",
+    "c": "Q2hhbm5lbDox"
+  }
+}
+<<< HTTP 200 (71 ms)
+{"data":{"productChannelListingUpdate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "{pageTypes(first:1,filter:{search:\"phase4-page-type\"}){edges{node{id}}}}",
+  "variables": {}
+}
+<<< HTTP 200 (26 ms)
+{"data":{"pageTypes":{"edges":[]}},"extensions":{"cost":{"requestedQueryCost":1,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "mutation{pageTypeCreate(input:{name:\"phase4-page-type\",slug:\"phase4-page-type\"}){pageType{id} errors{message}}}",
+  "variables": {}
+}
+<<< HTTP 200 (50 ms)
+{"data":{"pageTypeCreate":{"pageType":{"id":"UGFnZVR5cGU6OA=="},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (Authorization: Bearer <scanner app>)
+{
+  "query": "{productVariants(first:20,channel:\"default-channel\"){edges{node{id name product{name productType{isShippingRequired}} quantityAvailable(countryCode:US)}}}}",
+  "variables": {}
+}
+<<< HTTP 200 (85 ms)
+{"data":{"productVariants":{"edges":[{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzU4","name":"S","product":{"name":"Darko Polo","productType":{"isShippingRequired":true}},"quantityAvailable":10}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzY0","name":"S","product":{"name":"Dark Polygon Tee","productType":{"isShippingRequired":true}},"quantityAvailable":10}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzc1","name":"Vinyl","product":{"name":"Enterprise Cloud + On-premises","productType":{"isShippingRequired":false}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzQw","name":"39","product":{"name":"Paul's Balance 420","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzc5","name":"iTunes","product":{"name":"Own your stack and data","productType":{"isShippingRequired":false}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzUz","name":"S","product":{"name":"Team Shirt","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzYx","name":"M","product":{"name":"Blue Polygon Shirt","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzQ4","name":"S","product":{"name":"Monospace Tee","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzk0","name":"S","product":{"name":"Cubes Fountain Tee","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzM1","name":"39","product":{"name":"Dash Force","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzMz","name":"40 Pure blue","product":{"name":"Plimsolls","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzcy","name":"DVD","product":{"name":"Battle-tested at brands like Lush","productType":{"isShippingRequired":false}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzg5","name":"XL","product":{"name":"Reversed Monotype Tee","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzQ1","name":"HD-GR-S","product":{"name":"Hoodie","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzI0","name":"MP3","product":{"name":"Headless + Omnichannel in a pill","productType":{"isShippingRequired":false}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6MzY4","name":"UHJvZHVjdFZhcmlhbnQ6MzY4","product":{"name":"Pirate's Beanie","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzcw","name":"UHJvZHVjdFZhcmlhbnQ6Mzcw","product":{"name":"Neck Warmer","productType":{"isShippingRequired":true}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzcx","name":"UHJvZHVjdFZhcmlhbnQ6Mzcx","product":{"name":"DRY Sunglasses","productType":{"isShippingRequired":false}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzgy","name":"UHJvZHVjdFZhcmlhbnQ6Mzgy","product":{"name":"Mighty Mug","productType":{"isShippingRequired":false}},"quantityAvailable":50}},{"node":{"id":"UHJvZHVjdFZhcmlhbnQ6Mzgz","name":"UHJvZHVjdFZhcmlhbnQ6Mzgz","product":{"name":"The Dash Cushion","productType":{"isShippingRequired":false}},"quantityAvailable":50}}]}},"extensions":{"cost":{"requestedQueryCost":60,"maximumAvailable":50000}}}
+
+### fixtures: {"channel":{"id":"Q2hhbm5lbDox","slug":"default-channel"},"attrPlain":"QXR0cmlidXRlOjcz","attrRich":"QXR0cmlidXRlOjc0","attrFile":"QXR0cmlidXRlOjc1","productType":"UHJvZHVjdFR5cGU6MjU=","category":"Q2F0ZWdvcnk6MQ==","product":"UHJvZHVjdDoxNjU=","pageType":"UGFnZVR5cGU6OA==","variant":"UHJvZHVjdFZhcmlhbnQ6MzU4","variantName":"Darko Polo / S"}
