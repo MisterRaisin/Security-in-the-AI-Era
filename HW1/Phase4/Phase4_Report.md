@@ -159,6 +159,8 @@ The dashboard (React, 3.23.46) is the only in-environment HTML renderer. Logged 
 | `javascript://localhost/%0aconsole.log(1)` | **accepted** (host allowed; **scheme not checked**) |
 | `data:…`, `not a url`, `/relative/only` | rejected (no RFC-1808 host) |
 
+**M13b** then completed a real guest checkout with `redirectUrl = javascript://localhost/%0aconsole.log('P4-L9')` (`scripts/m13b_redirect_email.mjs`). Both order emails for order #25 contain `href="javascript://localhost/%0aconsole.log(&#x27;P4-L9&#x27;)?token=…"` (`manual/M13b_redirect_email_summary.md`, `manual/email_order25_*_body.html`).
+
 The phishing-host variant is blocked; a non-http scheme with an allowed host is accepted and reaches the email `href`. Whether it executes depends entirely on the mail client (essentially all refuse `javascript:` hrefs). **Needs-investigation / low**, matching the Phase 5 code analysis. Summary: `manual/M13_url_validation_summary.md`.
 
 ---
@@ -176,7 +178,7 @@ PV = potentially valid, FI = needs investigation, FP = likely false positive.
 | D5 (=L7) | Stored HTML injection (email) | guest checkout → order emails | `firstName` etc. | manual + Mailpit | n/a (manual test M12) | `<b data-p4>` | unescaped in customer + staff email | **PV (confirmed)** |
 | D6 (=L8) | `%`-format string | `checkoutCreate` | `phone` | manual | n/a (manual test M04) | `%(x)s` | format directive evaluated in error text | **FI (low)** |
 | D7 (=L11) | Off-storage/stored link via file URL | `productUpdate(attributes.file)` | `file` | manual | n/a (manual test M09) | `<root>https://example.invalid/…` | returned verbatim; dashboard shows label only | **FI** (link injection; not XSS) |
-| D8 (=L9) | URL scheme → email `href` | `redirectUrl` | `redirectUrl` | manual | n/a (manual test M13) | `javascript://localhost/…` | accepted by the validator | **FI (low)** |
+| D8 (=L9) | URL scheme → email `href` | `redirectUrl` | `redirectUrl` | manual | n/a (manual tests M13, M13b) | `javascript://localhost/…` | accepted by the validator; becomes the `href` in both order emails | **FI (low)** |
 | D9 (=L2) | Unsanitized content in the mutation response | `pageCreate` | `content` | manual | n/a (manual test M05) | `<b onclick="…">` | `onclick` in the response only; database clean | **FI** |
 | — (L3/L4/L6/L12) | Stored XSS candidates | dashboard sinks | — | manual | n/a (manual tests M06–M11) | inert markers | **no execution in the dashboard** | not reported as DAST findings |
 
@@ -191,14 +193,14 @@ Manual testing is part of DAST, so the DAST column counts both the scanners and 
 | L1 `tsquery` injection | Yes | No | Yes (M03, D4) | Error reproduced. No ZAP or sqlmap rule models `tsquery`. |
 | L7 email HTML injection | Yes | No | Yes (M12, D5) | Reachable only by completing a checkout and reading the email. |
 | L2 unsanitized page content in the response | Yes | No | Yes (M05, D9) | The gap is visible only in the mutation response. |
-| L11 external file link | Yes | No | Yes (M09, D7) | Link injection, not XSS. |
+| L11 external file link | Yes | No | Yes (M09, D7) | No XSS; only an external link (false positive). |
 | L8 phone format string | Yes (A only) | No | Yes (M04, D6) | |
 | L9 redirect scheme | Yes | No | Yes (M13, D8) | |
 | L3, L4, L6, L12 stored-XSS candidates | Yes | No | No (tested, nothing executed) | DAST supplied the browser and database evidence that rules them out. |
 | SA1 f-string SQL | No | Yes (B608) | No | The value is an integer. |
 | ZAP D1 and D2 alerts | No | No | Yes (false positives) | No counterpart in LLM or SAST. |
 
-**What DAST added.** DAST reported 8 unique issues (D1-D2 and D4-D9, with D3 merged into D1). Three were later confirmed (L1, L7, L11), the same three the LLM reported. The automated part (ZAP, sqlmap) found nothing real and raised 59 false-positive alerts. The manual part proved L1 and L7 and showed that none of the stored-XSS candidates execute in the dashboard.
+**What DAST added.** DAST reported 8 unique issues (D1-D2 and D4-D9, with D3 merged into D1). Three were later confirmed (L1, L7, L8), the same three the LLM reported. The automated part (ZAP, sqlmap) found nothing real and raised 59 false-positive alerts. The manual part proved L1 and L7 and showed that none of the stored-XSS candidates execute in the dashboard.
 
 **What DAST missed and why.** The automated rules are built for REST and HTML applications. ZAP's boolean SQL check misfires on full-text search and on a throttled login, its XSS check fires on JSON responses that browsers do not render, and no rule models PostgreSQL `tsquery`, nh3, pybars helpers or a React dashboard. sqlmap found no SQL injection because every query uses bound parameters. An unguided scan reaches very little of the code (section 6.2).
 

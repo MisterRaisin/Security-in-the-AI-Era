@@ -31,4 +31,4 @@ We recommend the following fixes for the two main confirmed vulnerabilities.
   ```
 - **Why it works:** the data is escaped at the exact point where it becomes "safe" HTML. This covers every template and every address field, and the `<br>` line breaks added by the helper still work.
 
-The same two changes are given as a unified diff in `remediation.patch`. The fixes for the lower-severity issues are listed with each finding in the Phase 5 report.
+Both changes are given as a unified diff in `remediation.patch`. The fixes for the lower-severity issues are listed with each finding in the Phase 5 report.

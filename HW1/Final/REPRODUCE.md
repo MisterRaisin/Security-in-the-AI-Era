@@ -63,3 +63,8 @@ Manual tests (each writes its log and summary to `dast/manual/`):
 | `node dast/scripts/m11b_dashboard.mjs`, `m11c_l4img.mjs` | M11: open stored payloads in the dashboard (Chrome) |
 | `node dast/scripts/m12_email.mjs`, `m12b_staff_email.mjs` | M12: checkout with HTML in `firstName`; read the emails in Mailpit at http://localhost:8025 |
 | `node dast/scripts/m13_url_validation.mjs` | M13: `redirectUrl` validation |
+| `node dast/scripts/m13b_redirect_email.mjs` | M13b: checkout with a `javascript:` `redirectUrl`; reads both order emails from Mailpit |
+
+The scripts write their output to `sast/scan/`, `dast/scan/` and `dast/manual/`. The outputs we obtained are in the `SAST_DAST_Scans/` folder of the submission (`SAST_Bandit/`, `DAST_ZAP/`, `DAST_sqlmap/`, `DAST_manual_tests/`).
+
+`suggested_fixes.patch` contains the two fixes proposed in Section 9 of the report. Apply it from the `saleor/` folder with `git apply ../Reproduction/suggested_fixes.patch` (or `patch -p1`).

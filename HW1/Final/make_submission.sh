@@ -34,6 +34,7 @@ cp Phase3/run_bandit.sh Phase3/bandit.yaml "$R/sast/"
 cp -r Phase4/config "$R/dast/config"
 mkdir -p "$R/dast/scripts" "$R/dast/manual"
 cp Phase4/scripts/*.mjs Phase4/scripts/*.sh Phase4/scripts/package*.json "$R/dast/scripts/"
+cp Phase7/remediation.patch "$R/suggested_fixes.patch"
 rm -f "$R/dast/config/.tokens.json"
 # scripts are run from the Reproduction folder; fix their relative paths
 find "$R" -type f \( -name '*.mjs' -o -name '*.sh' -o -name '*.yaml' -o -name '*.json' \) -print0 |

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 38 720 112" font-family="Segoe UI, Arial, sans-serif" font-size="12">
   <rect width="720" height="150" fill="#fff"/>
-  <rect x="20" y="48" width="127" height="44" fill="#15803d"/><text x="83" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text>
-  <rect x="147" y="48" width="127" height="44" fill="#b45309"/><text x="210" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text>
-  <rect x="274" y="48" width="426" height="44" fill="#64748b"/><text x="487" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">10</text>
+  <rect x="20" y="48" width="131" height="44" fill="#15803d"/><text x="85" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text>
+  <rect x="151" y="48" width="88" height="44" fill="#b45309"/><text x="195" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">2</text>
+  <rect x="239" y="48" width="461" height="44" fill="#64748b"/><text x="470" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">11</text>
   <rect x="20" y="110" width="12" height="12" fill="#15803d"/><text x="38" y="121" fill="#334155">Confirmed</text>
-  <rect x="147" y="110" width="12" height="12" fill="#b45309"/><text x="165" y="121" fill="#334155">Unconfirmed</text>
-  <rect x="274" y="110" width="12" height="12" fill="#64748b"/><text x="292" y="121" fill="#334155">False positive</text>
+  <rect x="151" y="110" width="12" height="12" fill="#b45309"/><text x="169" y="121" fill="#334155">Unconfirmed</text>
+  <rect x="260" y="110" width="12" height="12" fill="#64748b"/><text x="278" y="121" fill="#334155">False positive</text>
 </svg>

@@ -24,7 +24,7 @@ All testing was done on a local Docker instance. Source paths such as `core/sear
 | Issues reported by SAST | 1 in scope (96 Bandit results in total) |
 | Issues reported by DAST | 9 findings (D1-D9), which merge into 8 unique issues. Two of them are the 59 automated ZAP alerts; the rest come from manual tests |
 | Unique issues after merging | 16 |
-| Confirmed | 3: an injection into PostgreSQL full-text search, an HTML injection into order emails, and a low-severity link injection |
+| Confirmed | 3: an injection into PostgreSQL full-text search, an HTML injection into order emails, and a low-impact format-string injection in a checkout error message |
 
 **Main conclusions.**
 - **The LLM was the best discovery tool.** It was the first to report all three confirmed issues. None of the files, functions or code it cited were invented.
@@ -127,7 +127,7 @@ Only product search and checkout are open to anonymous users. Writing content, a
 - **Why investigate:** hand-built SQL is the classic SQL-injection pattern.
 
 **Flow 3: anonymous checkout data to staff order views (injection and stored XSS).**
-- **Source:** `checkoutCreate(email, shippingAddress)` (`graphql/checkout/mutations/checkout_create.py`), completed by `checkoutComplete`; address fields are stored in `account/models.py:64-67`.
+- **Source:** `checkoutCreate(email, shippingAddress)` (`graphql/checkout/mutations/checkout_create.py:150`, `:160`), completed by `checkoutComplete`; address fields are stored in `account/models.py:64-67`.
 - **Processing:** `order/search.py:23` (`prepare_order_search_vector_value`) indexes the stored email and address for order search.
 - **Sink:** `core/search.py:168` when staff search orders (`graphql/order/schema.py:246`), and the `Order` JSON returned by the API, which the dashboard renders.
 - **Controls:** same as Flow 1; JSON encoding.
@@ -170,6 +170,7 @@ Only product search and checkout are open to anonymous users. Writing content, a
 | Provider | Anthropic |
 | Model | Claude Opus 5.5 (`claude-opus-5-5`) |
 | Interface | Claude Code CLI 2.1.330 in headless mode, a new single-turn session per run, with all tools disabled. The model saw only the prompt. |
+| Date of analysis | 2026-11-22 (all eight runs) |
 | Relevant settings | Default temperature and reasoning settings; tools, MCP servers and project files disabled; empty working directory. A and B used identical settings. |
 | Design | 4 components (C1-C4) x 2 experiments = 8 runs. The same instructions were used in every run. |
 
@@ -194,23 +195,39 @@ Experiment A reported 10 unique issues and Experiment B reported 12. Together th
 
 Initial assessment: PV = potentially valid, FI = requires further investigation, FP = likely false positive.
 
-| ID | Type | File and line | Source | Sink | A | B | Initial |
-|---|---|---|---|---|:-:|:-:|---|
-| L1 | Injection into `tsquery` | `core/search.py:22`, `:168` | product / order `search` | `to_tsquery()` | Yes | Yes | PV |
-| L2 | Stored XSS (unsanitized response) | `core/db/fields.py:25-31`, `page_create.py:137-146` | `pageCreate.content` | response, webhook | Yes | Yes | FI |
-| L3 | Stored XSS (EditorJS fields) | `core/editorjs/cleaners.py:102-113` | EditorJS `alignment`, `id`, `caption` | HTML attribute in a renderer | Yes | Yes | FI |
-| L4 | Stored XSS (EditorJS URL host) | `core/editorjs/cleaners.py:28-45` | EditorJS image `url` | `src` / `href` in a renderer | Yes | Yes | FI |
-| L5 | Stored XSS (sanitizer settings) | `core/cleaners/editorjs.py:46-61` | environment variables | nh3 allow-list | No | Yes | FP |
-| L6 | Sanitizer bypass on update | `attribute/models/base.py:372-375` | `attributes[].richText` | stored rich text | Yes | Yes | FI |
-| L7 | HTML injection in email | `plugins/email_common.py:127-139` | checkout address fields | order email HTML | Yes | Yes | PV |
-| L8 | Format string in error message | `graphql/account/i18n.py:95` | checkout `phone` | `ValidationError` text | Yes | No | FI |
-| L9 | URL injection in email link | `confirm_order.html:95` | checkout `redirectUrl` | email `href` | Yes | Yes | FI |
-| L10 | HTML injection via `price` helper | `plugins/email_common.py:173-191` | `order.currency` | order email HTML | No | Yes | FP |
-| L11 | Stored XSS via file URL | `type_handlers.py:506-513` | `attributes[].file` | `file.url` | Yes | Yes | FI |
-| L12 | Stored XSS via plain text | `type_handlers.py:665-674` | `attributes[].plainText` | dashboard | Yes | Yes | FI |
-| L13 | Stored XSS via attribute name | `type_handlers.py:693-696` | `attributes[].richText` | `AttributeValue.name` | No | Yes | FP |
+| ID | Type | File and line | Source | Sink |
+|---|---|---|---|---|
+| L1 | Injection into `tsquery` | `core/search.py:22`, `:168` | product / order `search` | `to_tsquery()` |
+| L2 | Stored XSS (unsanitized response) | `core/db/fields.py:25-31`, `page_create.py:137-146` | `pageCreate.content` | response, webhook |
+| L3 | Stored XSS (EditorJS fields) | `core/editorjs/cleaners.py:102-113` | EditorJS `alignment`, `id`, `caption` | HTML attribute in a renderer |
+| L4 | Stored XSS (EditorJS URL host) | `core/editorjs/cleaners.py:28-45` | EditorJS image `url` | `src` / `href` in a renderer |
+| L5 | Stored XSS (sanitizer settings) | `core/cleaners/editorjs.py:46-61` | environment variables | nh3 allow-list |
+| L6 | Sanitizer bypass on update | `attribute/models/base.py:372-375` | `attributes[].richText` | stored rich text |
+| L7 | HTML injection in email | `plugins/email_common.py:127-139` | checkout address fields | order email HTML |
+| L8 | Format string in error message | `graphql/account/i18n.py:95` | checkout `phone` | `ValidationError` text |
+| L9 | URL injection in email link | `confirm_order.html:95` | checkout `redirectUrl` | email `href` |
+| L10 | HTML injection via `price` helper | `plugins/email_common.py:173-191` | `order.currency` | order email HTML |
+| L11 | Stored XSS via file URL | `type_handlers.py:506-513` | `attributes[].file` | `file.url` |
+| L12 | Stored XSS via plain text | `type_handlers.py:665-674` | `attributes[].plainText` | dashboard |
+| L13 | Stored XSS via attribute name | `type_handlers.py:693-696` | `attributes[].richText` | `AttributeValue.name` |
 
-The model's explanation for each finding is summarised in the Type column and given in full in the conversations; an example is in Appendix B.
+| ID | LLM explanation (short) | A | B | Initial |
+|---|---|:-:|:-:|---|
+| L1 | The deny-list does not remove `\`, so user text can change the raw `tsquery` and cause syntax errors | Yes | Yes | PV |
+| L2 | The sanitizer cleans only the database copy; the raw content is returned and sent to webhooks | Yes | Yes | FI |
+| L3 | nh3 leaves quotes in fields that a renderer may put inside an HTML attribute | Yes | Yes | FI |
+| L4 | urllib3 does not encode the host, so `"` can survive in a stored URL | Yes | Yes | FI |
+| L5 | Settings can widen the sanitizer's allow-list | No | Yes | FP |
+| L6 | A bulk update might pass values to the database without the sanitizer | Yes | Yes | FI |
+| L7 | `format_address` returns `strlist`, so address fields reach the email unescaped | Yes | Yes | PV |
+| L8 | The raw phone value is used as a `%` format string | Yes | No | FI |
+| L9 | The link scheme may be attacker-controlled | Yes | Yes | FI |
+| L10 | `price` also returns `strlist`; the currency is not escaped | No | Yes | FP |
+| L11 | Only the URL prefix is checked; the rest is returned as the file URL | Yes | Yes | FI |
+| L12 | Plain text is stored raw; safety depends on the renderer | Yes | Yes | FI |
+| L13 | `name` may be derived from unsanitized rich text | No | Yes | FP |
+
+The full explanation of every finding is in the conversations; an example is in Appendix B.
 
 Both experiments correctly judged these paths not vulnerable: SQL injection through the search query and through the `ILIKE` lookup (both use bound parameters), nh3 against basic HTML payloads, template injection in the emails, and OS command injection.
 
@@ -250,7 +267,7 @@ Bandit rules match code patterns. They do not track data from an input to a sink
 
 | Tool | Configuration |
 |---|---|
-| OWASP ZAP 2.17.0 | Headless, GraphQL add-on. An exploration of the full schema, then an active scan with only the injection and XSS rules enabled |
+| OWASP ZAP 2.17.0 | Headless, GraphQL add-on. An exploration of the full schema with the passive scan, then an active scan with only the injection and XSS rules enabled. Strength high and threshold low for reflected and persistent XSS (40012, 40014), SQL injection (40018, 40022), OS command injection (90020) and template injection (90035); strength and threshold medium for the other injection rules (time-based SQL for other databases, NoSQL, LDAP, XPath, XXE, XSLT, expression language, CRLF, SSI, format string). All other rules off |
 | sqlmap 1.9.11 | `--level=5 --risk=3 --technique=BEUST --dbms=PostgreSQL` on five search and filter parameters |
 | Manual testing | GraphQL requests scripted in Node, Chrome to view the dashboard, Mailpit to read emails |
 
@@ -290,6 +307,7 @@ We used only harmless markers: quote characters, `data-*` attributes and `consol
 | M11 | Open every stored payload in the dashboard | Nothing executed (details in Section 7). |
 | M12 | HTML in checkout `firstName` (L7) | Printed unescaped in both the customer and the staff email. |
 | M13 | `redirectUrl` checks (L9) | Foreign hosts rejected; `javascript://localhost/...` accepted. |
+| M13b | Checkout with `redirectUrl` `javascript://localhost/...` (L9) | The `javascript:` link appears in the customer and the staff email. |
 
 ### 6.5 Findings table
 
@@ -302,7 +320,7 @@ We used only harmless markers: quote characters, `data-*` attributes and `consol
 | D5 | HTML injection in email | Manual, M12 | checkout | `firstName` | `<b data-p4=1>...</b>` | Unescaped in both emails | PV |
 | D6 | Format string | Manual, M04 | `checkoutCreate` | `phone` | `%(x)s` | Evaluated in the error message | FI |
 | D7 | External file link | Manual, M09 | `productUpdate` | `attributes.file` | `<storage URL>https://example.invalid/x.pdf` | Returned unchanged | FI |
-| D8 | URL scheme in email link | Manual, M13 | `accountRegister`, checkout | `redirectUrl` | `javascript://localhost/...` | Accepted | FI |
+| D8 | URL scheme in email link | Manual, M13, M13b | `accountRegister`, `checkoutComplete` | `redirectUrl` | `javascript://localhost/...` | Accepted; ends up as the `href` in both order emails | FI |
 | D9 | Unsanitized content in response | Manual, M05 | `pageCreate` | `content` | `<b onclick="...">` | `onclick` in the response only | FI |
 
 D4-D9 come from manual tests that we designed from the flows in Section 3 and the LLM findings in Section 4.
@@ -331,6 +349,8 @@ Merging the LLM, SAST and DAST findings gives 16 unique issues, numbered F1-F16:
 | F14 | Sanitizer settings | L5 |
 | F15 | `price` email helper | L10 |
 | F16 | Attribute name from rich text | L13 |
+
+We classify an issue as **Confirmed** only when a test on the running instance shows that untrusted input is interpreted by the sink (injection) or rendered as markup (XSS or HTML injection). **Unconfirmed** means the weakness is real in the code but we could not show it reaching a victim. **False positive** means the code or a test shows the reported vulnerability cannot happen.
 
 ### F1: injection into the PostgreSQL `tsquery` language
 - **Reported by:** LLM and DAST.
@@ -376,15 +396,15 @@ Merging the LLM, SAST and DAST findings gives 16 unique issues, numbered F1-F16:
 
 ### F4: external link through the file attribute URL
 - **Reported by:** LLM and DAST.
-- **Vulnerability type:** stored link injection, reported as possible stored XSS.
+- **Vulnerability type:** stored XSS through the file URL (as reported); the test shows only an external link.
 - **File and line:** `graphql/attribute/utils/type_handlers.py:506-513`; `graphql/core/types/common.py:1001-1007` (`File.resolve_url`).
 - **Source:** `productUpdate(attributes:[{file}])`, which needs `MANAGE_PRODUCTS`.
 - **Sink:** `AttributeValue.file.url`, returned by the API and shown in the dashboard.
 - **Data flow:** the input only has to start with the storage URL. `re.sub` then removes the storage URL and the rest is stored. On output, any value with a host is returned unchanged.
 - **Existing controls:** a value without a host goes through the storage backend, which neutralises `javascript:` URLs.
 - **Evidence (M09, M11):** `<storage URL>https://example.invalid/x.pdf` is returned as `https://example.invalid/x.pdf`. A `javascript:` value is returned as `.../media/javascript%3Avoid(0)`. The dashboard shows the file as a label, not as a link that runs script.
-- **Final classification:** Confirmed as a low-severity link injection: user input changes a URL that the application presents as its own stored file. Not exploitable as XSS.
-- **Security impact:** a staff user with `MANAGE_PRODUCTS` can make a product file point to any external site.
+- **Final classification:** False positive. The reported vulnerability was stored XSS, and it does not happen: a `javascript:` value is neutralised and the dashboard does not render the URL as a link that runs script. The value is returned as data, not interpreted. Pointing a file at an external site needs `MANAGE_PRODUCTS` and is a validation weakness outside injection and XSS.
+- **Security impact:** no XSS. A staff user with `MANAGE_PRODUCTS` can make a product file point to any external site.
 - **Remediation:** strip only the leading storage URL and accept only relative storage paths.
 
 ### F5: format string in the phone validation error
@@ -397,8 +417,8 @@ Merging the LLM, SAST and DAST findings gives 16 unique issues, numbered F1-F16:
 - **Existing controls:** none; the value is not escaped before formatting.
 - **Verification procedure:** checkouts with `%s`, `%(x)s` and `%d` as the phone number (M04).
 - **Evidence (M04):** `%s` prints `{'address_type': 'shipping'}`, and `%(x)s` and `%d` return Python formatting errors.
-- **Final classification:** Unconfirmed (low). The input is interpreted by Python's `%` formatting, but the only data it can reach is a fixed dictionary (`address_type`), and the result goes back only to the user who sent it. We could not show any security impact.
-- **Security impact:** none shown beyond a changed error message.
+- **Final classification:** Confirmed (low impact). As with F1, untrusted input is interpreted as instructions by an interpreter, here Python's `%` formatting, and the test shows it.
+- **Security impact:** an anonymous user can control the error message and read the internal format parameters (`{'address_type': 'shipping'}`). The result goes back only to the user who sent it, and no other data is reachable.
 - **Remediation:** pass the phone value as a parameter instead of putting it into the message text.
 
 ### F6: URL scheme not checked for the email link
@@ -409,34 +429,153 @@ Merging the LLM, SAST and DAST findings gives 16 unique issues, numbered F1-F16:
 - **Sink:** `<a href="{{order.order_details_url}}">` in the order emails.
 - **Data flow:** `redirectUrl` is checked by `validate_storefront_url`, stored as `checkout.redirect_url`, and used to build `order_details_url` in the customer and staff email payloads (`order/notifications.py:320-322`).
 - **Existing controls:** the host must be in `ALLOWED_CLIENT_HOSTS`; `{{ }}` escaping stops a break-out of the attribute. The scheme is not checked.
-- **Verification procedure:** `accountRegister` with several `redirectUrl` values, which uses the same validator (M13).
-- **Evidence (M13):** `http://evil.example.com/x` and `//evil.example.com/x` are rejected, but `javascript://localhost/%0aconsole.log(1)` is accepted.
-- **Final classification:** Unconfirmed (low). Links to other sites are blocked, and mail clients generally refuse `javascript:` links.
+- **Verification procedure:** `accountRegister` with several `redirectUrl` values, which uses the same validator (M13); then a guest checkout completed with `redirectUrl` set to `javascript://localhost/%0aconsole.log('P4-L9')`, and the raw HTML of both order emails read in Mailpit (M13b).
+- **Evidence:** `http://evil.example.com/x` and `//evil.example.com/x` are rejected, but `javascript://localhost/...` is accepted (M13). In order #25 the customer and the staff email both contain `href="javascript://localhost/%0aconsole.log(&#x27;P4-L9&#x27;)?token=..."` (M13b, Appendix E).
+- **Final classification:** Unconfirmed (low). The `javascript:` link reaches both emails, but we could not show it running: mail clients generally refuse `javascript:` links, and links to other sites are blocked.
 - **Security impact:** at most a non-http link in a store email, which depends on the mail client.
 - **Remediation:** also require the scheme to be `http` or `https`.
 
-### F7-F10: stored-XSS candidates ruled out by testing
-For all four we stored a harmless payload and opened the item in the dashboard as the administrator (M11). No payload ran, and in each case the reason is visible.
+### F7: EditorJS fields without a value allow-list
+- **Reported by:** LLM.
+- **Vulnerability type:** stored XSS (attribute context).
+- **File and line:** `core/editorjs/cleaners.py:102-113` (`_clean_text`); fields in `core/editorjs/models.py:81-82`, `:133`, `:296`.
+- **Source:** `pageCreate(content)` and product `description` (`MANAGE_PAGES` / `MANAGE_PRODUCTS`): `alignment`, `caption`, `service`, block `id`.
+- **Sink:** the dashboard's EditorJS editor, if it places these values inside an HTML attribute.
+- **Data flow:** EditorJS JSON, then `SanitizedJSONField`, then nh3 on each text field, then the database, then the JSON response, then the dashboard.
+- **Existing controls:** nh3 cleans element content but leaves quotes; there is no list of allowed values (such as `left`, `center`, `right`).
+- **Verification procedure:** we stored quote-breaking markers such as `x" onmouseover="console.log('L3')` in each field (M06) and opened the page in the dashboard (M11).
+- **Evidence:** the quotes are stored unchanged. The dashboard applies `alignment` through EditorJS's own setting and shows the other fields as text, so no HTML attribute is created and nothing runs (screenshot in Appendix G).
+- **Final classification:** False positive.
+- **Security impact:** none in the dashboard.
+- **Remediation:** restrict these fields to fixed values (`Literal[...]` in the models).
 
-| ID | Finding | Source → sink | Evidence | Classification |
-|---|---|---|---|---|
-| F7 | EditorJS fields `alignment`, `caption`, `service` and block `id` accept quotes (`core/editorjs/cleaners.py:102-113`) | `pageCreate.content` (staff) → dashboard EditorJS editor | Quotes are stored unchanged (M06). The dashboard applies `alignment` through EditorJS's own setting and shows the other fields as text, so no HTML attribute is created (M11). | False positive |
-| F8 | A `"` in the image URL host is not encoded (`core/editorjs/cleaners.py:28-45`) | `pageCreate.content` image `url` (staff) → dashboard `<img src>` | The `"` is stored (M07). The dashboard sets the URL as a DOM property: `src="https://&quot;data-p4-host=&quot;p4host/p.png"`, and the element has no extra attribute (M11). | False positive |
-| F9 | Plain-text attribute values are stored raw (`type_handlers.py:665-674`) | `productUpdate` `plainText` (staff) → dashboard attribute field | Correct for a JSON API (M10). The dashboard shows the value as text in an input field (screenshot below). | False positive |
-| F10 | The sanitizer may be skipped when attributes are updated in bulk (`attribute/models/base.py:372-375`) | `productUpdate` `richText` (staff) → database | Django still runs the field's sanitizer on bulk updates. No `onclick` reached the database on the create or the update path (M08). | False positive |
+### F8: EditorJS URL host not encoded
+- **Reported by:** LLM.
+- **Vulnerability type:** stored XSS via a URL.
+- **File and line:** `core/editorjs/cleaners.py:28-45` (`_clean_url_value`).
+- **Source:** the image `url` in `pageCreate(content)` (`MANAGE_PAGES`).
+- **Sink:** the dashboard's `<img src>`.
+- **Data flow:** EditorJS JSON, then `_clean_url_value` (urllib3 `parse_url`), then the database, then the dashboard.
+- **Existing controls:** a scheme allow-list (`http`, `https`, `mailto`, `tel`) and percent-encoding of the path. The host is not encoded.
+- **Verification procedure:** we stored an image URL with `"` and a marker attribute in the host (M07) and opened the page in the dashboard (M11).
+- **Evidence:** the `"` is stored. The dashboard renders `<img class="image-tool__image-picture" src="https://&quot;data-p4-host=&quot;p4host/p.png">`, and the element has only `class` and `src` (Appendix E).
+- **Final classification:** False positive. The dashboard sets the URL as a DOM property, so the quote cannot break out.
+- **Security impact:** none in the dashboard.
+- **Remediation:** reject `"`, `'`, `<` and `>` anywhere in the URL.
+
+### F9: raw plain-text attribute
+- **Reported by:** LLM.
+- **Vulnerability type:** stored XSS.
+- **File and line:** `graphql/attribute/utils/type_handlers.py:665-674`; returned at `graphql/attribute/types.py:203`.
+- **Source:** `productUpdate(attributes:[{plainText}])` (`MANAGE_PRODUCTS`).
+- **Sink:** the dashboard's attribute field.
+- **Data flow:** `PlainTextAttributeHandler.pre_save_value` stores the value unchanged, then the JSON response, then the dashboard.
+- **Existing controls:** JSON encoding in the API and React's text escaping in the dashboard. No default email template uses attribute values.
+- **Verification procedure:** we stored `<img src=x onerror="console.log('P4-L12')">` (M10) and opened the product in the dashboard (M11).
+- **Evidence:** stored and returned raw, which is correct for a JSON API. The dashboard shows it as literal text in the input field and no handler runs (screenshot below).
+- **Final classification:** False positive.
+- **Security impact:** none.
+- **Remediation:** none needed.
 
 ![Dashboard view of a plain-text attribute set to <img src=x onerror="console.log('P4-L12')">. It is shown as literal text and no handler runs.](figures/m11b_product_attributes.png)
 
-### F11-F16: other findings
+### F10: sanitizer bypass on bulk update
+- **Reported by:** LLM.
+- **Vulnerability type:** stored XSS (sanitizer bypass).
+- **File and line:** `core/db/fields.py:27-28` (the `Expression` shortcut); `attribute/models/base.py:372-375` (`bulk_update`).
+- **Source:** `productUpdate(attributes:[{richText}])` on an existing value (`MANAGE_PRODUCTS`).
+- **Sink:** the stored rich-text column.
+- **Data flow:** `RichTextAttributeHandler`, then `bulk_update_or_create`, then Django's `bulk_update`.
+- **Existing controls:** Django wraps each value in `Value(...)` and resolves it with `for_save=True`, so `get_db_prep_save`, the sanitizer, still runs. The shortcut only applies when the value itself is an expression.
+- **Verification procedure:** we stored `onclick` in a rich-text attribute through the create path and then through the update path and read the database row (M08).
+- **Evidence:** no `onclick` in the database on either path.
+- **Final classification:** False positive.
+- **Security impact:** none.
+- **Remediation:** none needed.
 
-| ID | Reported by | Finding (source → sink) | Verification | Classification |
-|---|---|---|---|---|
-| F11 | SAST | f-string SQL: internal integer → `cursor.execute` (`discount/models.py:477-480`) | The only value inserted is `len(rules_to_create)`, an integer. | False positive |
-| F12 | DAST (ZAP, sqlmap) | SQL injection: `seed`, `search` → database | `seed` is ignored by Saleor; that difference came from login rate limiting. For `search`, `juice%` and `juice` return the same 4 products (the `%` is dropped), and ZAP's "false" string simply matches nothing (M02). sqlmap found no injectable parameter. | False positive |
-| F13 | DAST (ZAP) | Reflected XSS: 57 JSON fields → JSON response | The payload is only echoed inside `application/json` responses, which browsers do not render as HTML. | False positive |
-| F14 | LLM (B) | Allow-list widened: environment variables → nh3 settings | Only the server operator sets these environment variables. | False positive |
-| F15 | LLM (B) | `order.currency` → `price` helper → email | Its input, the order currency, is set by staff, not by customers. | False positive |
-| F16 | LLM (B) | `richText` → `AttributeValue.name` | `name` is built with `editorjs_to_text`, which removes tags. | False positive |
+### F11: f-string SQL in discounts
+- **Reported by:** SAST (Bandit B608).
+- **Vulnerability type:** SQL injection.
+- **File and line:** `discount/models.py:477-480` (`get_old_channel_listing_ids`).
+- **Source:** the `qunatity` argument.
+- **Sink:** `cursor.execute`.
+- **Data flow:** the only caller passes `len(rules_to_create)`.
+- **Existing controls:** the value is always an integer computed by the code; the mutation also needs `MANAGE_DISCOUNTS`.
+- **Verification procedure:** code review of every caller.
+- **Evidence:** the interpolated value is a list length; no request value reaches it (Appendix F).
+- **Final classification:** False positive.
+- **Security impact:** none.
+- **Remediation:** optionally pass the number as a query parameter to silence the rule.
+
+### F12: ZAP and sqlmap SQL injection results
+- **Reported by:** DAST (ZAP rule 40018; sqlmap).
+- **Vulnerability type:** SQL injection.
+- **File and line:** `core/search.py:168` for `search`; no code reads `seed`.
+- **Source:** the `seed` query-string parameter and the product `search` value.
+- **Sink:** the database.
+- **Data flow:** `seed` is ignored by Saleor on a POST; `search` goes through Flow 1 as a bound parameter.
+- **Existing controls:** bound SQL parameters.
+- **Verification procedure:** we replayed ZAP's requests (M01) and sent SQL characters to every search and filter (M02); sqlmap tested five parameters.
+- **Evidence:** the `seed` difference came from login rate limiting. For `search`, `juice%` and `juice` return the same 4 products (the `%` is dropped), and ZAP's "false" string simply matches nothing. sqlmap found no injectable parameter.
+- **Final classification:** False positive.
+- **Security impact:** none.
+- **Remediation:** none needed.
+
+### F13: ZAP reflected XSS in JSON
+- **Reported by:** DAST (ZAP rule 40012).
+- **Vulnerability type:** reflected XSS.
+- **File and line:** the GraphQL view (`graphql/views.py`), which returns every response as JSON.
+- **Source:** 57 JSON input fields.
+- **Sink:** the `application/json` response body.
+- **Data flow:** the value is echoed back inside a JSON string.
+- **Existing controls:** JSON encoding and the `application/json` content type.
+- **Verification procedure:** we inspected the responses ZAP flagged.
+- **Evidence:** the payload appears only inside JSON strings; browsers do not render such responses as HTML.
+- **Final classification:** False positive.
+- **Security impact:** none.
+- **Remediation:** none needed.
+
+### F14: sanitizer settings
+- **Reported by:** LLM (experiment B).
+- **Vulnerability type:** stored XSS.
+- **File and line:** `core/cleaners/editorjs.py:46-61`.
+- **Source:** environment variables such as `EDITOR_JS_ALLOWED_ATTRIBUTES`.
+- **Sink:** the nh3 allow-list.
+- **Data flow:** settings are read when the server starts.
+- **Existing controls:** only the server operator can set environment variables.
+- **Verification procedure:** code review.
+- **Evidence:** no request can change these values.
+- **Final classification:** False positive. The source is not attacker-controlled.
+- **Security impact:** none.
+- **Remediation:** none needed.
+
+### F15: `price` email helper
+- **Reported by:** LLM (experiment B).
+- **Vulnerability type:** HTML injection in email.
+- **File and line:** `plugins/email_common.py:173-191`.
+- **Source:** `order.currency`.
+- **Sink:** the order email HTML.
+- **Data flow:** the channel currency is copied to the order, then printed by `price`, which returns `strlist`.
+- **Existing controls:** the currency comes from the channel configuration, which only staff can change.
+- **Verification procedure:** code review of where the order currency comes from.
+- **Evidence:** customers cannot set the currency.
+- **Final classification:** False positive. The source is not attacker-controlled.
+- **Security impact:** none.
+- **Remediation:** none needed; escaping inside the helper would be harmless hardening.
+
+### F16: attribute name from rich text
+- **Reported by:** LLM (experiment B).
+- **Vulnerability type:** stored XSS.
+- **File and line:** `graphql/attribute/utils/type_handlers.py:693-696`.
+- **Source:** `productUpdate(attributes:[{richText}])`.
+- **Sink:** `AttributeValue.name`.
+- **Data flow:** `name` is computed from the rich text when it is saved.
+- **Existing controls:** `editorjs_to_text` removes all tags before the name is stored.
+- **Verification procedure:** code review.
+- **Evidence:** the name never contains markup.
+- **Final classification:** False positive.
+- **Security impact:** none.
+- **Remediation:** none needed.
 
 ---
 
@@ -449,8 +588,8 @@ For all four we stored a harmless payload and opened the item in the dashboard a
 | F1 | `tsquery` injection | Yes | No | Yes | Confirmed (low) |
 | F2 | HTML injection in email | Yes | No | Yes | Confirmed |
 | F3 | Unsanitized content in response | Yes | No | Yes | Unconfirmed |
-| F4 | External file link | Yes | No | Yes | Confirmed (low) |
-| F5 | Format string in phone error | Yes | No | Yes | Unconfirmed (low) |
+| F4 | External file link | Yes | No | Yes | False positive |
+| F5 | Format string in phone error | Yes | No | Yes | Confirmed (low) |
 | F6 | URL scheme in email link | Yes | No | Yes | Unconfirmed (low) |
 | F7 | EditorJS fields | Yes | No | No | False positive |
 | F8 | EditorJS URL host | Yes | No | No | False positive |
@@ -463,19 +602,19 @@ For all four we stored a harmless payload and opened the item in the dashboard a
 | F15 | `price` helper | Yes | No | No | False positive |
 | F16 | Name from rich text | Yes | No | No | False positive |
 
-Totals: 3 confirmed, 3 unconfirmed, 10 false positives.
+Totals: 3 confirmed, 2 unconfirmed, 11 false positives.
 
 For F1-F6 the LLM reported the issue first. The DAST "Yes" comes from manual tests that we designed from the LLM's findings; the automated scanners (ZAP, sqlmap) reported none of them.
 
 ### 8.2 Discussion
-1. **Which approach identified the most confirmed vulnerabilities?** The LLM: it discovered all three (F1, F2, F4). Manual DAST tests confirmed the same three on the running application, but they were designed from the LLM's findings. Automated DAST and SAST found none.
-2. **Which approach produced the most false positives?** Automated DAST, with 59 false ZAP alerts. Counted as unique issues, the LLM had the most (7 of its 13), but each came with a specific hypothesis that was quick to test.
-3. **Found only by the LLM:** F7-F10 and F14-F16, all false positives.
+1. **Which approach identified the most confirmed vulnerabilities?** The LLM: it discovered all three (F1, F2, F5). Manual DAST tests confirmed the same three on the running application, but they were designed from the LLM's findings. Automated DAST and SAST found none.
+2. **Which approach produced the most false positives?** Automated DAST, with 59 false ZAP alerts. Counted as unique issues, the LLM had the most (8 of its 13), but each came with a specific hypothesis that was quick to test.
+3. **Found only by the LLM:** F7-F10 and F14-F16, all false positives. Every real issue was also tested with DAST.
 4. **Found only by SAST:** F11, a false positive. It is in a module (`discount`) outside the components given to the LLM.
 5. **Found only by DAST:** F12 and F13, the automated ZAP alerts, both false positives.
 6. **Which categories were harder for the LLM?** Stored XSS, because it cannot see how the dashboard renders a value (F7-F9), and database behaviour, because it could not tell from the code whether PostgreSQL would raise an error on a backslash (F1). All three approaches agreed that classic SQL injection is absent.
-7. **Did more context help the LLM?** It improved prioritisation and precision, but not detection. It also added three false positives and lost one finding (F5).
-8. **Did the LLM trace source-to-sink flows correctly?** Yes. Our tests followed the same paths. For F2, the path from `firstName` through the order to the email behaved exactly as the model traced it.
+7. **Did more context help the LLM?** It improved prioritisation and precision, but not detection. It also added three false positives and lost one confirmed finding (F5).
+8. **Did the LLM trace source-to-sink flows correctly?** Mostly. For the real issues the paths were right: for F2, the path from `firstName` through the order to the email behaved exactly as the model traced it. Where it was wrong, it was wrong about the source or the final sink, not about the code in between: F14 and F15 assume attacker control of values only operators or staff set, F16 missed that tags are removed, and F7-F9 assumed a renderer that puts values into HTML attributes.
 9. **Did SAST flag patterns that were not exploitable?** Yes, F11: SQL built with an f-string, but from an integer.
 10. **Did DAST miss things because it did not reach them?** Yes. The unguided ZAP scan reached Saleor code in only 187 of 2,473 operations. Even the guided scan could not find F2, because that needs a completed checkout and a look at the resulting email. Only the manual tests reached it.
 11. **What combination do we recommend?** SAST in CI as a cheap check, LLM review with architecture context to find candidates, guided DAST and manual testing to prove or refute each candidate at the real sink, and a human making the final call (see Section 10).
@@ -515,7 +654,7 @@ We recommend the following fixes for the two main confirmed vulnerabilities.
   ```
 - **Why it works:** the data is escaped at the exact point where it becomes "safe" HTML. This covers every template and every address field, and the `<br>` line breaks added by the helper still work.
 
-The fixes for the lower-severity issues are listed with each finding in Section 7.
+Both changes are also submitted as a patch file with the reproduction files. The fixes for the lower-severity issues are listed with each finding in Section 7.
 
 ---
 
@@ -531,7 +670,7 @@ The fixes for the lower-severity issues are listed with each finding in Section 
 **What SAST and DAST contributed.**
 - **SAST:** fast evidence that dangerous APIs are absent, and one false positive.
 - **Automated DAST:** nothing real and 59 false positives. On a single GraphQL endpoint, unguided scanning reached very little of the code.
-- **Manual DAST:** proved F1 and F2 and ruled out every stored-XSS candidate in the dashboard.
+- **Manual DAST:** proved F1, F2 and F5 and ruled out every stored-XSS candidate in the dashboard.
 
 **What was missed?** Bandit and the automated scanners missed all of the real issues. These are bugs in application logic and output encoding, not dangerous-API patterns. We found no in-scope issue that the LLM missed, but only four components were reviewed.
 
@@ -718,6 +857,12 @@ attributes on the element: class, src
 ```
 <b data-p4=1>P4-INJECT</b> Probe<br>1 Main St<br>NEW YORK, NY 10001<br>UNITED STATES<br>+12025550123
 ```
+
+**M13b, F6.** Link in the order emails for order #25 (checkout with the `javascript:` redirect URL):
+```
+<a href="javascript://localhost/%0aconsole.log(&#x27;P4-L9&#x27;)?token=9c4284f4-345a-4d27-b4d0-fb56ff813047">
+```
+The same link appears in the customer email and in the staff email.
 
 **M13, F6.**
 

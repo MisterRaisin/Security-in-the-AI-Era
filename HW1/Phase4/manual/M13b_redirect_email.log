@@ -1,0 +1,70 @@
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($a:AddressInput,$v:ID!,$e:String){checkoutCreate(input:{channel:\"default-channel\",email:$e,lines:[{variantId:$v,quantity:1}],shippingAddress:$a,billingAddress:$a}){checkout{id} errors{message code}}}",
+  "variables": {
+    "a": {
+      "firstName": "M13b",
+      "lastName": "Probe",
+      "streetAddress1": "1 Main St",
+      "city": "NEW YORK",
+      "postalCode": "10001",
+      "country": "US",
+      "countryArea": "NY",
+      "phone": "+12025550123"
+    },
+    "v": "UHJvZHVjdFZhcmlhbnQ6MzU4",
+    "e": "guest-m13b@example.com"
+  }
+}
+<<< HTTP 200 (285 ms)
+{"data":{"checkoutCreate":{"checkout":{"id":"Q2hlY2tvdXQ6ZGY3M2M5YTctMzU5ZC00MzA0LTlmOGQtNzMyM2Q2OWM0OWVl"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "query($id:ID!){checkout(id:$id){shippingMethods{id} totalPrice{gross{amount}}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6ZGY3M2M5YTctMzU5ZC00MzA0LTlmOGQtNzMyM2Q2OWM0OWVl"
+  }
+}
+<<< HTTP 200 (150 ms)
+{"data":{"checkout":{"shippingMethods":[{"id":"U2hpcHBpbmdNZXRob2Q6MQ=="},{"id":"U2hpcHBpbmdNZXRob2Q6MTY="},{"id":"U2hpcHBpbmdNZXRob2Q6MTU="},{"id":"U2hpcHBpbmdNZXRob2Q6MTQ="},{"id":"U2hpcHBpbmdNZXRob2Q6MTM="}],"totalPrice":{"gross":{"amount":45.0}}}},"extensions":{"cost":{"requestedQueryCost":2,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$m:ID!){checkoutDeliveryMethodUpdate(id:$id,deliveryMethodId:$m){errors{message}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6ZGY3M2M5YTctMzU5ZC00MzA0LTlmOGQtNzMyM2Q2OWM0OWVl",
+    "m": "U2hpcHBpbmdNZXRob2Q6MQ=="
+  }
+}
+<<< HTTP 200 (90 ms)
+{"data":{"checkoutDeliveryMethodUpdate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$a:PositiveDecimal!){checkoutPaymentCreate(id:$id,input:{gateway:\"mirumee.payments.dummy\",token:\"charged\",amount:$a}){errors{message}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6ZGY3M2M5YTctMzU5ZC00MzA0LTlmOGQtNzMyM2Q2OWM0OWVl",
+    "a": 45
+  }
+}
+<<< HTTP 200 (107 ms)
+{"data":{"checkoutPaymentCreate":{"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+>>> POST /graphql/ (anonymous)
+{
+  "query": "mutation($id:ID!,$r:String){checkoutComplete(id:$id,redirectUrl:$r){order{number} errors{field message code}}}",
+  "variables": {
+    "id": "Q2hlY2tvdXQ6ZGY3M2M5YTctMzU5ZC00MzA0LTlmOGQtNzMyM2Q2OWM0OWVl",
+    "r": "javascript://localhost/%0aconsole.log('P4-L9')"
+  }
+}
+<<< HTTP 200 (767 ms)
+{"data":{"checkoutComplete":{"order":{"number":"25"},"errors":[]}},"extensions":{"cost":{"requestedQueryCost":0,"maximumAvailable":50000}}}
+
+### checkoutComplete: {"number":"25"}
+
+### admin@example.com: Phase4/manual/email_order25_staff_body.html; javascript hrefs: ["javascript://localhost/%0aconsole.log(&#x27;P4-L9&#x27;)?token=9c4284f4-345a-4d27-b4d0-fb56ff813047"]
+
+### guest-m13b@example.com: Phase4/manual/email_order25_customer_body.html; javascript hrefs: ["javascript://localhost/%0aconsole.log(&#x27;P4-L9&#x27;)?token=9c4284f4-345a-4d27-b4d0-fb56ff813047"]
