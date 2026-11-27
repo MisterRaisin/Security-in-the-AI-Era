@@ -86,13 +86,16 @@ html = f"""<!doctype html>
   hr{{border:none;border-top:1px solid var(--line);margin:28px 0;}}
   @media print{{
     .wrap{{max-width:none;padding:0 6mm;}}
-    h2{{break-after:avoid;}} table,pre,.fig{{break-inside:avoid;}}
+    h2,h3{{break-after:avoid;}} .fig{{break-inside:avoid;}}
+    table{{display:table;overflow:visible;font-size:10.5px;}} tr{{break-inside:avoid;}}
+    th,td{{padding:4px 6px;overflow-wrap:anywhere;}}
+    pre{{white-space:pre-wrap;overflow-wrap:anywhere;}}
     a{{color:var(--ink);}}
   }}
 </style></head>
 <body><div class="wrap">
   <div class="title"><h1>{title}</h1>
-    <div class="meta">Security analysis of Saleor 3.23.50 &middot; LLM + SAST + DAST &middot; local Docker instance</div>
+    <div class="meta">Yuval Rosiner (209783786) &middot; Saar Zelevski (323131037) &middot; Security analysis of Saleor 3.23.50</div>
   </div>
   <div class="panel"><h3 style="margin-top:14px">Contents</h3>{toc_html}</div>
   {body}
