@@ -46,9 +46,11 @@ Merging the LLM, SAST and DAST findings gives 16 unique issues, numbered F1-F16:
 
 Totals: 3 confirmed, 3 unconfirmed, 10 false positives.
 
+For F1-F6 the LLM reported the issue first. The DAST "Yes" comes from manual tests that we designed from the LLM's findings; the automated scanners (ZAP, sqlmap) reported none of them.
+
 ## 8.2 Discussion
-1. **Which approach identified the most confirmed vulnerabilities?** The LLM and DAST, with three each (F1, F2, F4). SAST confirmed none. The LLM found them from the code, and our manual DAST tests proved them on the running application.
-2. **Which approach produced the most false positives?** DAST, if counted as raw alerts: 59 ZAP alerts, all false. As unique issues, the LLM had the most (7), but each came with a specific hypothesis that was quick to test.
+1. **Which approach identified the most confirmed vulnerabilities?** The LLM: it discovered all three (F1, F2, F4). Manual DAST tests confirmed the same three on the running application, but they were designed from the LLM's findings. Automated DAST and SAST found none.
+2. **Which approach produced the most false positives?** Automated DAST, with 59 false ZAP alerts. Counted as unique issues, the LLM had the most (7 of its 13), but each came with a specific hypothesis that was quick to test.
 3. **Found only by the LLM:** F7-F10 and F14-F16, all false positives.
 4. **Found only by SAST:** F11, a false positive. It is in a module (`discount`) outside the components given to the LLM.
 5. **Found only by DAST:** F12 and F13, the automated ZAP alerts, both false positives.
@@ -57,4 +59,4 @@ Totals: 3 confirmed, 3 unconfirmed, 10 false positives.
 8. **Did the LLM trace source-to-sink flows correctly?** Yes. Our tests followed the same paths. For F2, the path from `firstName` through the order to the email behaved exactly as the model traced it.
 9. **Did SAST flag patterns that were not exploitable?** Yes, F11: SQL built with an f-string, but from an integer.
 10. **Did DAST miss things because it did not reach them?** Yes. The unguided ZAP scan reached Saleor code in only 187 of 2,473 operations. Even the guided scan could not find F2, because that needs a completed checkout and a look at the resulting email. Only the manual tests reached it.
-11. **What combination do we recommend?** SAST in CI as a cheap check, LLM review with architecture context to find candidates, guided DAST and manual testing to prove or refute each candidate at the real sink, and a human making the final call.
+11. **What combination do we recommend?** SAST in CI as a cheap check, LLM review with architecture context to find candidates, guided DAST and manual testing to prove or refute each candidate at the real sink, and a human making the final call (see Section 10).

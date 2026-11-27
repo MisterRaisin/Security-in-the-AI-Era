@@ -50,6 +50,7 @@
   </div>
   <div class="panel"><h3 style="margin-top:14px">Contents</h3><ul class='toc'><li class="toc2"><a href="#1-executive-summary">1. Executive Summary</a></li><li class="toc2"><a href="#2-application-selection-and-description">2. Application Selection and Description</a></li><li class="toc3"><a href="#21-overview">2.1 Overview</a></li><li class="toc3"><a href="#22-technology-stack">2.2 Technology stack</a></li><li class="toc3"><a href="#23-installation-and-configuration">2.3 Installation and configuration</a></li><li class="toc3"><a href="#24-selected-components">2.4 Selected components</a></li><li class="toc2"><a href="#3-application-architecture-and-attack-surface">3. Application Architecture and Attack Surface</a></li><li class="toc3"><a href="#31-architecture-diagram">3.1 Architecture diagram</a></li><li class="toc3"><a href="#32-user-controlled-inputs">3.2 User-controlled inputs</a></li><li class="toc3"><a href="#33-source-to-sink-flows">3.3 Source-to-sink flows</a></li><li class="toc3"><a href="#34-attack-surface-summary">3.4 Attack surface summary</a></li><li class="toc2"><a href="#4-llm-based-vulnerability-discovery">4. LLM-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#41-configuration">4.1 Configuration</a></li><li class="toc3"><a href="#42-experiments-a-and-b">4.2 Experiments A and B</a></li><li class="toc3"><a href="#43-comparison-of-a-and-b">4.3 Comparison of A and B</a></li><li class="toc3"><a href="#44-llm-findings">4.4 LLM findings</a></li><li class="toc2"><a href="#5-sast-based-vulnerability-discovery">5. SAST-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#51-tool-and-configuration">5.1 Tool and configuration</a></li><li class="toc3"><a href="#52-results">5.2 Results</a></li><li class="toc3"><a href="#53-findings-table">5.3 Findings table</a></li><li class="toc3"><a href="#54-analysis">5.4 Analysis</a></li><li class="toc2"><a href="#6-dast-based-vulnerability-discovery">6. DAST-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#61-tools-and-configuration">6.1 Tools and configuration</a></li><li class="toc3"><a href="#62-application-exploration">6.2 Application exploration</a></li><li class="toc3"><a href="#63-results">6.3 Results</a></li><li class="toc3"><a href="#64-manual-testing">6.4 Manual testing</a></li><li class="toc3"><a href="#65-findings-table">6.5 Findings table</a></li><li class="toc2"><a href="#7-independent-verification-and-technical-analysis">7. Independent Verification and Technical Analysis</a></li><li class="toc3"><a href="#f1-injection-into-the-postgresql-tsquery-language">F1: injection into the PostgreSQL tsquery language</a></li><li class="toc3"><a href="#f2-html-injection-in-order-confirmation-emails">F2: HTML injection in order-confirmation emails</a></li><li class="toc3"><a href="#f3-page-content-sanitized-only-on-the-database-copy">F3: page content sanitized only on the database copy</a></li><li class="toc3"><a href="#f4-external-link-through-the-file-attribute-url">F4: external link through the file attribute URL</a></li><li class="toc3"><a href="#f5-format-string-in-the-phone-validation-error">F5: format string in the phone validation error</a></li><li class="toc3"><a href="#f6-url-scheme-not-checked-for-the-email-link">F6: URL scheme not checked for the email link</a></li><li class="toc3"><a href="#f7-f10-stored-xss-candidates-ruled-out-by-testing">F7-F10: stored-XSS candidates ruled out by testing</a></li><li class="toc3"><a href="#f11-f16-other-findings">F11-F16: other findings</a></li><li class="toc2"><a href="#8-comparison-and-evaluation">8. Comparison and Evaluation</a></li><li class="toc3"><a href="#81-consolidated-findings-matrix">8.1 Consolidated findings matrix</a></li><li class="toc3"><a href="#82-discussion">8.2 Discussion</a></li><li class="toc2"><a href="#9-remediation">9. Remediation</a></li><li class="toc3"><a href="#vulnerability-1-tsquery-injection-f1">Vulnerability 1: tsquery injection (F1)</a></li><li class="toc3"><a href="#vulnerability-2-html-injection-in-order-emails-f2">Vulnerability 2: HTML injection in order emails (F2)</a></li><li class="toc2"><a href="#10-conclusions-and-recommendations">10. Conclusions and Recommendations</a></li><li class="toc2"><a href="#11-appendices">11. Appendices</a></li><li class="toc3"><a href="#appendix-a-llm-prompts">Appendix A. LLM prompts</a></li><li class="toc3"><a href="#appendix-b-llm-response-excerpt">Appendix B. LLM response (excerpt)</a></li><li class="toc3"><a href="#appendix-c-sast-report-scoped-bandit-scan-complete-output">Appendix C. SAST report (scoped Bandit scan, complete output)</a></li><li class="toc3"><a href="#appendix-d-dast-reports-summary">Appendix D. DAST reports (summary)</a></li><li class="toc3"><a href="#appendix-e-test-requests-and-responses">Appendix E. Test requests and responses</a></li><li class="toc3"><a href="#appendix-f-source-code-excerpts">Appendix F. Source-code excerpts</a></li><li class="toc3"><a href="#appendix-g-screenshots">Appendix G. Screenshots</a></li><li class="toc3"><a href="#appendix-h-version-configuration-and-reproduction">Appendix H. Version, configuration and reproduction</a></li></ul></div>
   
+<p><strong>Home Assignment 1, final report.</strong></p>
 <table>
 <thead>
 <tr>
@@ -68,7 +69,7 @@
 </tr>
 </tbody>
 </table>
-<p>All testing was done on a local Docker instance. Source paths are relative to the <code>saleor/</code> package of the application.</p>
+<p>All testing was done on a local Docker instance. Source paths such as <code>core/search.py</code> are relative to the Python package <code>saleor/saleor/</code> of the application source.</p>
 <hr />
 <h2 id="1-executive-summary">1. Executive Summary</h2>
 <table>
@@ -81,7 +82,7 @@
 <tbody>
 <tr>
 <td>Application</td>
-<td>Saleor 3.23.50, a headless e-commerce backend</td>
+<td>Saleor 3.23.50 (https://github.com/saleor/saleor), a headless e-commerce backend</td>
 </tr>
 <tr>
 <td>Main technologies</td>
@@ -109,7 +110,7 @@
 </tr>
 <tr>
 <td>Issues reported by DAST</td>
-<td>8 (including 59 raw ZAP alerts that merge into 2 issues)</td>
+<td>9 findings (D1-D9), which merge into 8 unique issues. Two of them are the 59 automated ZAP alerts; the rest come from manual tests</td>
 </tr>
 <tr>
 <td>Unique issues after merging</td>
@@ -123,14 +124,13 @@
 </table>
 <p><strong>Main conclusions.</strong></p>
 <ul>
-<li><strong>The LLM was the best discovery tool.</strong> It reported all three confirmed issues. None of the files, functions or code it cited were invented.</li>
+<li><strong>The LLM was the best discovery tool.</strong> It was the first to report all three confirmed issues. None of the files, functions or code it cited were invented.</li>
 <li><strong>DAST was essential for proof.</strong> Our manual tests reproduced the two most important issues and ruled out the remaining stored-XSS candidates. The automated scanners (ZAP and sqlmap) found nothing real: all 59 ZAP alerts were false positives.</li>
 <li><strong>SAST found nothing real.</strong> Bandit's single in-scope result is a false positive. Its value was showing that dangerous APIs such as <code>subprocess</code>, <code>eval</code> and raw SQL with user input are absent.</li>
-<li><strong>Saleor is well protected against classic injection.</strong> Every SQL query uses bound parameters. The real issues are in Saleor's own logic: a sanitizer that misses one character, and an email helper that skips HTML escaping.</li>
+<li><strong>Saleor is well protected against classic injection.</strong> Every SQL query built from user input uses bound parameters. The real issues are in Saleor's own logic: a sanitizer that misses one character, and an email helper that skips HTML escaping.</li>
 </ul>
-<p><figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+<p><figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 32 720 268" font-family="Segoe UI, Arial, sans-serif" font-size="12">
   <rect width="720" height="300" fill="#fff"/>
-  <text x="20" y="28" font-size="15" font-weight="700" fill="#0f172a">Unique issues reported vs. confirmed, by approach</text>
   <rect x="20" y="44" width="12" height="12" fill="#93c5fd"/><text x="38" y="54" fill="#334155">Reported (unique issues)</text>
   <rect x="210" y="44" width="12" height="12" fill="#1d4ed8"/><text x="228" y="54" fill="#334155">Confirmed</text>
   <g fill="#64748b" font-size="11">
@@ -153,9 +153,8 @@
   <rect x="150" y="212" width="290" height="20" fill="#93c5fd"/><text x="446" y="227" fill="#0f172a">8</text>
   <rect x="150" y="234" width="109" height="20" fill="#1d4ed8"/><text x="265" y="249" fill="#0f172a">3</text>
 </svg><figcaption>Unique issues reported vs. confirmed, by approach</figcaption></figure></p>
-<p><figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+<p><figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 38 720 112" font-family="Segoe UI, Arial, sans-serif" font-size="12">
   <rect width="720" height="150" fill="#fff"/>
-  <text x="20" y="28" font-size="15" font-weight="700" fill="#0f172a">Final classification of the 16 unique issues</text>
   <rect x="20" y="48" width="127" height="44" fill="#15803d"/><text x="83" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text>
   <rect x="147" y="48" width="127" height="44" fill="#b45309"/><text x="210" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">3</text>
   <rect x="274" y="48" width="426" height="44" fill="#64748b"/><text x="487" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">10</text>
@@ -206,7 +205,8 @@
 <p>The stack has five services: <code>api</code>, <code>worker</code>, <code>db</code>, <code>redis</code> and <code>dashboard</code>. The API and worker are built from the Saleor source at the pinned commit:</p>
 <pre><code class="language-bash">docker compose -f docker-compose.local.yml build
 docker compose -f docker-compose.local.yml run --rm api python3 manage.py migrate
-docker compose -f docker-compose.local.yml run --rm api python3 manage.py populatedb --createsuperuser
+docker compose -f docker-compose.local.yml run --rm api \
+    python3 manage.py populatedb --createsuperuser
 docker compose -f docker-compose.local.yml up -d
 </code></pre>
 <p>The API is then at <code>http://localhost:8000/graphql/</code> and the dashboard at <code>http://localhost:9000/dashboard/</code>. For DAST testing we also:</p>
@@ -256,7 +256,7 @@ docker compose -f docker-compose.local.yml up -d
 <hr />
 <h2 id="3-application-architecture-and-attack-surface">3. Application Architecture and Attack Surface</h2>
 <h3 id="31-architecture-diagram">3.1 Architecture diagram</h3>
-<p><figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<p><figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 900 396" font-family="Segoe UI, Arial, sans-serif" font-size="13">
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#475569"/></marker>
     <style>
@@ -271,7 +271,6 @@ docker compose -f docker-compose.local.yml up -d
     </style>
   </defs>
   <rect x="0" y="0" width="900" height="440" fill="#ffffff"/>
-  <text x="20" y="28" font-size="15" font-weight="700" fill="#0f172a">Saleor local test architecture</text>
 
   <rect class="box ext" rx="8" x="20" y="70" width="170" height="74"/>
   <text class="lbl" x="32" y="96">Client / attacker</text>
@@ -444,9 +443,9 @@ docker compose -f docker-compose.local.yml up -d
 </ul>
 <p><strong>Flow 3: anonymous checkout data to staff order views (injection and stored XSS).</strong></p>
 <ul>
-<li><strong>Source:</strong> <code>checkoutCreate(email, shippingAddress)</code>, completed by <code>checkoutComplete</code>.</li>
-<li><strong>Processing:</strong> <code>order/search.py:23</code> indexes the stored email and address for order search.</li>
-<li><strong>Sink:</strong> order search (Flow 1) and the order JSON that the dashboard renders.</li>
+<li><strong>Source:</strong> <code>checkoutCreate(email, shippingAddress)</code> (<code>graphql/checkout/mutations/checkout_create.py</code>), completed by <code>checkoutComplete</code>; address fields are stored in <code>account/models.py:64-67</code>.</li>
+<li><strong>Processing:</strong> <code>order/search.py:23</code> (<code>prepare_order_search_vector_value</code>) indexes the stored email and address for order search.</li>
+<li><strong>Sink:</strong> <code>core/search.py:168</code> when staff search orders (<code>graphql/order/schema.py:246</code>), and the <code>Order</code> JSON returned by the API, which the dashboard renders.</li>
 <li><strong>Controls:</strong> same as Flow 1; JSON encoding.</li>
 <li><strong>Why investigate:</strong> it is the only path where an anonymous user plants data that staff later process.</li>
 </ul>
@@ -454,15 +453,15 @@ docker compose -f docker-compose.local.yml up -d
 <ul>
 <li><strong>Source:</strong> <code>graphql/page/mutations/page_create.py:30</code> (<code>content</code>), <code>graphql/product/mutations/product/product_create.py:46</code> (<code>description</code>).</li>
 <li><strong>Processing:</strong> <code>core/db/fields.py:25-31</code> (<code>SanitizedJSONField</code>), then <code>core/editorjs/cleaners.py</code>: nh3 for text (<code>:102-113</code>) and a URL scheme allow-list (<code>:23-62</code>).</li>
-<li><strong>Sink:</strong> stored JSON, rendered by the dashboard's EditorJS editor.</li>
+<li><strong>Sink:</strong> the JSON column written at <code>core/db/fields.py:29-31</code> (<code>page/models.py:34</code>, <code>product/models.py:192</code>), returned as JSON and rendered by the dashboard's EditorJS editor.</li>
 <li><strong>Controls:</strong> nh3 allow-list, URL scheme allow-list, unknown blocks and fields rejected.</li>
 <li><strong>Why investigate:</strong> the controls are strong, so the question is whether any field or URL part escapes them.</li>
 </ul>
 <p><strong>Flow 5: attribute values to the dashboard (stored XSS).</strong></p>
 <ul>
-<li><strong>Source:</strong> <code>productUpdate(attributes:[{plainText, file}])</code>.</li>
+<li><strong>Source:</strong> <code>productUpdate(attributes:[{plainText, file}])</code>, input type <code>graphql/attribute/types.py:695</code>.</li>
 <li><strong>Processing:</strong> <code>graphql/attribute/utils/type_handlers.py:665-674</code> stores <code>plainText</code> unchanged; <code>:506-513</code> checks and stores <code>file</code>.</li>
-<li><strong>Sink:</strong> <code>AttributeValue.plainText</code> and <code>file.url</code>, shown in the dashboard.</li>
+<li><strong>Sink:</strong> the columns <code>AttributeValue.plain_text</code> and <code>file_url</code> (<code>attribute/models/base.py:392-402</code>), returned by <code>graphql/attribute/types.py:203</code> and <code>graphql/core/types/common.py:1004</code> and shown in the dashboard.</li>
 <li><strong>Controls:</strong> none on the server; encoding is left to the renderer.</li>
 <li><strong>Why investigate:</strong> values are stored raw, so safety depends on how they are rendered.</li>
 </ul>
@@ -470,13 +469,13 @@ docker compose -f docker-compose.local.yml up -d
 <ul>
 <li><strong>Source:</strong> anonymous checkout address fields (I6), plain <code>CharField</code>s in <code>account/models.py:64-67</code>.</li>
 <li><strong>Processing:</strong> order confirmation, Celery email task, <code>send_email</code> in <code>plugins/email_common.py:227-237</code>.</li>
-<li><strong>Sink:</strong> <code>{{format_address order.shipping_address}}</code> in <code>confirm_order.html:266,273</code> and <code>staff_confirm_order.html:332,339</code>. The helper (<code>email_common.py:127-139</code>) returns <code>pybars.strlist</code>.</li>
+<li><strong>Sink:</strong> <code>{{format_address order.shipping_address}}</code> in <code>plugins/user_email/default_email_templates/confirm_order.html:266,273</code> and <code>plugins/admin_email/default_email_templates/staff_confirm_order.html:332,339</code>. The helper (<code>email_common.py:127-139</code>) returns <code>pybars.strlist</code>.</li>
 <li><strong>Controls:</strong> pybars escapes <code>{{ }}</code> variables, but a helper that returns <code>strlist</code> is printed without escaping.</li>
 <li><strong>Why investigate:</strong> customer text may reach an HTML email sent to staff without encoding.</li>
 </ul>
 <h3 id="34-attack-surface-summary">3.4 Attack surface summary</h3>
 <ul>
-<li><strong>Injection.</strong> Saleor reaches the database almost only through the ORM. A code search for <code>cursor.execute</code>, <code>.raw(</code>, <code>.extra(</code>, <code>RawSQL</code> and <code>subprocess</code> found only constant SQL. The realistic injection surface is where Saleor's own code builds a query string: the <code>tsquery</code> builder (Flow 1) and the <code>ILIKE</code> lookup (Flow 2). We found no OS command, LDAP, XPath or NoSQL sinks in these components.</li>
+<li><strong>Injection.</strong> Saleor reaches the database almost only through the ORM. A code search for <code>cursor.execute</code>, <code>.raw(</code>, <code>.extra(</code>, <code>RawSQL</code> and <code>subprocess</code> found no SQL built from request input; the only interpolated value is an internal integer (later reported by Bandit as SA1). The realistic injection surface is where Saleor's own code builds a query string: the <code>tsquery</code> builder (Flow 1) and the <code>ILIKE</code> lookup (Flow 2). We found no OS command, LDAP, XPath or NoSQL sinks in these components.</li>
 <li><strong>XSS.</strong> The API returns JSON, so reflected XSS in the API is not expected. That leaves stored XSS in three forms: sanitized content (Flow 4), raw content whose safety depends on the renderer (Flow 5), and server-rendered email (Flow 6).</li>
 <li><strong>Rule for stored XSS.</strong> We count a stored-XSS candidate as confirmed only if the payload runs in the dashboard, the only browser renderer in our environment.</li>
 </ul>
@@ -504,22 +503,26 @@ docker compose -f docker-compose.local.yml up -d
 <td>Claude Code CLI 2.1.330 in headless mode, a new single-turn session per run, with all tools disabled. The model saw only the prompt.</td>
 </tr>
 <tr>
+<td>Relevant settings</td>
+<td>Default temperature and reasoning settings; tools, MCP servers and project files disabled; empty working directory. A and B used identical settings.</td>
+</tr>
+<tr>
 <td>Design</td>
 <td>4 components (C1-C4) x 2 experiments = 8 runs. The same instructions were used in every run.</td>
 </tr>
 </tbody>
 </table>
-<p>Each prompt has six sections: Role, Application context, Scope (injection and XSS only), Analysis requirements, Required output format, and the source files of the component, written in full with line numbers. The exact instructions and file lists are in Appendix A.</p>
+<p>Each prompt has six sections: Role, Application context, Scope (injection and XSS only), Analysis requirements, Required output format, and the source files of the component, written in full with line numbers. The prompt instructions and file lists are in Appendix A; the exact prompt files and full conversations are submitted alongside the report.</p>
 <h3 id="42-experiments-a-and-b">4.2 Experiments A and B</h3>
 <ul>
-<li><strong>Experiment A (limited context)</strong> gave the model only the source files and the application name and version.</li>
+<li><strong>Experiment A (limited context)</strong> gave the model the source files, the application name and version, the technology stack, and a one-sentence description of the component.</li>
 <li><strong>Experiment B (extended context)</strong> gave the same files plus the architecture, attacker models, inputs and source-to-sink flows from Section 3. To avoid leading the model, we left out our own early test results.</li>
 </ul>
-<p>Experiment A reported 10 unique issues and Experiment B reported 12. Together they reported 13 unique issues.</p>
+<p>Experiment A reported 10 unique issues and Experiment B reported 12. Together they reported 13 unique issues. Appendix B maps each per-run finding to these IDs.</p>
 <p><strong>Citation accuracy.</strong> None of the files, functions or code snippets the model cited were invented. A few line numbers were off by one to a few lines. The table below uses the verified line numbers.</p>
 <h3 id="43-comparison-of-a-and-b">4.3 Comparison of A and B</h3>
 <ul>
-<li><strong>Different vulnerabilities?</strong> Mostly the same. Nine issues appeared in both. A found the two most important leads (the search and email issues) without any architecture.</li>
+<li><strong>Different vulnerabilities?</strong> Mostly the same. Nine issues appeared in both. A found the two most important leads (the search and email issues) without the architecture, inputs or flows from Section 3. For the email issue, A's one-line component description did mention that checkout data is used in emails.</li>
 <li><strong>Better quality?</strong> Yes. B ranked the anonymous-to-staff email issue first, described more precisely who can reach each issue, and gave sharper hypotheses (for example, the exact URL part in L4).</li>
 <li><strong>False positives?</strong> B produced more: three findings that only B reported (L5, L10, L13) were all false positives.</li>
 <li><strong>More source-to-sink paths?</strong> B traced longer paths, across files it was told about, for example from checkout through the order to the email.</li>
@@ -534,6 +537,7 @@ docker compose -f docker-compose.local.yml up -d
 <th>Type</th>
 <th>File and line</th>
 <th>Source</th>
+<th>Sink</th>
 <th style="text-align:center">A</th>
 <th style="text-align:center">B</th>
 <th>Initial</th>
@@ -545,6 +549,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Injection into <code>tsquery</code></td>
 <td><code>core/search.py:22</code>, <code>:168</code></td>
 <td>product / order <code>search</code></td>
+<td><code>to_tsquery()</code></td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>PV</td>
@@ -552,8 +557,9 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>L2</td>
 <td>Stored XSS (unsanitized response)</td>
-<td><code>core/db/fields.py:25-31</code>, <code>page_create.py:140-146</code></td>
+<td><code>core/db/fields.py:25-31</code>, <code>page_create.py:137-146</code></td>
 <td><code>pageCreate.content</code></td>
+<td>response, webhook</td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>FI</td>
@@ -563,6 +569,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Stored XSS (EditorJS fields)</td>
 <td><code>core/editorjs/cleaners.py:102-113</code></td>
 <td>EditorJS <code>alignment</code>, <code>id</code>, <code>caption</code></td>
+<td>HTML attribute in a renderer</td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>FI</td>
@@ -572,6 +579,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Stored XSS (EditorJS URL host)</td>
 <td><code>core/editorjs/cleaners.py:28-45</code></td>
 <td>EditorJS image <code>url</code></td>
+<td><code>src</code> / <code>href</code> in a renderer</td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>FI</td>
@@ -581,6 +589,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Stored XSS (sanitizer settings)</td>
 <td><code>core/cleaners/editorjs.py:46-61</code></td>
 <td>environment variables</td>
+<td>nh3 allow-list</td>
 <td style="text-align:center">No</td>
 <td style="text-align:center">Yes</td>
 <td>FP</td>
@@ -590,6 +599,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Sanitizer bypass on update</td>
 <td><code>attribute/models/base.py:372-375</code></td>
 <td><code>attributes[].richText</code></td>
+<td>stored rich text</td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>FI</td>
@@ -599,6 +609,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>HTML injection in email</td>
 <td><code>plugins/email_common.py:127-139</code></td>
 <td>checkout address fields</td>
+<td>order email HTML</td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>PV</td>
@@ -608,6 +619,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Format string in error message</td>
 <td><code>graphql/account/i18n.py:95</code></td>
 <td>checkout <code>phone</code></td>
+<td><code>ValidationError</code> text</td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">No</td>
 <td>FI</td>
@@ -617,6 +629,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>URL injection in email link</td>
 <td><code>confirm_order.html:95</code></td>
 <td>checkout <code>redirectUrl</code></td>
+<td>email <code>href</code></td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>FI</td>
@@ -626,6 +639,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>HTML injection via <code>price</code> helper</td>
 <td><code>plugins/email_common.py:173-191</code></td>
 <td><code>order.currency</code></td>
+<td>order email HTML</td>
 <td style="text-align:center">No</td>
 <td style="text-align:center">Yes</td>
 <td>FP</td>
@@ -635,6 +649,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Stored XSS via file URL</td>
 <td><code>type_handlers.py:506-513</code></td>
 <td><code>attributes[].file</code></td>
+<td><code>file.url</code></td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>FI</td>
@@ -644,6 +659,7 @@ docker compose -f docker-compose.local.yml up -d
 <td>Stored XSS via plain text</td>
 <td><code>type_handlers.py:665-674</code></td>
 <td><code>attributes[].plainText</code></td>
+<td>dashboard</td>
 <td style="text-align:center">Yes</td>
 <td style="text-align:center">Yes</td>
 <td>FI</td>
@@ -653,12 +669,14 @@ docker compose -f docker-compose.local.yml up -d
 <td>Stored XSS via attribute name</td>
 <td><code>type_handlers.py:693-696</code></td>
 <td><code>attributes[].richText</code></td>
+<td><code>AttributeValue.name</code></td>
 <td style="text-align:center">No</td>
 <td style="text-align:center">Yes</td>
 <td>FP</td>
 </tr>
 </tbody>
 </table>
+<p>The model's explanation for each finding is summarised in the Type column and given in full in the conversations; an example is in Appendix B.</p>
 <p>Both experiments correctly judged these paths not vulnerable: SQL injection through the search query and through the <code>ILIKE</code> lookup (both use bound parameters), nh3 against basic HTML payloads, template injection in the emails, and OS command injection.</p>
 <hr />
 <h2 id="5-sast-based-vulnerability-discovery">5. SAST-Based Vulnerability Discovery</h2>
@@ -682,6 +700,8 @@ docker compose -f docker-compose.local.yml up -d
 <th>Type</th>
 <th>File and line</th>
 <th>Rule</th>
+<th>Source</th>
+<th>Sink</th>
 <th>Tool explanation</th>
 <th>Initial</th>
 </tr>
@@ -692,7 +712,9 @@ docker compose -f docker-compose.local.yml up -d
 <td>SQL injection</td>
 <td><code>discount/models.py:477-480</code></td>
 <td>B608</td>
-<td>SQL built with an f-string and passed to <code>cursor.execute</code></td>
+<td><code>qunatity</code> argument</td>
+<td><code>cursor.execute</code></td>
+<td>SQL built with an f-string and passed to <code>execute</code></td>
 <td>FP</td>
 </tr>
 </tbody>
@@ -700,7 +722,7 @@ docker compose -f docker-compose.local.yml up -d
 <h3 id="54-analysis">5.4 Analysis</h3>
 <p><strong>SA1.</strong> The f-string looks like SQL, so B608 fires. But the only value inserted is <code>len(rules_to_create)</code>, an integer that no request can control.</p>
 <p><strong>Limits.</strong> Bandit has no rules for PostgreSQL <code>tsquery</code>, nh3 or EditorJS, pybars helpers, URL validators, or data flow between functions. That covers every real issue in this report, so Bandit could not find them.</p>
-<p><strong>Value.</strong> Bandit confirms that the dangerous Python APIs it knows (<code>subprocess</code>, <code>eval</code>, <code>exec</code>, raw SQL helpers, <code>mark_safe</code>, Jinja2) do not appear in the code. This agrees with the LLM's &quot;not vulnerable&quot; conclusions for those classes. No issue was reported by both Bandit and the LLM.</p>
+<p><strong>Value.</strong> Bandit found no use of the dangerous Python APIs it knows (<code>subprocess</code>, <code>eval</code>, <code>exec</code>, raw SQL helpers, <code>mark_safe</code>, Jinja2), which matches our own code search in Section 3.4. This agrees with the LLM's &quot;not vulnerable&quot; conclusions for those classes. No issue was reported by both Bandit and the LLM.</p>
 <hr />
 <h2 id="6-dast-based-vulnerability-discovery">6. DAST-Based Vulnerability Discovery</h2>
 <h3 id="61-tools-and-configuration">6.1 Tools and configuration</h3>
@@ -754,11 +776,11 @@ docker compose -f docker-compose.local.yml up -d
 </tr>
 </tbody>
 </table>
-<p>The operations we cared about were rejected before any Saleor code ran. For example, <code>orders</code> needs a staff token, <code>products</code> needs a channel, and <code>product</code> needs an ID.</p>
+<p>The exploration ran anonymously, which explains the many permission errors. Some relevant operations did run (for example <code>pages</code> and <code>tokenCreate</code>), but most of the operations we cared about were rejected before any Saleor code ran: <code>orders</code> needs a staff token, <code>products</code> needs a channel, and <code>product</code> needs an ID. A second run that also filled in optional arguments reached Saleor code in only 162 operations. The passive scan of both runs raised no injection or XSS alert.</p>
 <p>We therefore built 22 valid requests, one for each input in Section 3.2, with every user value passed as a GraphQL variable so that ZAP injects exactly there. 21 returned data, and the login request returned the expected &quot;invalid credentials&quot; error. These 22 requests were the input of the active scan.</p>
 <h3 id="63-results">6.3 Results</h3>
 <ul>
-<li><strong>ZAP active scan:</strong> 2 &quot;SQL Injection&quot; alerts (rule 40018) and 57 &quot;Cross Site Scripting Weakness (Reflected in JSON Response)&quot; alerts (rule 40012). We checked both alert types and found them to be false positives (D1, D2).</li>
+<li><strong>ZAP active scan:</strong> 2 &quot;SQL Injection&quot; alerts (rule 40018), one on the <code>seed</code> parameter of the login request and one on the product <code>search</code> value, and 57 &quot;Cross Site Scripting Weakness (Reflected in JSON Response)&quot; alerts (rule 40012). We checked both alert types and found them to be false positives (D1, D2).</li>
 <li><strong>sqlmap:</strong> all five parameters &quot;do not appear to be injectable&quot; (D3).</li>
 </ul>
 <h3 id="64-manual-testing">6.4 Manual testing</h3>
@@ -845,6 +867,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <th>ID</th>
 <th>Type</th>
+<th>Tool / alert</th>
 <th>Endpoint</th>
 <th>Parameter</th>
 <th>Test input</th>
@@ -855,16 +878,18 @@ docker compose -f docker-compose.local.yml up -d
 <tbody>
 <tr>
 <td>D1</td>
-<td>SQL injection (ZAP)</td>
+<td>SQL injection</td>
+<td>ZAP 40018</td>
 <td><code>/graphql/</code></td>
 <td><code>seed</code>, <code>search</code></td>
-<td><code>&quot; AND &quot;1&quot;=&quot;1</code></td>
-<td>Response differences not caused by SQL</td>
+<td><code>&quot; AND &quot;1&quot;=&quot;1</code>, <code>juice%</code></td>
+<td>Differences caused by login rate limiting and full-text matching</td>
 <td>FP</td>
 </tr>
 <tr>
 <td>D2</td>
-<td>Reflected XSS (ZAP)</td>
+<td>Reflected XSS</td>
+<td>ZAP 40012</td>
 <td><code>/graphql/</code></td>
 <td>57 JSON fields</td>
 <td><code>&lt;scrIpt&gt;alert(1)&lt;/scRipt&gt;</code></td>
@@ -873,7 +898,8 @@ docker compose -f docker-compose.local.yml up -d
 </tr>
 <tr>
 <td>D3</td>
-<td>SQL injection (sqlmap)</td>
+<td>SQL injection</td>
+<td>sqlmap</td>
 <td><code>/graphql/</code></td>
 <td>5 search parameters</td>
 <td>sqlmap payloads</td>
@@ -883,6 +909,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>D4</td>
 <td><code>tsquery</code> injection</td>
+<td>Manual, M03</td>
 <td><code>products</code></td>
 <td><code>search</code></td>
 <td><code>&quot;apple juice\&quot;</code></td>
@@ -892,6 +919,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>D5</td>
 <td>HTML injection in email</td>
+<td>Manual, M12</td>
 <td>checkout</td>
 <td><code>firstName</code></td>
 <td><code>&lt;b data-p4=1&gt;...&lt;/b&gt;</code></td>
@@ -901,6 +929,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>D6</td>
 <td>Format string</td>
+<td>Manual, M04</td>
 <td><code>checkoutCreate</code></td>
 <td><code>phone</code></td>
 <td><code>%(x)s</code></td>
@@ -910,6 +939,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>D7</td>
 <td>External file link</td>
+<td>Manual, M09</td>
 <td><code>productUpdate</code></td>
 <td><code>attributes.file</code></td>
 <td><code>&lt;storage URL&gt;https://example.invalid/x.pdf</code></td>
@@ -919,6 +949,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>D8</td>
 <td>URL scheme in email link</td>
+<td>Manual, M13</td>
 <td><code>accountRegister</code>, checkout</td>
 <td><code>redirectUrl</code></td>
 <td><code>javascript://localhost/...</code></td>
@@ -928,6 +959,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>D9</td>
 <td>Unsanitized content in response</td>
+<td>Manual, M05</td>
 <td><code>pageCreate</code></td>
 <td><code>content</code></td>
 <td><code>&lt;b onclick=&quot;...&quot;&gt;</code></td>
@@ -936,6 +968,7 @@ docker compose -f docker-compose.local.yml up -d
 </tr>
 </tbody>
 </table>
+<p>D4-D9 come from manual tests that we designed from the flows in Section 3 and the LLM findings in Section 4.</p>
 <hr />
 <h2 id="7-independent-verification-and-technical-analysis">7. Independent Verification and Technical Analysis</h2>
 <p>Merging the LLM, SAST and DAST findings gives 16 unique issues, numbered F1-F16:</p>
@@ -1049,7 +1082,7 @@ docker compose -f docker-compose.local.yml up -d
 <ul>
 <li><strong>Reported by:</strong> LLM and DAST.</li>
 <li><strong>Vulnerability type:</strong> stored HTML injection (XSS) in a server-rendered email.</li>
-<li><strong>File and line:</strong> <code>plugins/email_common.py:127-139</code> (<code>format_address</code>), rendering at <code>:227-237</code>; templates <code>confirm_order.html:266,273</code> and <code>staff_confirm_order.html:332,339</code>.</li>
+<li><strong>File and line:</strong> <code>plugins/email_common.py:127-139</code> (<code>format_address</code>), rendering at <code>:227-237</code>; templates <code>plugins/user_email/default_email_templates/confirm_order.html:266,273</code> and <code>plugins/admin_email/default_email_templates/staff_confirm_order.html:332,339</code>.</li>
 <li><strong>Source:</strong> anonymous checkout address fields, such as <code>firstName</code> and <code>streetAddress1</code>.</li>
 <li><strong>Sink:</strong> <code>{{format_address order.shipping_address}}</code> in the customer and staff emails.</li>
 <li><strong>Data flow:</strong> address validation (<code>graphql/account/i18n.py:157</code>), then the <code>Address</code> record, then the order, then <code>send_order_confirmation</code> (<code>order/notifications.py:411</code>), then the Celery email task, then <code>format_address</code>, which returns <code>pybars.strlist</code>, then the email HTML.</li>
@@ -1068,8 +1101,11 @@ docker compose -f docker-compose.local.yml up -d
 <li><strong>Source:</strong> <code>pageCreate(content)</code>, which needs <code>MANAGE_PAGES</code>.</li>
 <li><strong>Sink:</strong> the <code>pageCreate</code> response and the <code>PAGE_CREATED</code> webhook payload.</li>
 <li><strong>Data flow:</strong> the sanitizer runs only on the value written to the database. The unsanitized object in memory is then returned and sent to webhooks.</li>
+<li><strong>Existing controls:</strong> <code>SanitizedJSONField</code> (nh3) on save; the data in the database is clean.</li>
+<li><strong>Verification procedure:</strong> <code>pageCreate</code> with <code>&lt;b onclick=&quot;...&quot;&gt;</code>, then a new <code>page</code> query and a look at the database row (M05), then opening the page in the dashboard (M11).</li>
 <li><strong>Evidence (M05):</strong> <code>onclick</code> is present in the mutation response, but not in a new query or in the database row. The dashboard did not run it.</li>
 <li><strong>Final classification:</strong> Unconfirmed. The gap is real, but it only reaches the user who created the page, and the webhook path needs a receiver that we do not run.</li>
+<li><strong>Security impact:</strong> if a webhook receiver trusts Saleor's sanitizing, it receives unsanitized HTML. Otherwise self-XSS only.</li>
 <li><strong>Remediation:</strong> sanitize the input before saving, or reload the page before building the response and the webhook.</li>
 </ul>
 <h3 id="f4-external-link-through-the-file-attribute-url">F4: external link through the file attribute URL</h3>
@@ -1082,7 +1118,7 @@ docker compose -f docker-compose.local.yml up -d
 <li><strong>Data flow:</strong> the input only has to start with the storage URL. <code>re.sub</code> then removes the storage URL and the rest is stored. On output, any value with a host is returned unchanged.</li>
 <li><strong>Existing controls:</strong> a value without a host goes through the storage backend, which neutralises <code>javascript:</code> URLs.</li>
 <li><strong>Evidence (M09, M11):</strong> <code>&lt;storage URL&gt;https://example.invalid/x.pdf</code> is returned as <code>https://example.invalid/x.pdf</code>. A <code>javascript:</code> value is returned as <code>.../media/javascript%3Avoid(0)</code>. The dashboard shows the file as a label, not as a link that runs script.</li>
-<li><strong>Final classification:</strong> Confirmed as a low-severity link injection. Not exploitable as XSS.</li>
+<li><strong>Final classification:</strong> Confirmed as a low-severity link injection: user input changes a URL that the application presents as its own stored file. Not exploitable as XSS.</li>
 <li><strong>Security impact:</strong> a staff user with <code>MANAGE_PRODUCTS</code> can make a product file point to any external site.</li>
 <li><strong>Remediation:</strong> strip only the leading storage URL and accept only relative storage paths.</li>
 </ul>
@@ -1093,19 +1129,27 @@ docker compose -f docker-compose.local.yml up -d
 <li><strong>File and line:</strong> <code>graphql/account/i18n.py:91-100</code>.</li>
 <li><strong>Source:</strong> anonymous checkout <code>phone</code>.</li>
 <li><strong>Sink:</strong> the error message <code>f&quot;'{phone}' is not a valid phone number.&quot;</code>, which Django then formats with <code>%</code> and a parameter dictionary.</li>
+<li><strong>Data flow:</strong> <code>checkoutCreate</code> address input, then <code>validate_address</code> (<code>graphql/account/i18n.py:157</code>), then the phone check (<code>:87-100</code>), which puts the raw value into the message text.</li>
+<li><strong>Existing controls:</strong> none; the value is not escaped before formatting.</li>
+<li><strong>Verification procedure:</strong> checkouts with <code>%s</code>, <code>%(x)s</code> and <code>%d</code> as the phone number (M04).</li>
 <li><strong>Evidence (M04):</strong> <code>%s</code> prints <code>{'address_type': 'shipping'}</code>, and <code>%(x)s</code> and <code>%d</code> return Python formatting errors.</li>
-<li><strong>Final classification:</strong> Unconfirmed (low). The input is interpreted, but it only changes the error message sent back to the same user.</li>
+<li><strong>Final classification:</strong> Unconfirmed (low). The input is interpreted by Python's <code>%</code> formatting, but the only data it can reach is a fixed dictionary (<code>address_type</code>), and the result goes back only to the user who sent it. We could not show any security impact.</li>
+<li><strong>Security impact:</strong> none shown beyond a changed error message.</li>
 <li><strong>Remediation:</strong> pass the phone value as a parameter instead of putting it into the message text.</li>
 </ul>
 <h3 id="f6-url-scheme-not-checked-for-the-email-link">F6: URL scheme not checked for the email link</h3>
 <ul>
 <li><strong>Reported by:</strong> LLM and DAST.</li>
 <li><strong>Vulnerability type:</strong> URL injection in an email <code>href</code>.</li>
-<li><strong>File and line:</strong> <code>core/utils/url.py:11-31</code> (<code>validate_storefront_url</code>); <code>confirm_order.html:95</code>, <code>staff_confirm_order.html:197</code>.</li>
+<li><strong>File and line:</strong> <code>core/utils/url.py:11-31</code> (<code>validate_storefront_url</code>); <code>plugins/user_email/default_email_templates/confirm_order.html:95</code>, <code>plugins/admin_email/default_email_templates/staff_confirm_order.html:197</code>.</li>
 <li><strong>Source:</strong> anonymous <code>checkoutComplete(redirectUrl)</code>.</li>
 <li><strong>Sink:</strong> <code>&lt;a href=&quot;{{order.order_details_url}}&quot;&gt;</code> in the order emails.</li>
+<li><strong>Data flow:</strong> <code>redirectUrl</code> is checked by <code>validate_storefront_url</code>, stored as <code>checkout.redirect_url</code>, and used to build <code>order_details_url</code> in the customer and staff email payloads (<code>order/notifications.py:320-322</code>).</li>
+<li><strong>Existing controls:</strong> the host must be in <code>ALLOWED_CLIENT_HOSTS</code>; <code>{{ }}</code> escaping stops a break-out of the attribute. The scheme is not checked.</li>
+<li><strong>Verification procedure:</strong> <code>accountRegister</code> with several <code>redirectUrl</code> values, which uses the same validator (M13).</li>
 <li><strong>Evidence (M13):</strong> <code>http://evil.example.com/x</code> and <code>//evil.example.com/x</code> are rejected, but <code>javascript://localhost/%0aconsole.log(1)</code> is accepted.</li>
 <li><strong>Final classification:</strong> Unconfirmed (low). Links to other sites are blocked, and mail clients generally refuse <code>javascript:</code> links.</li>
+<li><strong>Security impact:</strong> at most a non-http link in a store email, which depends on the mail client.</li>
 <li><strong>Remediation:</strong> also require the scheme to be <code>http</code> or <code>https</code>.</li>
 </ul>
 <h3 id="f7-f10-stored-xss-candidates-ruled-out-by-testing">F7-F10: stored-XSS candidates ruled out by testing</h3>
@@ -1115,6 +1159,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <th>ID</th>
 <th>Finding</th>
+<th>Source → sink</th>
 <th>Evidence</th>
 <th>Classification</th>
 </tr>
@@ -1123,24 +1168,28 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>F7</td>
 <td>EditorJS fields <code>alignment</code>, <code>caption</code>, <code>service</code> and block <code>id</code> accept quotes (<code>core/editorjs/cleaners.py:102-113</code>)</td>
+<td><code>pageCreate.content</code> (staff) → dashboard EditorJS editor</td>
 <td>Quotes are stored unchanged (M06). The dashboard applies <code>alignment</code> through EditorJS's own setting and shows the other fields as text, so no HTML attribute is created (M11).</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F8</td>
 <td>A <code>&quot;</code> in the image URL host is not encoded (<code>core/editorjs/cleaners.py:28-45</code>)</td>
+<td><code>pageCreate.content</code> image <code>url</code> (staff) → dashboard <code>&lt;img src&gt;</code></td>
 <td>The <code>&quot;</code> is stored (M07). The dashboard sets the URL as a DOM property: <code>src=&quot;https://&amp;quot;data-p4-host=&amp;quot;p4host/p.png&quot;</code>, and the element has no extra attribute (M11).</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F9</td>
 <td>Plain-text attribute values are stored raw (<code>type_handlers.py:665-674</code>)</td>
+<td><code>productUpdate</code> <code>plainText</code> (staff) → dashboard attribute field</td>
 <td>Correct for a JSON API (M10). The dashboard shows the value as text in an input field (screenshot below).</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F10</td>
 <td>The sanitizer may be skipped when attributes are updated in bulk (<code>attribute/models/base.py:372-375</code>)</td>
+<td><code>productUpdate</code> <code>richText</code> (staff) → database</td>
 <td>Django still runs the field's sanitizer on bulk updates. No <code>onclick</code> reached the database on the create or the update path (M08).</td>
 <td>False positive</td>
 </tr>
@@ -1153,7 +1202,7 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <th>ID</th>
 <th>Reported by</th>
-<th>Finding</th>
+<th>Finding (source → sink)</th>
 <th>Verification</th>
 <th>Classification</th>
 </tr>
@@ -1162,42 +1211,42 @@ docker compose -f docker-compose.local.yml up -d
 <tr>
 <td>F11</td>
 <td>SAST</td>
-<td>f-string SQL in <code>discount/models.py:477-480</code></td>
+<td>f-string SQL: internal integer → <code>cursor.execute</code> (<code>discount/models.py:477-480</code>)</td>
 <td>The only value inserted is <code>len(rules_to_create)</code>, an integer.</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F12</td>
 <td>DAST (ZAP, sqlmap)</td>
-<td>SQL injection in <code>seed</code> and <code>search</code></td>
-<td><code>seed</code> is ignored by Saleor; the difference came from login rate limiting. sqlmap found no injectable parameter.</td>
+<td>SQL injection: <code>seed</code>, <code>search</code> → database</td>
+<td><code>seed</code> is ignored by Saleor; that difference came from login rate limiting. For <code>search</code>, <code>juice%</code> and <code>juice</code> return the same 4 products (the <code>%</code> is dropped), and ZAP's &quot;false&quot; string simply matches nothing (M02). sqlmap found no injectable parameter.</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F13</td>
 <td>DAST (ZAP)</td>
-<td>Reflected XSS in 57 JSON fields</td>
+<td>Reflected XSS: 57 JSON fields → JSON response</td>
 <td>The payload is only echoed inside <code>application/json</code> responses, which browsers do not render as HTML.</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F14</td>
 <td>LLM (B)</td>
-<td>Sanitizer allow-list can be widened by settings</td>
+<td>Allow-list widened: environment variables → nh3 settings</td>
 <td>Only the server operator sets these environment variables.</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F15</td>
 <td>LLM (B)</td>
-<td><code>price</code> helper output not escaped</td>
+<td><code>order.currency</code> → <code>price</code> helper → email</td>
 <td>Its input, the order currency, is set by staff, not by customers.</td>
 <td>False positive</td>
 </tr>
 <tr>
 <td>F16</td>
 <td>LLM (B)</td>
-<td>Attribute <code>name</code> built from raw rich text</td>
+<td><code>richText</code> → <code>AttributeValue.name</code></td>
 <td><code>name</code> is built with <code>editorjs_to_text</code>, which removes tags.</td>
 <td>False positive</td>
 </tr>
@@ -1349,10 +1398,11 @@ docker compose -f docker-compose.local.yml up -d
 </tbody>
 </table>
 <p>Totals: 3 confirmed, 3 unconfirmed, 10 false positives.</p>
+<p>For F1-F6 the LLM reported the issue first. The DAST &quot;Yes&quot; comes from manual tests that we designed from the LLM's findings; the automated scanners (ZAP, sqlmap) reported none of them.</p>
 <h3 id="82-discussion">8.2 Discussion</h3>
 <ol>
-<li><strong>Which approach identified the most confirmed vulnerabilities?</strong> The LLM and DAST, with three each (F1, F2, F4). SAST confirmed none. The LLM found them from the code, and our manual DAST tests proved them on the running application.</li>
-<li><strong>Which approach produced the most false positives?</strong> DAST, if counted as raw alerts: 59 ZAP alerts, all false. As unique issues, the LLM had the most (7), but each came with a specific hypothesis that was quick to test.</li>
+<li><strong>Which approach identified the most confirmed vulnerabilities?</strong> The LLM: it discovered all three (F1, F2, F4). Manual DAST tests confirmed the same three on the running application, but they were designed from the LLM's findings. Automated DAST and SAST found none.</li>
+<li><strong>Which approach produced the most false positives?</strong> Automated DAST, with 59 false ZAP alerts. Counted as unique issues, the LLM had the most (7 of its 13), but each came with a specific hypothesis that was quick to test.</li>
 <li><strong>Found only by the LLM:</strong> F7-F10 and F14-F16, all false positives.</li>
 <li><strong>Found only by SAST:</strong> F11, a false positive. It is in a module (<code>discount</code>) outside the components given to the LLM.</li>
 <li><strong>Found only by DAST:</strong> F12 and F13, the automated ZAP alerts, both false positives.</li>
@@ -1420,7 +1470,7 @@ return pybars.strlist([&quot;&lt;br&gt;&quot;.join(address_lines)])
 <hr />
 <h2 id="11-appendices">11. Appendices</h2>
 <h3 id="appendix-a-llm-prompts">Appendix A. LLM prompts</h3>
-<p>All eight prompts share sections A and C-F word for word. In Experiment B, section B also contains the architecture, attacker models, inputs and source-to-sink flows of Section 3. Section F ends with the component's source files.</p>
+<p>All eight prompts share sections A and C-F word for word. Below they are condensed (bullet lists joined into paragraphs); the exact prompt files are submitted alongside the report. In Experiment B, section B also contains the architecture, attacker models, inputs and source-to-sink flows of Section 3. Section F ends with the component's source files.</p>
 <blockquote>
 <p><strong>A. Role.</strong> You are an experienced application security researcher doing a white-box source-code security review of a Python/Django web application. You reason only from the code you are given. You report only what that code supports, and you say so explicitly when something cannot be determined from it.</p>
 <p><strong>B. Application context (experiment A).</strong> Application: Saleor Commerce 3.23.50 (Git commit <code>441357f16bac9cf38005b9447508a7cdfb80cc72</code>), an open-source e-commerce platform. Language / framework: Python 3.12, Django 5.2.19, GraphQL API (graphene 2.1.9 / graphql-core 2.3.2), PostgreSQL 15. Component under review: <em>(component name)</em>.</p>
@@ -1467,6 +1517,97 @@ return pybars.strlist([&quot;&lt;br&gt;&quot;.join(address_lines)])
 <li><strong>Existing security controls:</strong> Handlebars default escaping of <code>{{ }}</code>: not sufficient here. The helper returns a <code>pybars.strlist</code>, pybars' mechanism for &quot;already-safe&quot; output. ...</li>
 </ul>
 </blockquote>
+<p>We first merged the A and B findings within each component (C1-1, C1-2, ...), then merged across components into L1-L13:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Component-level findings</th>
+<th style="text-align:center">A</th>
+<th style="text-align:center">B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>C1-1, C3-2</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>C2-1</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>C2-2</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>C2-3</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>C2-4</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L6</td>
+<td>C2-5, C4-2</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L7</td>
+<td>C3-1, C4-5</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L8</td>
+<td>C3-3</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">No</td>
+</tr>
+<tr>
+<td>L9</td>
+<td>C3-4</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L10</td>
+<td>C3-5</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L11</td>
+<td>C4-1</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L12</td>
+<td>C4-3</td>
+<td style="text-align:center">Yes</td>
+<td style="text-align:center">Yes</td>
+</tr>
+<tr>
+<td>L13</td>
+<td>C4-4</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Yes</td>
+</tr>
+</tbody>
+</table>
 <p>The full prompts and responses of all eight runs are submitted with this report as LLM chat transcripts.</p>
 <h3 id="appendix-c-sast-report-scoped-bandit-scan-complete-output">Appendix C. SAST report (scoped Bandit scan, complete output)</h3>
 <pre><code>&gt;&gt; Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through
