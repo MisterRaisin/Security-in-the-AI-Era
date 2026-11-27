@@ -19,10 +19,10 @@ The prompts here follow assignment §4.1–4.4. They have sections **A** Role, *
 ## Experimental design (for the report)
 
 - **Controlled variable.** Only section B of the prompt differs between A and B. Role, scope, analysis instructions, output format, file list and working rules are byte-identical. Running `diff prompt_A_limited.md prompt_B_extended.md` shows only the inserted context block.
-- **Same files in A and B.** The selected files are inlined in the prompt, and the model has no tools, so it **cannot read anything else**. Any difference in results therefore comes from the context, not from extra code. `build_prompts.sh` refuses to build unless the repository is at commit `441357f16b…` with the files unmodified.
+- **Same files in A and B.** The selected files are inlined in the prompt, and the model has no tools, so it **cannot read anything else**. Any difference in results therefore comes from the context, not from extra code. `build_prompts.sh` checks the repository commit before building. Despite this, 7 of the inlined files turned out to come from the `main` branch (see `Phase2_Report.md` §4.3).
 - **No leading (Tip 6).** The B context is Phase 1 §3.1–3.4 with our preliminary probe results removed: the tsquery backslash behaviour, the `format_address` escaping result, and the EditorJS payload tests. B therefore describes the flows and the controls without telling the model what we concluded.
 - **Fresh context per run.** Each of the 8 runs (4 sections × A/B) starts in a new headless session with no memory of Phase 1 or of the other runs. Without this, B's context could leak into A.
-- **Same model and settings for all 8 runs.** Record the model ID, the date and the tools allowed in each `results.md`.
+- **Same model and settings for all 8 runs.** The model ID, date and allowed tools are recorded in each `results.md`.
 
 ## How to run
 
@@ -55,23 +55,3 @@ All 8 runs are independent processes, so they can run in parallel.
 
 Open a **new chat** for each run, with file upload and web tools off, and paste the prompt file as is. It is already self-contained.
 
-## After the runs: what goes into each `results.md`
-
-1. Fill the LLM configuration table.
-2. Paste the A and B responses verbatim from `raw/X_response.md`.
-3. Extract the findings into the per-experiment tables.
-4. **Check every cited file:line and snippet** against commit `441357f16b…` (Tip 4). Hallucinated citations are a result in their own right.
-5. Answer the 5 A-vs-B questions.
-6. Build the merged findings table with an initial assessment: *Potentially valid* / *Likely false positive* / *Requires further investigation*. Do **not** mark anything as confirmed.
-
-## Combining
-
-When all four `results.md` files are filled in, merge them into `Phase2/Phase2_Report.md`, following report template §4:
-
-- 4.1 LLM configuration (one table)
-- 4.2 Experiment A per section
-- 4.3 Experiment B per section
-- 4.4 A vs B comparison, both per section and overall
-- 4.5 the global LLM findings table, with IDs `L1…Ln`
-
-The exact prompts and the full responses go to Appendix 11.

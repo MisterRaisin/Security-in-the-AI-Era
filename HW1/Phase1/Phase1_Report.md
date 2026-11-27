@@ -3,7 +3,7 @@
 **Application:** Saleor Commerce 3.23.50, commit `441357f16bac9cf38005b9447508a7cdfb80cc72` (the 3.23.50 release). All phases use this exact commit.
 **Scope:** Injection and XSS only, across the 4 approved components: (C1) product search, (C2) EditorJS rich content, (C3) order search and customer filter, (C4) product attribute values.
 **Environment:** local Docker instance only (`docker-compose.local.yml`), plus the official dashboard `saleor-dashboard` 3.23.46 (pinned image `ghcr.io/saleor/saleor-dashboard:3.23.46`) at `http://localhost:9000/dashboard/`. Database seeded with `populatedb` (29 products, 20 orders).
-**Local modifications:** none to application code. The only file we added is `docker-compose.local.yml` (`git status`: `?? docker-compose.local.yml`).
+**Local modifications:** none to application code. (This was the state during Phases 1–6. Phase 7 later applies `Phase7/remediation.patch` to `core/search.py` and `plugins/email_common.py`; all line numbers in this report refer to the unpatched commit.) The only file we added is `docker-compose.local.yml` (`git status`: `?? docker-compose.local.yml`).
 
 ---
 
@@ -16,11 +16,11 @@
 | Language | Python 3.12.16 | |
 | Web framework | Django 5.2.19 | ORM, settings, URL routing (`saleor/urls.py`) |
 | API | GraphQL: graphene 2.1.9, graphql-core 2.3.2 | Single endpoint `POST /graphql/` (`saleor/graphql/views.py:162`). All reads and writes in scope go through it. |
-| ASGI server | Uvicorn 0.52.1 | Serves `saleor.asgi:application` on port 8000 |
+| ASGI server | Uvicorn 0.32.1 | Serves `saleor.asgi:application` on port 8000 |
 | Database | PostgreSQL 15.20 | Relational data, plus full-text `search_vector` (`tsvector`) columns on Product and Order |
-| Async workers | Celery 5.6.3, with Redis 7 as broker and cache | Search-index updates, emails, webhooks |
+| Async workers | Celery 5.5.3, with Redis 7 as broker and cache | Search-index updates, emails, webhooks |
 | HTML sanitizer | nh3 0.3.2 (Rust *ammonia*) | Cleans EditorJS text (`saleor/core/editorjs/cleaners.py:107`) |
-| Input schema | pydantic 2.13.4 | EditorJS document models (`saleor/core/editorjs/models.py`) |
+| Input schema | pydantic 2.12.5 | EditorJS document models (`saleor/core/editorjs/models.py`) |
 | Email templating | pybars3 0.9.7 (Handlebars) | Order and account emails (`saleor/plugins/email_common.py:227`) |
 | Frontend | **None in this repository.** Saleor is headless. Dashboard and storefront are separate React apps that consume the API. | |
 | Dashboard (test environment) | saleor-dashboard 3.23.46, image `ghcr.io/saleor/saleor-dashboard:3.23.46` | Renders stored content in a browser; used to confirm stored XSS |
@@ -100,7 +100,7 @@ Our key observation is that **the backend never renders the stored content as HT
 ### F1: Product search, then raw PostgreSQL tsquery (C1 · Injection)
 | | |
 |---|---|
-| **Source** | `products(search:)`: `graphql/product/schema.py:515` (`search = kwargs.get("search")`). `productVariants(search:)`: `schema.py:616` → `:627`. `filter.search`: `graphql/product/filters/product.py:143` → `product_helpers.py:342` |
+| **Source** | `products(search:)`: `graphql/product/schema.py:515` (`search = kwargs.get("search")`). `productVariants(search:)`: `schema.py:622` → `:633`. `filter.search`: `graphql/product/filters/product.py:143` → `product_helpers.py:342` |
 | **Processing** | `core/search.py:159` `strip_accents`, then `:161` `parse_search_query`, then `:106` `_tokenize`, then `:22` `_sanitize_word` (regex `[()&\|!:<>'*]` replaced by a space). Then `:126` `f"{neg}{token['word']}:*"` concatenates the tokens into a query string |
 | **Sink** | `core/search.py:168` `SearchQuery(parsed_query, search_type="raw")`, then `:173` `qs.filter(search_vector=...)`, which becomes the SQL `to_tsquery(%s::regconfig, %s)` |
 | **Existing controls** | (1) The tsquery string is a **bound SQL parameter**. Verified via `query.sql_with_params()`: `to_tsquery(%s::regconfig, %s)` with params `('simple', 'x:* \| 1=1--:*')`. (2) Metacharacter removal in `_sanitize_word`. |
@@ -110,7 +110,7 @@ Our key observation is that **the backend never renders the stored content as HT
 | | |
 |---|---|
 | **Source** | `orders(filter:{customer})`: `graphql/order/filters.py:395` (`CharFilter(method=filter_customer)`) |
-| **Processing** | `filter_customer` `:163`: a valid email uses `iexact` (`:169`). Otherwise `_filter_by_customer_full_name` `:143`: a value containing a space is matched with `iexact` against `FlatConcat(first,last)` (`:149-158`); a value without a space falls back to `_filter_customer_by_email_first_or_last_name` `:134`, which uses `__ilike` |
+| **Processing** | `filter_customer` `:165`: a valid email uses `iexact` (`:171`). Otherwise `_filter_by_customer_full_name` `:145`: a value containing a space is matched with `iexact` against `FlatConcat(first,last)` (`:151-159`); a value without a space falls back to `_filter_customer_by_email_first_or_last_name` `:136`, which uses `__ilike` |
 | **Sink** | Custom lookup `core/db/filters.py:7-11`, `PostgresILike.as_postgresql`, which returns the f-string `f"{lhs} ILIKE {rhs}"`. Registered for all `CharField`/`TextField` in `core/apps.py:17-18` |
 | **Existing controls** | `rhs` is produced by Django's `IContains.process_rhs`, so it is a `%s` placeholder. Verified SQL: `"order_order"."user_email" ILIKE %s` with param `'%50\\%\\_off%'`, so `%` and `_` **are escaped** and the value is bound. |
 | **Why investigate** | The lookup overrides Django's SQL generation with an f-string. Raw-SQL construction of this kind is the main thing SAST tools and LLMs flag. We must confirm that no path (e.g., `bilateral_transforms`, `F()` expressions, the other `__ilike` users in `graphql/checkout/`, `giftcard/`, `product/` and other filter modules) reaches the f-string with non-parameterized `rhs`. |
@@ -131,7 +131,7 @@ Our key observation is that **the backend never renders the stored content as HT
 | **Processing** | `SanitizedJSONField.get_db_prep_save` `core/db/fields.py:25-31` calls `clean_editorjs` (`core/editorjs/converters.py:43`), then `parse_editorjs`, which runs `EditorJSDocumentModel.model_validate` (`converters.py:27`; model at `models.py:499`). Block models use `extra="ignore"` (`models.py:52`). `Text` fields go through `_clean_text` (nh3, `cleaners.py:102-113`) and `URL` fields go through `_clean_url_value` (`cleaners.py:23-62`) |
 | **Sink** | Stored JSONB (`page/models.py:34`, `product/models.py:192`), returned as `JSONString`, and rendered as HTML by the dashboard or storefront EditorJS renderer |
 | **Existing controls** | nh3 allow-list. URL scheme allow-list (http, https, mailto, tel). Unknown block types rejected. Extra fields dropped. Preliminary probe: `<img onerror>`, `<script>`, `javascript:` href and embed URL, extra field and unknown block were all neutralized or rejected (evidence `p3`). |
-| **Why investigate** | Controls look strong, so the open questions are edge cases. Do any `Text`/`URL`-typed fields bypass the annotated validators (e.g., `Table` content, nested list `meta`, image `file.url`)? Do settings via env (`EDITOR_JS_ALLOWED_ATTRIBUTES`) widen the allow-list? And is the dashboard renderer itself safe for the output nh3 allows (e.g., `<a href>` with `mailto:`/`tel:` cleaners)? |
+| **Why investigate** | Controls look strong, so the open questions are edge cases. Do any `Text`/`URL`-typed fields bypass the annotated validators (e.g., `Table` content, nested list `meta`, image `file.url`)? Do settings via env (`EDITOR_JS_ALLOWED_ATTRIBUTES`) widen the allow-list? And is the dashboard renderer itself safe for the output nh3 allows (e.g., `<a href>` values that the `mailto:`/`tel:` cleaners let through)? |
 
 ### F5: Attribute plainText / product name, stored raw (C4 · Stored XSS)
 | | |
@@ -167,7 +167,7 @@ We found no OS-command, LDAP, XPath or NoSQL sinks in the selected components. S
 - **Server-rendered without encoding**: the email `format_address` helper (F6). This is the strongest preliminary lead.
 
 **Attacker models.**
-- (a) Anonymous user: product search (F1, C1) and checkout data (F3, F6). Only C1 is reachable without permissions.
+- (a) Anonymous user: product search (F1, C1) and checkout data (F3, F6). Of the four components, only C1's query path is reachable without permissions; the checkout input that feeds F3 and F6 is anonymous, but it is read by staff-only operations.
 - (b) Low-privileged staff user or app with `MANAGE_PAGES` / `MANAGE_PRODUCTS`: content and attribute fields (F4, F5; C2, C4). The XSS payload targets a higher-privileged staff user who opens the item in the dashboard. Storefront visitors are outside our environment (no storefront).
 - (c) Staff user or app with `MANAGE_ORDERS`: order search and customer filter (F2, F3; C3). The goal is to read data beyond that permission.
 

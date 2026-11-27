@@ -41,7 +41,7 @@
 <p class="meta"><b>Application:</b> Saleor Commerce 3.23.50, commit <code>441357f16bac9cf38005b9447508a7cdfb80cc72</code> (the 3.23.50 release). All phases use this exact commit.</p>
 <p class="meta"><b>Scope:</b> Injection &amp; XSS only, in the 4 approved components: C1 product search · C2 EditorJS rich content · C3 order search/customer filter · C4 product attribute values</p>
 <p class="meta"><b>Environment:</b> local Docker instance only (<code>docker-compose.local.yml</code>), plus the official dashboard <code>saleor-dashboard</code> 3.23.46 (pinned image <code>ghcr.io/saleor/saleor-dashboard:3.23.46</code>) at <code>http://localhost:9000/dashboard/</code>. Data seeded with <code>populatedb</code> (29 products, 20 orders).</p>
-<p class="meta"><b>Local modifications:</b> no changes to application code. The only file we added is <code>docker-compose.local.yml</code>.</p>
+<p class="meta"><b>Local modifications:</b> no changes to application code. (This was the state during Phases 1–6. Phase 7 later applies <code>Phase7/remediation.patch</code> to <code>core/search.py</code> and <code>plugins/email_common.py</code>; all line numbers in this report refer to the unpatched commit.) The only file we added is <code>docker-compose.local.yml</code>.</p>
 
 <h2>3.1 Application Architecture</h2>
 
@@ -50,11 +50,11 @@
 <tr><td>Language</td><td>Python 3.12.16</td><td></td></tr>
 <tr><td>Web framework</td><td>Django 5.2.19</td><td>ORM, settings, URL routing (<code>saleor/urls.py</code>)</td></tr>
 <tr><td>API</td><td>GraphQL: graphene 2.1.9, graphql-core 2.3.2</td><td>Single endpoint <code>POST /graphql/</code> (<code>saleor/graphql/views.py:162</code>). All in-scope reads and writes go through it.</td></tr>
-<tr><td>ASGI server</td><td>Uvicorn 0.52.1</td><td>Serves <code>saleor.asgi:application</code> on port 8000</td></tr>
+<tr><td>ASGI server</td><td>Uvicorn 0.32.1</td><td>Serves <code>saleor.asgi:application</code> on port 8000</td></tr>
 <tr><td>Database</td><td>PostgreSQL 15.20</td><td>Relational data, plus full-text <code>search_vector</code> (tsvector) on Product and Order</td></tr>
-<tr><td>Async workers</td><td>Celery 5.6.3, Redis 7 (broker and cache)</td><td>Search-index updates, emails, webhooks</td></tr>
+<tr><td>Async workers</td><td>Celery 5.5.3, Redis 7 (broker and cache)</td><td>Search-index updates, emails, webhooks</td></tr>
 <tr><td>HTML sanitizer</td><td>nh3 0.3.2 (Rust <i>ammonia</i>)</td><td>Cleans EditorJS text (<code>saleor/core/editorjs/cleaners.py:107</code>)</td></tr>
-<tr><td>Input schema</td><td>pydantic 2.13.4</td><td>EditorJS document models (<code>saleor/core/editorjs/models.py</code>)</td></tr>
+<tr><td>Input schema</td><td>pydantic 2.12.5</td><td>EditorJS document models (<code>saleor/core/editorjs/models.py</code>)</td></tr>
 <tr><td>Email templating</td><td>pybars3 0.9.7 (Handlebars)</td><td>Order and account emails (<code>saleor/plugins/email_common.py:227</code>)</td></tr>
 <tr><td>Frontend</td><td><b>None in this repository.</b> Saleor is headless. Dashboard and storefront are separate React apps.</td><td></td></tr>
 <tr><td>Dashboard (test environment)</td><td>saleor-dashboard 3.23.46, image <code>ghcr.io/saleor/saleor-dashboard:3.23.46</code></td><td>Renders stored content in a browser; used to confirm stored XSS</td></tr>
@@ -172,7 +172,7 @@
 <div class="flow">
 <h3>F1: Product search, then raw PostgreSQL tsquery <span class="tag">C1 · Injection</span></h3>
 <div class="tbl"><table class="kv">
-<tr><td>Source</td><td><code>products(search:)</code>: <code>graphql/product/schema.py:515</code>. <code>productVariants(search:)</code>: <code>schema.py:616</code> → <code>:627</code>. <code>filter.search</code>: <code>graphql/product/filters/product.py:143</code> → <code>product_helpers.py:342</code></td></tr>
+<tr><td>Source</td><td><code>products(search:)</code>: <code>graphql/product/schema.py:515</code>. <code>productVariants(search:)</code>: <code>schema.py:622</code> → <code>:633</code>. <code>filter.search</code>: <code>graphql/product/filters/product.py:143</code> → <code>product_helpers.py:342</code></td></tr>
 <tr><td>Processing</td><td><code>core/search.py:159</code> <code>strip_accents</code>, then <code>:161</code> <code>parse_search_query</code>, then <code>:106</code> <code>_tokenize</code>, then <code>:22</code> <code>_sanitize_word</code> (regex <code>[()&amp;|!:&lt;&gt;'*]</code> replaced by a space). Then <code>:126</code> <code>f"{neg}{token['word']}:*"</code> concatenates the tokens into a query string</td></tr>
 <tr><td>Sink</td><td><code>core/search.py:168</code> <code>SearchQuery(parsed_query, search_type="raw")</code>, then <code>:173</code> <code>filter(search_vector=…)</code>, which becomes SQL <code>to_tsquery(%s::regconfig, %s)</code></td></tr>
 <tr><td>Existing controls</td><td>(1) The tsquery string is a <b>bound SQL parameter</b>. Verified: <code>to_tsquery(%s::regconfig, %s)</code> with params <code>('simple', 'x:* | 1=1--:*')</code>. (2) Metacharacter removal in <code>_sanitize_word</code>.</td></tr>
@@ -184,7 +184,7 @@
 <h3>F2: Order customer filter, then ILIKE <span class="tag">C3 · Injection</span></h3>
 <div class="tbl"><table class="kv">
 <tr><td>Source</td><td><code>orders(filter:{customer})</code>: <code>graphql/order/filters.py:395</code></td></tr>
-<tr><td>Processing</td><td><code>filter_customer</code> <code>:163</code>: valid email uses <code>iexact</code> (<code>:169</code>). Otherwise <code>_filter_by_customer_full_name</code> <code>:143</code>: a value containing a space is matched with <code>iexact</code> against <code>FlatConcat</code> (<code>:149-158</code>); a value without a space falls back to <code>_filter_customer_by_email_first_or_last_name</code> <code>:134</code>, which uses <code>__ilike</code></td></tr>
+<tr><td>Processing</td><td><code>filter_customer</code> <code>:165</code>: valid email uses <code>iexact</code> (<code>:171</code>). Otherwise <code>_filter_by_customer_full_name</code> <code>:145</code>: a value containing a space is matched with <code>iexact</code> against <code>FlatConcat</code> (<code>:151-159</code>); a value without a space falls back to <code>_filter_customer_by_email_first_or_last_name</code> <code>:136</code>, which uses <code>__ilike</code></td></tr>
 <tr><td>Sink</td><td>Custom lookup <code>core/db/filters.py:7-11</code>: <code>f"{lhs} ILIKE {rhs}"</code>. Registered for all <code>CharField</code>/<code>TextField</code> in <code>core/apps.py:17-18</code></td></tr>
 <tr><td>Existing controls</td><td><code>rhs</code> comes from Django's <code>IContains.process_rhs</code>, so it is a <code>%s</code> placeholder. Verified SQL: <code>"user_email" ILIKE %s</code> with param <code>'%50\\%\\_off%'</code>, so wildcards are escaped and the value is bound.</td></tr>
 <tr><td>Why investigate</td><td>The lookup builds SQL with an f-string. That is the classic pattern SAST tools and LLMs flag. We must confirm that no path (bilateral transforms, <code>F()</code> expressions, other <code>__ilike</code> users in the checkout, giftcard, product and other filter modules) passes non-parameterized <code>rhs</code>.</td></tr>
@@ -250,7 +250,7 @@
 </ul>
 <p><b>Attacker models.</b></p>
 <ul>
-<li>(a) Anonymous user: product search (F1, C1) and checkout data (F3, F6). Only C1 is reachable without permissions.</li>
+<li>(a) Anonymous user: product search (F1, C1) and checkout data (F3, F6). Of the four components, only C1's query path is reachable without permissions; the checkout input that feeds F3 and F6 is anonymous, but it is read by staff-only operations.</li>
 <li>(b) Low-privileged staff user or app with <code>MANAGE_PAGES</code> / <code>MANAGE_PRODUCTS</code>: content and attribute fields (F4, F5; C2, C4). The XSS payload targets a higher-privileged staff user who opens the item in the dashboard. Storefront visitors are outside our environment (no storefront).</li>
 <li>(c) Staff user or app with <code>MANAGE_ORDERS</code>: order search and customer filter (F2, F3; C3). The goal is to read data beyond that permission.</li>
 </ul>
