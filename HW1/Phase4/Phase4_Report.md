@@ -18,7 +18,7 @@ All findings below are **tool-reported or produced by controlled manual tests on
 
 **Why a guided scan and a manual harness, not only a point-and-shoot scan.** Saleor exposes a **single GraphQL endpoint**. A classic DAST spider sees one URL and one POST body; it has no form fields, no query-string parameters and no links to follow. ZAP's GraphQL add-on compensates by generating one operation per schema field, but (as §6.2 shows) the overwhelming majority of those generated operations are rejected by GraphQL validation, channel rules or permissions **before any Saleor resolver runs**. So the DAST work here is in three layers:
 
-1. **ZAP default exploration** of the whole schema (anonymous) — to measure, honestly, how little an unguided GraphQL scan actually reaches.
+1. **ZAP default exploration** of the whole schema (anonymous) — to measure how little an unguided GraphQL scan actually reaches.
 2. **ZAP guided active scan** — 22 hand-built *valid* requests, one per Phase 1 input, every user-controlled value passed as a GraphQL **variable** so ZAP injects into exactly the right place, scanned with an injection + XSS-only policy.
 3. **sqlmap + a manual harness** — to drive each Phase 1 source-to-sink flow with controlled payloads and inspect the real sink (the database row, the raw email, the dashboard DOM/console), which is the only way to settle a stored-XSS or interpreter-injection question.
 
@@ -48,7 +48,7 @@ Two Saleor **App** tokens are used (created by `setup_apps.mjs`, stored in the g
 
 ### Step 1 — ZAP default GraphQL exploration (anonymous)
 
-Plan `config/zap_plan_api_explore.yaml`. ZAP could **not** import the schema from live introspection — graphene 2 serialises four enum default values as strings (`ThumbnailSizeRoundingEnum = "NEAREST"` …), which graphql-java rejects — so the exploration imports the SDL committed in the repo at the pinned commit (`saleor/saleor/graphql/schema.graphql`). This is itself a finding about scanning GraphQL: **the scanner's own schema parser can reject a valid live schema.**
+Plans `config/zap_plan_api_explore.yaml` (optional arguments filled in) and `config/zap_plan_api_explore_noopt.yaml` (optional arguments left out). ZAP could **not** import the schema from live introspection — graphene 2 serialises four enum default values as strings (`ThumbnailSizeRoundingEnum = "NEAREST"` …), which graphql-java rejects — so the exploration imports the SDL committed in the repo at the pinned commit (`saleor/saleor/graphql/schema.graphql`). This is itself a finding about scanning GraphQL: **the scanner's own schema parser can reject a valid live schema.**
 
 ZAP generated **2,473 operations**. Coverage was computed from the HAR export (`scripts/har_coverage.mjs`, decoding ZAP's base64 response bodies):
 
@@ -60,11 +60,13 @@ ZAP generated **2,473 operations**. Coverage was computed from the HAR export (`
 | `query_cost_rejected` | 13 |
 | `resolver_error` | 6 |
 
+The table is from the run with optional arguments left out, which reached more code. The run with optional arguments filled in gave 1,346 validation errors, 952 permission denials, 162 executed requests and 26 root fields executed (`scan/zap/explore_anon/explore_anon_coverage.md`).
+
 Only **43 of 463 root fields** ran their resolver even once. Target operations such as `products`, `orders`, `checkoutComplete`, `pageCreate` were generated but **rejected before execution**: `orders`/`draftOrders` returned permission-denied; `products` failed with *"More than one channel exists. Specify which channel to use."*; `category`/`collection`/`product` failed with *"At least one of arguments is required: 'id', 'slug', …"*. **Conclusion: an unguided GraphQL scan barely reaches Saleor's input-processing code**, because valid calls need a channel, an object selector, a permission token, and well-typed arguments at once. This is the central reason Steps 2–3 are needed. Full data: `scan/zap/explore_anon*/`.
 
 ### Step 2 — guided seed set
 
-`scripts/build_seed_har.mjs` builds **22 valid requests**, one per Phase 1 input, and sends each once to prove it executes (HTTP 200, no `errors`) before the scan. All 22 pass this baseline (`scan/zap/seeded/seed_baseline.md`). Coverage of the Phase 1 attack surface:
+`scripts/build_seed_har.mjs` builds **22 valid requests**, one per Phase 1 input, and sends each once before the scan to check that it executes. 21 of 22 return data with no `errors`. The exception, S10 (`tokenCreate`), returns the expected `INVALID_CREDENTIALS` error for its probe credentials, which still runs the login input through Saleor (`scan/zap/seeded/seed_baseline.md`). Coverage of the Phase 1 attack surface:
 
 | Component | Seeded operations |
 |---|---|
@@ -94,18 +96,7 @@ No injection/XSS rule produced a Medium+ confidence true positive. The two SQLi 
 
 ### 6.3.2 sqlmap
 
-`scripts/run_sqlmap.sh` ran sqlmap against raw-request templates for the five search/filter parameters (`config/sqlmap/Q1…Q5.req`), `--level=5 --risk=3 --technique=BEUST --dbms=PostgreSQL`. For **all five** parameters sqlmap reported *"(custom) POST parameter 'JSON #1' does not seem to be injectable … all tested parameters do not appear to be injectable."* Logs: `scan/sqlmap/Q*.log`.
-
-| Finding ID | Tool | URL / endpoint | Parameter | Vuln type | Test input (representative) | Observed response | Initial assessment |
-|---|---|---|---|---|---|---|---|
-| D1 | ZAP 40018 | `/graphql/` (`tokenCreate`, `products`) | `seed` (query string); `products.search` | SQL injection | `?seed=…" AND "1"="1` / `"…="2`; `search:"juice%"` vs `"juiceXYZ…"` | boolean pair "succeeded" per ZAP's text match | **Likely FP** |
-| D2 | ZAP 40012 | `/graphql/` (all 22 seeds) | 57 JSON fields | Reflected XSS | `<scrIpt>alert(1);</scRipt>` | payload echoed inside the JSON body | **Likely FP** |
-| D3 | sqlmap | `/graphql/` | `products/productVariants/orders` search + `orders` customer filter | SQLi (BEUST) | sqlmap BEUST payloads | not injectable (all 5) | **Negative (no SQLi)** |
-| D4 | Manual (L1) | `products(search:)` | `search` | tsquery interpreter injection | `"apple juice\"` , `"\"` | `syntax error in tsquery` / `there is no escaped character` (DB `ProgrammingError`) | **Potentially valid** |
-| D5 | Manual (L7) | guest checkout → order emails | `shippingAddress.firstName` | Stored HTML injection (email) | `<b data-p4=1>P4-INJECT</b>` | rendered **unescaped** in customer **and** staff email HTML | **Potentially valid (confirmed)** |
-| D6 | Manual (L8) | `checkoutCreate(shippingAddress.phone)` | `phone` | `%`-format string | `%(x)s` , `%d` | error message *"'x'"* / *"%d format: … not dict"* | **Needs investigation** |
-| D7 | Manual (L11) | `productUpdate(attributes.file)` | `file` | off-storage URL / stored link | `<root>https://example.invalid/…` | returned verbatim as `file.url` | **Needs investigation** |
-| D8 | Manual (L9) | checkout/`accountRegister` `redirectUrl` | `redirectUrl` | URL scheme injection → email `href` | `javascript://localhost/…` | **accepted** by `validate_storefront_url` | **Needs investigation (likely low)** |
+`scripts/run_sqlmap.sh` ran sqlmap against raw-request templates for the five search/filter parameters (`config/sqlmap/Q1…Q5.req`), `--level=5 --risk=3 --technique=BEUST --dbms=PostgreSQL`. For **all five** parameters sqlmap reported *"(custom) POST parameter 'JSON #1' does not seem to be injectable … all tested parameters do not appear to be injectable."* Logs: `scan/sqlmap/Q*.log`. During the time-based tests on Q5 (`orders` customer filter), sqlmap once lost the connection ("Broken pipe … web server hasn't recovered yet from previous timed based payload") and retried; the run then completed normally.
 
 ---
 
@@ -117,14 +108,15 @@ All manual tests are scripted and reproducible; each logs the exact request and 
 The `seed` value is a query-string parameter ZAP added only to give each seed its own Sites-tree node; Saleor **ignores the query string on a POST** to `/graphql/`. Sending `tokenCreate` 6 times with `seed` = base / `" AND "1"="1` / `" AND "1"="2` produced **2 distinct response bodies, driven only by Saleor's login-attempt throttling** (`INVALID_CREDENTIALS` → `LOGIN_ATTEMPT_DELAYED`), not by the injected condition. The parameter is never parsed, so the boolean "difference" ZAP measured is noise. **FP.**
 
 ### M02 — SQL / LIKE metacharacters in search and customer filters → no SQL effect
-`products(search:)` with `'`, `"`, `;--`, `' OR '1'='1`, `%`, `_` never changes result **structure**; the count changes only where the string changes **full-text semantics** (e.g. `juice' OR '1'='1` tokenises to `juice or 1 1`, broadening the search to 16 products; `juice' AND '1'='2` narrows to 1). `orders(filter:{customer:})` and `orders(search:)` behave identically through the custom `ILIKE` lookup: `%`, `_`, `\` are treated as literals (0 matches for a bare `%`), confirming the wildcard escaping. No payload produced an SQL error or out-of-scope rows. Confirms **D3** and the Phase 2 "not SQLi" conclusion.
+`products(search:)` with `'`, `"`, `;--`, `' OR '1'='1`, `%`, `_` never changes result **structure**; the count changes only where the string changes **full-text semantics** (e.g. `juice' OR '1'='1` tokenises to `juice or 1 1`, broadening the search to 16 products; `juice' AND '1'='2` narrows to 1). `orders(filter:{customer:})` uses the custom `ILIKE` lookup: `%`, `_` and `\` are treated as literals (0 matches for a bare `%`), which confirms the wildcard escaping. With this filter, `payne' OR '1'='1` matches 0 orders, because the whole string is compared literally. `orders(search:)` uses full-text search instead, which splits the same string into the words `payne`, `or` and `1`; that matches 19 orders. This is how full-text OR works, not SQL injection. No payload produced an SQL error or out-of-scope rows. Confirms **D3** and the Phase 2 "not SQLi" conclusion.
 
 ### M03 — L1 tsquery interpreter injection (D4) → confirmed (low impact)
 The deny-list `_sanitize_word` (`core/search.py:22`) strips `()&|!:<>'*` but **not `\`**. Observed:
 
 | Input (`search:`) | Result |
 |---|---|
-| `juice\` | HTTP 200, 4 results (trailing `\` neutralises the `:*` prefix operator — altered semantics) |
+| `jui` | HTTP 200, 4 results (prefix match through the `:*` operator) |
+| `jui\` | HTTP 200, 0 results (the `\` escapes the `:` of `:*`, so the prefix operator is lost) |
 | `\` | HTTP 200, 0 results |
 | `"apple juice\"` | HTTP 200, body error **`syntax error in tsquery: "(apple <-> juice\)"`** (`ProgrammingError`) |
 | `"juice\"` | HTTP 200, body error **`there is no escaped character: "juice\"`** |
@@ -145,7 +137,7 @@ Inert markers only: quote/apostrophe characters (attribute-breakout test), `data
 | M08 | L6 | `onclick` in the DB after the **create** path vs the **update (`bulk_update`)** path | **absent on both** → the sanitizer runs on `bulk_update` too → **L6 false positive, confirmed** |
 | M09 | L11 | file-attribute URL after the storage-root prefix | `…/media/https://example.invalid/x.pdf` and `…/media///example.invalid/x.pdf` returned **verbatim** as `file.url`; a `javascript:` remainder is **neutralised** (routed through storage, percent-encoded) → off-storage **link** injection, not XSS |
 | M10 | L12 | `plainText` stored and returned raw | stored raw in the DB **and** returned raw in the JSON response (correct for a JSON API) |
-| M12 | **L7** | guest-checkout `firstName` in the order-confirmation emails | **rendered unescaped** in both the **customer** ("Order #21 details") and **staff** ("Order 22 details") email HTML bodies |
+| M12, M12b | L7 | guest-checkout `firstName` in the order-confirmation emails | rendered unescaped. Two checkouts were needed: order #21 (`<b data-p4=1>`) produced the customer email; the staff email is only sent once the notification recipient is linked to a staff user, so a second checkout, order #22 (`<b data-p4s=1>`), produced the staff email. The original M12 log was later overwritten by the Phase 7 retest, which reused the script (now `../Phase7/retest_L7_checkout.log`); the captured emails are unaffected. |
 
 ### M11 — does the dashboard execute any stored payload? (the real stored-XSS sink)
 The dashboard (React, 3.23.46) is the only in-environment HTML renderer. Logged in as the superuser, each stored item was opened, collapsed sections expanded, the body hovered, and the console + DOM inspected (`scripts/m11b_dashboard.mjs`, `m11c_l4img.mjs`). **No `console.log('P4…')` ever fired** and **no attribute breakout node was ever created.**
@@ -176,17 +168,17 @@ The phishing-host variant is blocked; a non-http scheme with an allowed host is 
 
 PV = potentially valid, FI = needs investigation, FP = likely false positive.
 
-| ID | Vulnerability type | URL / endpoint | Parameter | Tool | Test input | Observed result | Initial assessment |
-|---|---|---|---|---|---|---|---|
-| D1 | SQL injection | `/graphql/` | `seed`, `search` | ZAP 40018 | `" AND "1"="1` / `juice%` | difference caused by throttling / full-text semantics, not SQL | **FP** |
-| D2 | Reflected XSS | `/graphql/` | 57 JSON fields | ZAP 40012 | `<scrIpt>alert(1)</scRipt>` | echoed in a JSON (`application/json`) body, never HTML | **FP** |
-| D3 | SQL injection | `/graphql/` | 5 search/filter params | sqlmap | BEUST payloads | not injectable | **FP/negative** |
-| D4 (=L1) | tsquery interpreter injection | `products/orders(search:)` | `search` | manual | `"apple juice\"` | tsquery syntax error / structure change | **PV (low)** |
-| D5 (=L7) | Stored HTML injection (email) | guest checkout → order emails | `firstName` etc. | manual + Mailpit | `<b data-p4>` | unescaped in customer + staff email | **PV (confirmed)** |
-| D6 (=L8) | `%`-format string | `checkoutCreate` | `phone` | manual | `%(x)s` | format directive evaluated in error text | **FI (low)** |
-| D7 (=L11) | Off-storage/stored link via file URL | `productUpdate(attributes.file)` | `file` | manual | `<root>https://example.invalid/…` | returned verbatim; dashboard shows label only | **FI** (link injection; not XSS) |
-| D8 (=L9) | URL scheme → email `href` | `redirectUrl` | `redirectUrl` | manual | `javascript://localhost/…` | accepted by the validator | **FI (low)** |
-| — (L2/L3/L4/L12) | Stored XSS candidates | dashboard sinks | — | manual (M05–M12) | inert markers | **no execution in the dashboard** | **FP/unconfirmed in dashboard** |
+| ID | Vulnerability type | URL / endpoint | Parameter | Tool | Tool alert | Test input | Observed result | Initial assessment |
+|---|---|---|---|---|---|---|---|---|
+| D1 | SQL injection | `/graphql/` | `seed`, `search` | ZAP | 40018 "SQL Injection" (High / Medium) | `" AND "1"="1` / `juice%` | difference caused by throttling / full-text semantics, not SQL | **FP** |
+| D2 | Reflected XSS | `/graphql/` | 57 JSON fields | ZAP | 40012 "Cross Site Scripting Weakness (Reflected in JSON Response)" (Low / Low) | `<scrIpt>alert(1)</scRipt>` | echoed in a JSON (`application/json`) body, never HTML | **FP** |
+| D3 | SQL injection | `/graphql/` | 5 search/filter params | sqlmap | "all tested parameters do not appear to be injectable" | BEUST payloads | not injectable | **FP/negative** |
+| D4 (=L1) | tsquery interpreter injection | `products(search:)` | `search` | manual | n/a (manual test M03) | `"apple juice\"` | tsquery syntax error / structure change | **PV (low)** |
+| D5 (=L7) | Stored HTML injection (email) | guest checkout → order emails | `firstName` etc. | manual + Mailpit | n/a (manual test M12) | `<b data-p4>` | unescaped in customer + staff email | **PV (confirmed)** |
+| D6 (=L8) | `%`-format string | `checkoutCreate` | `phone` | manual | n/a (manual test M04) | `%(x)s` | format directive evaluated in error text | **FI (low)** |
+| D7 (=L11) | Off-storage/stored link via file URL | `productUpdate(attributes.file)` | `file` | manual | n/a (manual test M09) | `<root>https://example.invalid/…` | returned verbatim; dashboard shows label only | **FI** (link injection; not XSS) |
+| D8 (=L9) | URL scheme → email `href` | `redirectUrl` | `redirectUrl` | manual | n/a (manual test M13) | `javascript://localhost/…` | accepted by the validator | **FI (low)** |
+| — (L2/L3/L4/L12) | Stored XSS candidates | dashboard sinks | — | manual | n/a (manual tests M05–M11) | inert markers | **no execution in the dashboard** | **FP/unconfirmed in dashboard** |
 
 ---
 
@@ -195,7 +187,7 @@ PV = potentially valid, FI = needs investigation, FP = likely false positive.
 | Underlying issue | LLM (P2) | SAST / Bandit (P3) | DAST (P4) | Note |
 |---|---|---|---|---|
 | L1 tsquery injection | ✔ (both A/B) | ✗ | ✔ (manual M03; **error reproduced**) | Neither ZAP nor sqlmap flagged it — no rule models the `tsquery` language; found only by driving the input and reading the DB error. |
-| L7 email HTML injection | ✔ | ✗ | ✔ (manual M12, **end-to-end**) | The strongest finding; reachable only by completing a checkout and reading the raw email — exactly what a spider does not do. |
+| L7 email HTML injection | ✔ | ✗ | ✔ (manual M12, **end-to-end**) | The finding with the highest impact. It is reachable only by completing a checkout and reading the raw email, which a spider does not do. |
 | L6 `bulk_update` bypass | ✔ (FI) | ✗ | ✔ **refuted** (M08) | DAST turned an LLM "investigate" into a confirmed FP by comparing DB rows on both write paths. |
 | L11 off-storage file URL | ✔ | ✗ | ✔ (M09) — link injection, not XSS | |
 | L2/L3/L4/L12 stored-XSS candidates | ✔ | ✗ | ✔ **not executed** in the dashboard (M05–M12) | DAST supplied the missing browser evidence the LLM could not. |
