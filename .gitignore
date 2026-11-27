@@ -18,3 +18,9 @@ desktop.ini
 
 # Claude Code installer (not part of the homework)
 install.cmd
+
+# Phase 4: local App tokens (local instance only)
+HW1/Phase4/config/.tokens.json
+
+# Evidence logs cited by the phase reports
+!HW1/Phase*/**/*.log
