@@ -2,32 +2,31 @@
 
 **Application:** Saleor 3.23.50, commit `441357f16b…`, local Docker instance only, with the dashboard `saleor-dashboard` 3.23.46 at `http://localhost:9000/dashboard/`. All paths are relative to `saleor/`.
 
-**Scope of this pass.** These are the LLM findings that **both** Phase 2 experiments reported. They are listed under a single "LLM" source.
+**Scope of this pass.** These are the LLM findings that **both** Phase 2 experiments reported, listed under a single "LLM" source, now cross-referenced with the SAST (Phase 3) and DAST (Phase 4) results. The Phase 4 DAST column: Bandit reported none of these (Phase 3), and the only DAST tool-alerts (ZAP D1/D2) were false positives unrelated to them; every LLM finding below was taken into Phase 4 as a **manual** source-to-sink test (M01–M13), so "DAST" here means the controlled Phase 4 test.
 
 - **Included (9):** L1, L2, L3, L4, L6, L7, L9, L11, L12.
-- **Not carried forward:** L5, L8, L10 and L13, because only one experiment reported each.
-- **Still to add:** the SAST and DAST columns, after Phases 3–4.
+- **Not carried forward in this pass:** L5, L8, L10 and L13, because only one experiment reported each. (L8 was nonetheless tested in Phase 4, M04.)
 
 **Method.**
 - Each finding was traced in the code: source, data flow, sink and controls.
-- Where code review alone settles the question, the finding is classified now.
-- The remaining findings need a controlled local test. Each lists its procedure and is marked **pending test**.
-- A stored XSS finding is confirmed only when the payload executes in a browser in the dashboard. A stored payload that does not execute there stays unconfirmed.
+- Where code review settles the question, it is classified on that basis.
+- Every finding also received a **controlled local test in Phase 4** (scripts in `../Phase4/scripts/`, evidence in `../Phase4/manual/` and `../Phase4/evidence/`); the results are folded in below and the earlier "pending test" notes are now resolved.
+- A stored XSS finding is confirmed only when the payload executes in a browser in the dashboard. Phase 4 test M11 opened each stored item in the dashboard (3.23.46) as the superuser and watched the DOM and console; **no stored payload executed**, so every stored-XSS candidate is classified **False positive / Unconfirmed (not exploitable in the dashboard)** with positive evidence, not merely "untested".
 - Each finding names its attacker and the permission required. Only product search and checkout are open to anonymous users.
 
 ## Summary
 
-| ID | Vulnerability type | Attacker (permission) | Reported by | Status | Classification (current) |
+| ID | Vulnerability type | Attacker (permission) | Reported by | Verification (Phase 4 test) | Final classification |
 |---|---|---|---|---|---|
-| L1 | Injection into the `tsquery` language (product/order search) | Anonymous (product search); staff `MANAGE_ORDERS` (order search) | LLM | Code verified + Phase 1 evidence; error variant pending test | **Confirmed (low impact)** |
-| L2 | Stored XSS (downstream): unsanitized in-memory page `content` | Staff `MANAGE_PAGES` | LLM | Code verified; pending test | Unconfirmed |
-| L3 | Stored XSS: attribute-context mismatch in EditorJS fields | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code verified; pending dashboard test | Unconfirmed |
-| L4 | Stored XSS: EditorJS URL host not encoded | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code verified; pending dashboard test | Unconfirmed |
-| L6 | Sanitizer bypass on `bulk_update` | Staff `MANAGE_PRODUCTS` | LLM | Code review complete | **False positive** |
-| L7 | HTML injection / XSS in order-confirmation email | Anonymous (checkout) | LLM | Code verified + Phase 1 evidence; end-to-end pending | Unconfirmed (strong) |
-| L9 | URL injection in the email `href` (`order_details_url`) | Anonymous (checkout) | LLM | Code review complete | **Unconfirmed (low)** |
-| L11 | Off-storage / scheme URL stored as the file attribute URL | Staff `MANAGE_PRODUCTS` | LLM | Code verified; pending test (API and dashboard) | Unconfirmed |
-| L12 | Stored XSS via `plainText` attribute values | Staff `MANAGE_PRODUCTS` | LLM | Code verified; pending dashboard test | Unconfirmed (expected false positive) |
+| L1 | Injection into the `tsquery` language (product/order search) | Anonymous (product search); staff `MANAGE_ORDERS` (order search) | LLM | Code + Phase 1 `p2` + **M03**: DB `syntax error in tsquery` reproduced | **Confirmed (low impact)** |
+| L2 | Stored XSS (downstream): unsanitized in-memory page `content` | Staff `MANAGE_PAGES` | LLM | Code + **M05**: raw in the response only; DB/re-query clean | **Unconfirmed** (self-XSS / webhook-consumer dependent) |
+| L3 | Stored XSS: attribute-context mismatch in EditorJS fields | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code + **M06/M11**: stored raw, **not executed** in the dashboard | **False positive** (in the dashboard) |
+| L4 | Stored XSS: EditorJS URL host not encoded | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code + **M07/M11c**: `"`→`&quot;` in `src`, **no breakout** | **False positive** (in the dashboard) |
+| L6 | Sanitizer bypass on `bulk_update` | Staff `MANAGE_PRODUCTS` | LLM | Code + **M08**: sanitizer runs on the update path too | **False positive** |
+| L7 | HTML injection / XSS in order-confirmation email | Anonymous (checkout) | LLM | Code + Phase 1 `p4` + **M12**: unescaped in customer + staff email | **Confirmed** (HTML injection) |
+| L9 | URL injection in the email `href` (`order_details_url`) | Anonymous (checkout) | LLM | Code + **M13**: foreign host blocked; scheme unchecked | **Unconfirmed (low)** |
+| L11 | Off-storage / scheme URL stored as the file attribute URL | Staff `MANAGE_PRODUCTS` | LLM | Code + **M09/M11**: off-storage URL returned verbatim; dashboard shows label only | **Confirmed** as off-storage link injection; **False positive** as XSS |
+| L12 | Stored XSS via `plainText` attribute values | Staff `MANAGE_PRODUCTS` | LLM | Code + **M10/M11**: literal text in the dashboard input | **False positive** |
 
 ---
 
@@ -45,8 +44,8 @@
   - Django passes `for_save` through `When` and down to every source expression (`expressions.py:300` in `BaseExpression.resolve_expression`; `When.resolve_expression` `:1609-1611`; `Value.resolve_expression` stores it at `:1184-1187`).
   - So `Value.as_sql` calls `output_field.get_db_prep_save(...)` (`expressions.py:1170-1171`), which is the sanitizer.
   - The `Expression` short-circuit applies only when the *field value itself* is an expression. Here the value is the raw dict inside `Value`.
-- **Verification procedure:** code trace of the Django 5.2.19 source above. Optional live check: run `productUpdate` twice with the same rich-text attribute, then compare `attribute_attributevalue.rich_text` with the create path.
-- **Evidence:** the code trace above.
+- **Verification procedure:** code trace of the Django 5.2.19 source above, confirmed live.
+- **Evidence:** the code trace above, plus **Phase 4 test M08**: a `richText` attribute was updated via the create path and then the `bulk_update` path with an `onclick` marker; the `attribute_attributevalue.rich_text` DB row contains **no `onclick` on either path** (`../Phase4/manual/M05_10_stored_content_summary.md`), i.e. the sanitizer runs on `bulk_update` as well.
 - **Classification: False positive.** The sanitizer runs on the update path.
 - **Impact:** none.
 
@@ -60,7 +59,7 @@
   - `validate_storefront_url` (`core/utils/url.py:11-31`) requires a host component, and that host must be in `ALLOWED_CLIENT_HOSTS`. This **rules out the attacker-chosen domain** the LLM described.
   - It does **not** check the scheme, so a non-http scheme with an allowed host passes the check.
   - `{{ }}` escaping prevents breaking out of the attribute.
-- **Verification procedure / evidence:** code review of the validator and its callers (above).
+- **Verification procedure / evidence:** code review of the validator and its callers (above), plus **Phase 4 test M13**: `validate_storefront_url` rejects `http://evil.example.com/x` and `//evil.example.com/x` (host not allowed) but **accepts** `javascript://localhost/%0aconsole.log(1)` (host allowed, scheme unchecked). See `../Phase4/manual/M13_url_validation_summary.md`.
 - **Classification: Unconfirmed (low).** The phishing-host variant is prevented. A non-http scheme with an allowed host is accepted and reaches both the customer and the staff email, but mail clients typically refuse such links.
 - **Impact if exploitable:** a link with a non-http scheme in a store-branded email; script execution depends on the mail client.
 - **Remediation:** in `validate_storefront_url`, also require `scheme in {"http", "https"}`.
@@ -87,8 +86,9 @@ Run every test against the local instance only. Record each configuration change
 - **Evidence:** Phase 1 `p2` shows that user input changes the operator structure. The input `a\` becomes `a\:*`, which PostgreSQL evaluates as `'a'`: the prefix operator `:*` is neutralized and no error is raised.
 - **Verification procedure (error variant, pending):** inputs where `\` precedes a closing parenthesis or ends a quoted phrase, which the LLMs predict raise a syntax error. Use the procedure in `Phase2/S1_product_search/results.md` (Experiment B response, "Suggested verification procedure": unit, `psql` and API levels).
   - A database error at evaluation time would reach `format_error` (`graphql/utils/__init__.py:280`, `:303-318`). With `DEBUG=False` it returns "Internal Server Error"; with DEBUG on it also shows the message and a stack trace.
-- **Classification: Confirmed (low impact).** User input alters the structure of an interpreted query. There is no data access and no SQL injection.
-- **Impact:** limited to changed search semantics, plus a possible per-request error, which is pending the test above.
+- **Phase 4 result (M03):** the error variant is **reproduced**. `products(search: "apple juice\")` returns a body `ProgrammingError` *"syntax error in tsquery: `(apple <-> juice\)`"*, and `products(search: "juice\")` returns *"there is no escaped character"*. `juice\` with no quotes still matches 4 products but with the `:*` prefix operator neutralised (altered semantics). See `../Phase4/manual/M01_04_api_injection.log`.
+- **Classification: Confirmed (low impact).** User input alters the structure of an interpreted query and can raise a database error. There is no data access and no SQL injection (sqlmap: not injectable; M02: `%`,`_`,`;--`,quotes are inert or change only full-text semantics).
+- **Impact:** changed search semantics plus a per-request `tsquery` syntax error (information disclosure of the error/stack trace when `DEBUG=True`).
 - **Remediation:** use an allow-list in `_sanitize_word` (`[^\w@.\-]` → space, as its own docstring describes), or emit each operand as a quoted `tsquery` literal.
 
 ### L2: Stored XSS (downstream) via the unsanitized in-memory page `content`
@@ -104,8 +104,8 @@ Run every test against the local instance only. Record each configuration change
   3. Optionally, register a local App with a `PAGE_CREATED` webhook pointing at a local listener and compare its payload.
   - The sanitizer gap is shown if `onclick` appears in the response or webhook but not in the fresh query.
   - It counts as confirmed XSS only if it executes in a browser. In the dashboard the unsanitized response reaches at most the creator (self-XSS); the webhook path needs a consumer we do not run.
-- **Evidence:** pending (request/response in `evidence/`).
-- **Classification:** Unconfirmed, pending the test.
+- **Phase 4 result (M05):** `pageCreate` with `<b onclick="…">` returns the `onclick` **in the mutation response**, while an immediate `page(id:){content}` re-query and the `page_page.content` DB row are **both clean** (`../Phase4/manual/M05_10_stored_content_summary.md`). This proves the sanitizer runs only on the DB copy and the raw instance is returned/emitted — exactly as the finding states.
+- **Classification:** **Unconfirmed.** The gap is real, but on the response path it is self-XSS for the creator (the dashboard did not execute it, M11), and the webhook-consumer path needs a consumer we do not run.
 - **Impact if confirmed:** webhook consumers that trust Saleor-sanitized content receive unsanitized HTML. On its own, the response path is self-XSS.
 - **Remediation:** sanitize in `clean_input`, or re-fetch the instance before emitting the event and building the response.
 
@@ -126,9 +126,9 @@ Run every test against the local instance only. Record each configuration change
     1. With `pageCreate` (or `productUpdate`), store blocks where `alignment`, `caption`, `service` and the block `id` each hold a quote-breaking marker, for example `x" onmouseover="console.log('L3')`.
     2. As the superuser, open the page or product in the dashboard and inspect the editor DOM and the browser console.
     3. Confirmed only if the marker creates an attribute that runs. An encoded value, or a field the dashboard does not render, stays unconfirmed.
-- **Evidence:** the code references above; dashboard test pending (DOM and console in `evidence/`).
-- **Classification:** Unconfirmed, pending the dashboard test. The weakness is real (no value allow-list); it is confirmed only if the dashboard executes it.
-- **Impact if confirmed:** script runs in a higher-privileged staff user's dashboard session (privilege escalation from `MANAGE_PAGES` / `MANAGE_PRODUCTS`).
+- **Phase 4 result (M06 + M11):** the quote characters are **stored raw** in `alignment`, `caption`, `service` and the block `id` (M06), confirming the backend weakness. But in the dashboard (M11) the EditorJS read renderer applies `alignment` through its own block tune and shows the other fields as text; **no attribute breakout node was created and no handler fired** (`../Phase4/manual/M11_dashboard_summary.md`, screenshot `m11b_page_showall.png`).
+- **Classification:** **False positive in the dashboard.** The storage-level weakness is real (no value allow-list), but the only in-environment renderer does not place these values into an HTML attribute, so there is no execution. A different storefront renderer could still be at risk — out of this environment.
+- **Impact if confirmed on another renderer:** script runs in a higher-privileged staff user's session (privilege escalation from `MANAGE_PAGES` / `MANAGE_PRODUCTS`).
 - **Remediation:** constrain these fields with `Literal[...]` or regex validators in `models.py`.
 
 ### L4: Stored XSS, EditorJS URL host not encoded
@@ -148,9 +148,9 @@ Run every test against the local instance only. Record each configuration change
   2. Read `content` back and check whether the `"` is stored unencoded.
   3. As the superuser, open the page in the dashboard and inspect the rendered `src`/`href`. Confirmed only if the `"` breaks out of the attribute and a marker handler runs.
   - The procedure is in `Phase2/S2_editorjs_content/results.md` (Experiment B, Finding #3).
-- **Evidence:** pending (request/response in `evidence/`).
-- **Classification:** Unconfirmed, pending the dashboard test. The backend control is insufficient by code; it is confirmed only if the dashboard executes it.
-- **Impact if confirmed:** attribute injection (for example an event handler) in a higher-privileged staff user's dashboard session (privilege escalation), or in a storefront that renders the URL.
+- **Phase 4 result (M07 + M11c):** the `"` **survives in the URL host** (not in the path, which is percent-encoded), confirming the urllib3 analysis (M07). In the dashboard the image block renders as `<img class="image-tool__image-picture" src="https://&quot;data-p4-host=&quot;p4host/p.png">` — the `"` is a literal character in the `src` property, the element has only `class` and `src`, and **no breakout attribute is created** (`../Phase4/manual/M11c_l4_img.txt`).
+- **Classification:** **False positive in the dashboard.** The backend control is insufficient by code, but the dashboard sets the URL via a DOM property, so the embedded quote cannot break out. A storefront that builds the tag as an HTML string could still be at risk — out of this environment.
+- **Impact if confirmed on another renderer:** attribute injection in a higher-privileged staff user's session, or in a storefront that renders the URL.
 - **Remediation:** validate the host strictly (IDNA/LDH, IPv4 or IPv6) or reject `"'<>` anywhere in the URL.
 
 ### L7: HTML injection / XSS in order-confirmation emails
@@ -173,9 +173,9 @@ Run every test against the local instance only. Record each configuration change
   3. Complete a guest checkout whose `firstName` contains a harmless marker, for example `<b>probe</b>`.
   4. Open the raw HTML of both emails. The finding is confirmed if the marker is unescaped.
   - See `Phase2/S3_orders_checkout_email/results.md` (Experiment B, Finding #1).
-- **Evidence:** Phase 1 `p4` (helper level); end-to-end email pending (raw HTML in `evidence/`).
-- **Classification:** Unconfirmed (strong). Every code segment is verified and the helper behavior has been demonstrated; only the end-to-end email remains.
-- **Impact if confirmed:** an anonymous customer can inject HTML, such as links or images, into an email that the store sends to staff and to any address the customer chooses. Script execution depends on the mail client.
+- **Phase 4 result (M12), end to end:** both email plugins were pointed at a local Mailpit catcher and a staff recipient was added. A guest checkout with `shippingAddress.firstName = <b data-p4=1>P4-INJECT</b>` produced order #21 (customer) and #22 (staff). In **both** captured emails the marker appears **unescaped** in the HTML body — `… <td class="address" …><b data-p4=1>P4-INJECT</b> Probe<br>1 Main St…` — while the surrounding Handlebars-escaped fields are intact. Raw emails: `../Phase4/manual/email_order21_customer_body.html`, `email_order22_staff_body.html`.
+- **Classification: Confirmed** (HTML injection). An anonymous customer injects attacker-controlled HTML into an email the store sends to staff and to any address the customer enters. The injection is proven; full scripting depends on the mail client, so the severity is HTML/content injection (phishing, tracking pixels, malformed links) rather than guaranteed JS execution.
+- **Impact:** an anonymous customer can inject HTML, such as links or images, into an email the store sends to staff and to any address the customer chooses. This is the highest-impact finding and should be reported privately to the maintainers (see Disclosure).
 - **Remediation:** `html.escape` each address line before joining with `<br>`.
 
 ### L11: Off-storage or scheme URL stored as the file attribute URL
@@ -197,9 +197,9 @@ Run every test against the local instance only. Record each configuration change
   2. Query `file { url }` and check whether the off-storage URL is returned.
   3. Repeat with a non-http scheme that has a host component. Open the product in the dashboard as the superuser and inspect the link. It counts as XSS only if a script runs in the dashboard (for example on click); an off-storage `https` link alone is link injection, not XSS.
   - See `Phase2/S4_attribute_values/results.md` (Experiment B, Finding #2).
-- **Evidence:** pending (request/response in `evidence/`).
-- **Classification:** Unconfirmed, pending the test. Off-storage URLs are returned according to the code. It is confirmed as XSS only if a script URL executes in the dashboard.
-- **Impact if confirmed:** a staff user with `MANAGE_PRODUCTS` can make a product's file attribute point to an arbitrary external host. If a script URL executes, it runs in the session of the staff user who clicks it.
+- **Phase 4 result (M09 + M11):** prefixing the storage root makes the check pass; `re.sub` then strips the root and the remainder is stored and returned **verbatim**. `…/media/https://example.invalid/x.pdf` → returned as `https://example.invalid/x.pdf`; `…/media///example.invalid/x.pdf` → `//example.invalid/x.pdf`. A `javascript:` remainder is **neutralised** (no host → routed through storage, percent-encoded to `…/media/javascript%3Avoid(0)`). In the dashboard the file attribute shows as the label "probe.pdf", not a navigable off-storage link (M11). Evidence: `../Phase4/manual/M09_file_url_summary.md`, screenshot `m11b_product_attributes.png`.
+- **Classification:** **Confirmed as off-storage link injection; False positive as XSS.** A `MANAGE_PRODUCTS` user can point a product's "file" URL at an arbitrary external host, but a `javascript:` URL does not survive and the dashboard does not render it as an executing link.
+- **Impact:** a product "file" URL can point to an attacker-controlled external host (content spoofing / off-site link), not script execution.
 - **Remediation:** replace `re.sub` with `removeprefix`, require a relative storage path (no scheme, no host, no `..`), and build `File.url` only through the storage backend.
 
 ### L12: Stored XSS via `plainText` attribute values
@@ -217,9 +217,9 @@ Run every test against the local instance only. Record each configuration change
     1. Set a plain-text attribute value to a harmless marker, for example `<img src=x onerror="console.log('L12')">`, with `productUpdate`.
     2. As the superuser, open the product in the dashboard and inspect the attribute field in the DOM and the browser console.
     3. Confirmed only if the marker executes. If it is shown as literal text, the finding is a false positive.
-- **Evidence:** the template search above (`plugins/*/default_email_templates/`); dashboard test pending (DOM and console in `evidence/`).
-- **Classification:** Unconfirmed, pending the dashboard test (expected false positive). Storing plain text raw is correct for a JSON API, and the backend has no HTML sink for it. The open question is whether the dashboard inserts it as HTML.
-- **Impact if confirmed:** script runs in a higher-privileged staff user's dashboard session, so a `MANAGE_PRODUCTS` user can act with that user's permissions (privilege escalation).
+- **Phase 4 result (M10 + M11):** `plainText = <img src=x onerror="console.log('P4-L12')">` is stored raw and returned raw in the JSON response (correct for a JSON API). In the dashboard the value is shown as **literal text inside the attribute's input field**; the `onerror` handler never fires and no `<img>` is created (screenshot `../Phase4/evidence/screenshots/m11b_product_attributes.png`).
+- **Classification: False positive.** Storing/returning plain text raw is correct for a JSON API, the backend has no HTML sink for it, and the dashboard (React) renders it as an input value, not HTML.
+- **Impact:** none in this environment.
 
 ---
 
