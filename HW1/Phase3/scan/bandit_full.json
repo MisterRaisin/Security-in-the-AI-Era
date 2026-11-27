@@ -1,17 +1,17 @@
 {
   "errors": [],
-  "generated_at": "2026-11-26T09:15:52Z",
+  "generated_at": "2026-11-27T13:44:50Z",
   "metrics": {
     "_totals": {
-      "CONFIDENCE.HIGH": 39,
+      "CONFIDENCE.HIGH": 40,
       "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 50,
+      "CONFIDENCE.MEDIUM": 56,
       "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 2,
-      "SEVERITY.LOW": 86,
+      "SEVERITY.HIGH": 3,
+      "SEVERITY.LOW": 92,
       "SEVERITY.MEDIUM": 1,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 223470,
+      "loc": 226990,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -50,7 +50,7 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 35,
+      "loc": 37,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1718,19 +1718,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\account\\migrations\\0100_remove_digital_link_from_customerevent_type.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 30,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\account\\migrations\\0101_user_customer_type.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -1793,19 +1780,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 38,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\account\\migrations\\0106_merge_20260807_0748.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -2169,7 +2143,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 52,
+      "loc": 45,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -2208,7 +2182,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 332,
+      "loc": 320,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -2732,19 +2706,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\app\\migrations\\0039_remove_manage_apps_permission.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 19,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\app\\migrations\\0040_appextension_identifier_unique_constraint.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -2755,19 +2716,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 41,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\app\\migrations\\0041_merge_20260714_1040.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -2794,32 +2742,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 12,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\app\\migrations\\0042_merge_20260820_0919.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\app\\migrations\\0043_merge_20260923_0819.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -2988,7 +2910,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 139,
+      "loc": 125,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -3040,7 +2962,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 74,
+      "loc": 110,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -3967,19 +3889,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\attribute\\migrations\\0059_remove_attribute_presentation_flags.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 68,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\attribute\\migrations\\__init__.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -4041,7 +3950,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 433,
+      "loc": 437,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -4938,7 +4847,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 650,
+      "loc": 662,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -7577,7 +7486,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 22,
+      "loc": 23,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -7776,6 +7685,32 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "saleor/saleor\\core\\templatetags\\__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 0,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\core\\templatetags\\taxed_prices.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 21,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "saleor/saleor\\core\\tokens.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -7837,7 +7772,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 138,
+      "loc": 124,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -8006,7 +7941,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 56,
+      "loc": 57,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -8188,7 +8123,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 53,
+      "loc": 61,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -8201,7 +8136,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 77,
+      "loc": 103,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -8227,7 +8162,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 137,
+      "loc": 216,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -9826,7 +9761,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 45,
+      "loc": 47,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -10450,7 +10385,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 61,
+      "loc": 54,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -10476,7 +10411,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 73,
+      "loc": 69,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -10502,7 +10437,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 207,
+      "loc": 208,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -10593,7 +10528,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 101,
+      "loc": 103,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -10684,7 +10619,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 119,
+      "loc": 121,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -10710,7 +10645,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 167,
+      "loc": 165,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11347,7 +11282,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1214,
+      "loc": 1216,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11620,7 +11555,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 74,
+      "loc": 73,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11659,7 +11594,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 66,
+      "loc": 67,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11737,7 +11672,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 61,
+      "loc": 60,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11750,7 +11685,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 91,
+      "loc": 81,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11789,7 +11724,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 740,
+      "loc": 746,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11802,7 +11737,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 54,
+      "loc": 34,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11828,7 +11763,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 188,
+      "loc": 179,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11893,7 +11828,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 42,
+      "loc": 58,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11919,7 +11854,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 267,
+      "loc": 297,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11945,7 +11880,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 553,
+      "loc": 591,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11958,7 +11893,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 789,
+      "loc": 805,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11971,7 +11906,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 144,
+      "loc": 180,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -11997,7 +11932,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 101,
+      "loc": 105,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12010,7 +11945,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 157,
+      "loc": 193,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12023,7 +11958,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 112,
+      "loc": 116,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12036,7 +11971,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 80,
+      "loc": 84,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12049,7 +11984,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 122,
+      "loc": 126,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12075,7 +12010,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 248,
+      "loc": 271,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12088,7 +12023,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 54,
+      "loc": 86,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12153,7 +12088,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 783,
+      "loc": 787,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12166,7 +12101,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 52,
+      "loc": 82,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12179,7 +12114,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1427,
+      "loc": 1500,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12400,7 +12335,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 363,
+      "loc": 371,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12504,7 +12439,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 501,
+      "loc": 508,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12660,7 +12595,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 40,
+      "loc": 42,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12686,7 +12621,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 116,
+      "loc": 124,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12712,7 +12647,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 493,
+      "loc": 497,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12764,7 +12699,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 55,
+      "loc": 58,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12817,6 +12752,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 70,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\graphql\\checkout\\mutations\\checkout_line_delete.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 95,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12881,7 +12829,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 198,
+      "loc": 207,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12946,7 +12894,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 141,
+      "loc": 145,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -12972,7 +12920,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1353,
+      "loc": 1363,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13050,7 +12998,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 76,
+      "loc": 78,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13063,7 +13011,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 87,
+      "loc": 90,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13076,7 +13024,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 37,
+      "loc": 47,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13102,7 +13050,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 493,
+      "loc": 505,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13128,7 +13076,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 14,
+      "loc": 16,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13271,7 +13219,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1019,
+      "loc": 1000,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13284,7 +13232,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 188,
+      "loc": 186,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13323,7 +13271,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 179,
+      "loc": 181,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13349,7 +13297,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 849,
+      "loc": 854,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13674,7 +13622,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2,
+      "loc": 4,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13691,6 +13639,19 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "saleor/saleor\\graphql\\csv\\mutations\\export_gift_cards.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 64,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "saleor/saleor\\graphql\\csv\\mutations\\export_products.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -13701,6 +13662,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 173,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\graphql\\csv\\mutations\\export_voucher_codes.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 97,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13726,7 +13700,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 41,
+      "loc": 47,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13830,7 +13804,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 91,
+      "loc": 93,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13856,7 +13830,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 171,
+      "loc": 156,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13882,7 +13856,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 60,
+      "loc": 53,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13895,7 +13869,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 272,
+      "loc": 273,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -13947,7 +13921,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 164,
+      "loc": 168,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14142,7 +14116,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 81,
+      "loc": 82,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14155,7 +14129,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 278,
+      "loc": 279,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14233,7 +14207,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 131,
+      "loc": 133,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14259,7 +14233,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 95,
+      "loc": 96,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14285,7 +14259,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 156,
+      "loc": 162,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14311,7 +14285,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 283,
+      "loc": 285,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14415,7 +14389,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 43,
+      "loc": 36,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14896,7 +14870,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 44,
+      "loc": 37,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -14909,7 +14883,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 44,
+      "loc": 37,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15429,7 +15403,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 177,
+      "loc": 162,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15455,7 +15429,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2279,
+      "loc": 2281,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15507,7 +15481,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1026,
+      "loc": 1054,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15559,7 +15533,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 422,
+      "loc": 424,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15780,7 +15754,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 292,
+      "loc": 293,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15793,7 +15767,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 417,
+      "loc": 420,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15897,7 +15871,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 59,
+      "loc": 78,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -15949,7 +15923,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 258,
+      "loc": 261,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16014,7 +15988,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 304,
+      "loc": 307,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16040,7 +16014,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2827,
+      "loc": 2848,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16079,7 +16053,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 187,
+      "loc": 172,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16274,7 +16248,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 152,
+      "loc": 153,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16911,7 +16885,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 31,
+      "loc": 24,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16924,7 +16898,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 56,
+      "loc": 49,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16950,7 +16924,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 117,
+      "loc": 108,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16963,7 +16937,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 25,
+      "loc": 20,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16976,7 +16950,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 73,
+      "loc": 53,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -16989,7 +16963,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 901,
+      "loc": 885,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17002,7 +16976,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 189,
+      "loc": 178,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17015,7 +16989,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 815,
+      "loc": 829,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17106,7 +17080,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 42,
+      "loc": 54,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17158,7 +17132,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 355,
+      "loc": 376,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17184,7 +17158,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 503,
+      "loc": 462,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17197,7 +17171,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 61,
+      "loc": 63,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17210,7 +17184,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 152,
+      "loc": 149,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17223,7 +17197,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 11,
+      "loc": 3,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17236,7 +17210,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 56,
+      "loc": 58,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17314,7 +17288,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 779,
+      "loc": 793,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17548,7 +17522,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 139,
+      "loc": 144,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17561,7 +17535,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 66,
+      "loc": 61,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17574,7 +17548,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 50,
+      "loc": 47,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17587,7 +17561,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 16,
+      "loc": 18,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17600,7 +17574,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 57,
+      "loc": 65,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17613,7 +17587,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 229,
+      "loc": 254,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17627,6 +17601,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 162,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\graphql\\product\\mutations\\product_variant\\product_variant_preorder_deactivate.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 63,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17665,7 +17652,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 304,
+      "loc": 305,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17704,7 +17691,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 26,
+      "loc": 29,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17730,7 +17717,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 691,
+      "loc": 700,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17743,7 +17730,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 325,
+      "loc": 337,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17782,7 +17769,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 323,
+      "loc": 358,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17808,7 +17795,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1859,
+      "loc": 1975,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17847,7 +17834,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 435,
+      "loc": 436,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17899,7 +17886,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 53,
+      "loc": 48,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -17912,7 +17899,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 37,
+      "loc": 32,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -18211,11 +18198,24 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 22,
+      "loc": 28,
       "nosec": 0,
       "skipped_tests": 0
     },
     "saleor/saleor\\graphql\\shop\\mutations\\gift_card_settings_update.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 73,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\graphql\\shop\\mutations\\order_settings_update.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
       "CONFIDENCE.MEDIUM": 0,
@@ -18293,6 +18293,32 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "saleor/saleor\\graphql\\shop\\mutations\\shop_domain_update.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 37,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\graphql\\shop\\mutations\\shop_fetch_tax_rates.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 18,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "saleor/saleor\\graphql\\shop\\mutations\\shop_settings_update.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -18367,7 +18393,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 72,
+      "loc": 119,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -18380,7 +18406,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 712,
+      "loc": 705,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -18419,7 +18445,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 55,
+      "loc": 57,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -18549,7 +18575,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 335,
+      "loc": 339,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -18627,7 +18653,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 201,
+      "loc": 204,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -18653,7 +18679,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 118,
+      "loc": 120,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -18991,7 +19017,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1028,
+      "loc": 1029,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -19277,7 +19303,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 271,
+      "loc": 272,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -19329,7 +19355,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 352,
+      "loc": 356,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -19537,7 +19563,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2766,
+      "loc": 2824,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -19551,6 +19577,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 232,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\graphql\\webhook\\utils.py": {
+      "CONFIDENCE.HIGH": 1,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 1,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 18,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -20161,7 +20200,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 290,
+      "loc": 292,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -24139,7 +24178,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 496,
+      "loc": 497,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -24802,7 +24841,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 247,
+      "loc": 248,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -24855,6 +24894,175 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 0,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\authorize_net\\__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 387,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\authorize_net\\plugin.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 190,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\braintree\\__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 294,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\braintree\\errors.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 30,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\braintree\\plugin.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 160,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\dummy\\__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 114,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\dummy\\plugin.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 108,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\dummy_credit_card\\__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 6,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 6,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 121,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\dummy_credit_card\\plugin.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 108,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\razorpay\\__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 123,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\razorpay\\errors.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 4,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\razorpay\\plugin.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 95,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\payment\\gateways\\razorpay\\utils.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 11,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -26453,7 +26661,7 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 623,
+      "loc": 622,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -26505,7 +26713,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2300,
+      "loc": 2297,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -26765,7 +26973,46 @@
       "SEVERITY.LOW": 1,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 660,
+      "loc": 661,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\plugins\\sendgrid\\__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 21,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\plugins\\sendgrid\\plugin.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 262,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "saleor/saleor\\plugins\\sendgrid\\tasks.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 324,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -26869,7 +27116,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 3252,
+      "loc": 3276,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -26908,7 +27155,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 63,
+      "loc": 64,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -27688,7 +27935,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 11,
+      "loc": 10,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30149,19 +30396,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\product\\migrations\\0206_drop_digitalcontent_tables.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 18,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\product\\migrations\\0206_product_media_translation.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -30188,19 +30422,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\product\\migrations\\0207_remove_producttype_is_digital_from_state.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 25,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\product\\migrations\\0208_category_external_reference_unique_constraint.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -30214,19 +30435,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\product\\migrations\\0208_merge_20260917_1338.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\product\\migrations\\0209_collection_external_reference.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -30237,19 +30445,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 12,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\product\\migrations\\0209_merge_20261005_0735.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30276,19 +30471,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 18,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\product\\migrations\\0211_merge_20261005_0745.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30331,19 +30513,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\product\\migrations\\0215_merge_20261010_1621.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\product\\migrations\\0215_productvariantchannellisting_is_available_for_purchase.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -30354,19 +30523,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 12,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\product\\migrations\\0216_merge_20261014_0742.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30418,7 +30574,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 657,
+      "loc": 658,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30470,7 +30626,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 384,
+      "loc": 396,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30548,7 +30704,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 48,
+      "loc": 45,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30561,7 +30717,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 317,
+      "loc": 315,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -30691,7 +30847,7 @@
       "SEVERITY.LOW": 1,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 914,
+      "loc": 918,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -31380,7 +31536,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 17,
+      "loc": 19,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -32112,19 +32268,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\site\\migrations\\0052_drop_digital_content_settings.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 29,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\site\\migrations\\0052_sitesettings_allow_storefront_traffic.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -32135,19 +32278,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 12,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\site\\migrations\\0053_merge_20260730_0700.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -33291,7 +33421,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 566,
+      "loc": 564,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -33408,7 +33538,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 191,
+      "loc": 217,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -33473,7 +33603,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 976,
+      "loc": 970,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -33659,19 +33789,6 @@
       "nosec": 0,
       "skipped_tests": 0
     },
-    "saleor/saleor\\webhook\\migrations\\0015_drop_export_completed_events.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 15,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
     "saleor/saleor\\webhook\\migrations\\0015_webhook_payload_generation.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -33682,19 +33799,6 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 17,
-      "nosec": 0,
-      "skipped_tests": 0
-    },
-    "saleor/saleor\\webhook\\migrations\\0016_merge_20261016_0603.py": {
-      "CONFIDENCE.HIGH": 0,
-      "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 0,
-      "CONFIDENCE.UNDEFINED": 0,
-      "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 0,
-      "SEVERITY.MEDIUM": 0,
-      "SEVERITY.UNDEFINED": 0,
-      "loc": 7,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -33915,7 +34019,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 117,
+      "loc": 118,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -33967,7 +34071,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 132,
+      "loc": 133,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -34110,7 +34214,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 0,
+      "loc": 8,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -34123,7 +34227,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 459,
+      "loc": 555,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -34449,7 +34553,7 @@
       "test_name": "hardcoded_password_funcarg"
     },
     {
-      "code": "74                         if not started:\n75                             assert start_message is not None\n76                             started = True\n",
+      "code": "56                         if not started:\n57                             assert start_message is not None\n58                             started = True\n",
       "col_offset": 28,
       "end_col_offset": 60,
       "filename": "saleor/saleor\\asgi\\gzip_compression.py",
@@ -34460,16 +34564,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "line_number": 75,
+      "line_number": 57,
       "line_range": [
-        75
+        57
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
       "test_id": "B101",
       "test_name": "assert_used"
     },
     {
-      "code": "79                     elif message[\"type\"] == \"http.response.body\" and not started:\n80                         assert start_message is not None\n81                         started = True\n",
+      "code": "61                     elif message[\"type\"] == \"http.response.body\" and not started:\n62                         assert start_message is not None\n63                         started = True\n",
       "col_offset": 24,
       "end_col_offset": 56,
       "filename": "saleor/saleor\\asgi\\gzip_compression.py",
@@ -34480,9 +34584,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "line_number": 80,
+      "line_number": 62,
       "line_range": [
-        80
+        62
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
       "test_id": "B101",
@@ -35152,7 +35256,7 @@
       "test_name": "assert_used"
     },
     {
-      "code": "30         loader = context.dataloaders[key]\n31         assert isinstance(loader, cls)\n32         return loader\n",
+      "code": "34         loader = context.dataloaders[key]\n35         assert isinstance(loader, cls)\n36         return loader\n",
       "col_offset": 8,
       "end_col_offset": 38,
       "filename": "saleor/saleor\\graphql\\core\\dataloaders.py",
@@ -35163,16 +35267,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "line_number": 31,
+      "line_number": 35,
       "line_range": [
-        31
+        35
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
       "test_id": "B101",
       "test_name": "assert_used"
     },
     {
-      "code": "37         if current_thread_id != thread_id:\n38             assert current_thread_id is None, (\n39                 \"Dataloaders cannot be shared between threads\"\n40             )\n41 \n",
+      "code": "41         if current_thread_id != thread_id:\n42             assert current_thread_id is None, (\n43                 \"Dataloaders cannot be shared between threads\"\n44             )\n45 \n",
       "col_offset": 12,
       "end_col_offset": 13,
       "filename": "saleor/saleor\\graphql\\core\\dataloaders.py",
@@ -35183,11 +35287,11 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "line_number": 38,
+      "line_number": 42,
       "line_range": [
-        38,
-        39,
-        40
+        42,
+        43,
+        44
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
       "test_id": "B101",
@@ -35306,7 +35410,7 @@
       "test_name": "assert_used"
     },
     {
-      "code": "1348             else:\n1349                 assert order_data.channel\n1350                 lookup_key = f\"shipping_price.{delivery_method.shipping_method.id}\"\n",
+      "code": "1350             else:\n1351                 assert order_data.channel\n1352                 lookup_key = f\"shipping_price.{delivery_method.shipping_method.id}\"\n",
       "col_offset": 16,
       "end_col_offset": 41,
       "filename": "saleor/saleor\\graphql\\order\\bulk_mutations\\order_bulk_create.py",
@@ -35317,16 +35421,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "line_number": 1349,
+      "line_number": 1351,
       "line_range": [
-        1349
+        1351
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
       "test_id": "B101",
       "test_name": "assert_used"
     },
     {
-      "code": "1648         try:\n1649             assert order_data.order\n1650             order = TransactionCreate.validate_input(\n",
+      "code": "1650         try:\n1651             assert order_data.order\n1652             order = TransactionCreate.validate_input(\n",
       "col_offset": 12,
       "end_col_offset": 35,
       "filename": "saleor/saleor\\graphql\\order\\bulk_mutations\\order_bulk_create.py",
@@ -35337,9 +35441,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
-      "line_number": 1649,
+      "line_number": 1651,
       "line_range": [
-        1649
+        1651
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html",
       "test_id": "B101",
@@ -35388,6 +35492,26 @@
       "test_name": "hashlib"
     },
     {
+      "code": "9 def get_subscription_query_hash(subscription_query: str) -> str:\n10     return hashlib.md5(subscription_query.encode(\"utf-8\")).hexdigest()\n11 \n",
+      "col_offset": 11,
+      "end_col_offset": 58,
+      "filename": "saleor/saleor\\graphql\\webhook\\utils.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 327,
+        "link": "https://cwe.mitre.org/data/definitions/327.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "line_number": 10,
+      "line_range": [
+        10
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html",
+      "test_id": "B324",
+      "test_name": "hashlib"
+    },
+    {
       "code": "1005             gateway=CustomPaymentChoices.MANUAL,\n1006             payment_token=\"\",\n1007             currency=order.total.gross.currency,\n1008             email=order.user_email,\n1009             total=order.total.gross.amount,\n1010             order=order,\n1011             external_reference=external_reference,\n1012         )\n1013         payment.charge_status = ChargeStatus.FULLY_CHARGED\n1014         payment.captured_amount = order.total.gross.amount\n1015         payment.save(update_fields=[\"captured_amount\", \"charge_status\", \"modified_at\"])\n",
       "col_offset": 18,
       "end_col_offset": 9,
@@ -35414,6 +35538,126 @@
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html",
       "test_id": "B106",
       "test_name": "hardcoded_password_funcarg"
+    },
+    {
+      "code": "5 \n6 TOKEN_PREAUTHORIZE_SUCCESS = \"1112\"\n7 TOKEN_PREAUTHORIZE_DECLINE = \"1111\"\n",
+      "col_offset": 29,
+      "end_col_offset": 35,
+      "filename": "saleor/saleor\\payment\\gateways\\dummy_credit_card\\__init__.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: '1112'",
+      "line_number": 6,
+      "line_range": [
+        6
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "6 TOKEN_PREAUTHORIZE_SUCCESS = \"1112\"\n7 TOKEN_PREAUTHORIZE_DECLINE = \"1111\"\n8 TOKEN_EXPIRED = \"0069\"\n",
+      "col_offset": 29,
+      "end_col_offset": 35,
+      "filename": "saleor/saleor\\payment\\gateways\\dummy_credit_card\\__init__.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: '1111'",
+      "line_number": 7,
+      "line_range": [
+        7
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "7 TOKEN_PREAUTHORIZE_DECLINE = \"1111\"\n8 TOKEN_EXPIRED = \"0069\"\n9 TOKEN_INSUFFICIENT_FUNDS = \"9995\"\n",
+      "col_offset": 16,
+      "end_col_offset": 22,
+      "filename": "saleor/saleor\\payment\\gateways\\dummy_credit_card\\__init__.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: '0069'",
+      "line_number": 8,
+      "line_range": [
+        8
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "8 TOKEN_EXPIRED = \"0069\"\n9 TOKEN_INSUFFICIENT_FUNDS = \"9995\"\n10 TOKEN_INCORRECT_CVV = \"0127\"\n",
+      "col_offset": 27,
+      "end_col_offset": 33,
+      "filename": "saleor/saleor\\payment\\gateways\\dummy_credit_card\\__init__.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: '9995'",
+      "line_number": 9,
+      "line_range": [
+        9
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "9 TOKEN_INSUFFICIENT_FUNDS = \"9995\"\n10 TOKEN_INCORRECT_CVV = \"0127\"\n11 TOKEN_DECLINE = \"0002\"\n",
+      "col_offset": 22,
+      "end_col_offset": 28,
+      "filename": "saleor/saleor\\payment\\gateways\\dummy_credit_card\\__init__.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: '0127'",
+      "line_number": 10,
+      "line_range": [
+        10
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "10 TOKEN_INCORRECT_CVV = \"0127\"\n11 TOKEN_DECLINE = \"0002\"\n12 \n",
+      "col_offset": 16,
+      "end_col_offset": 22,
+      "filename": "saleor/saleor\\payment\\gateways\\dummy_credit_card\\__init__.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: '0002'",
+      "line_number": 11,
+      "line_range": [
+        11
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
     },
     {
       "code": "305         user_id = None\n306         checkout_token = \"\"\n307         checkout_metadata = None\n",
@@ -35896,7 +36140,7 @@
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "47     MERGE_DISABLED = \"merge_disabled\"\n48     REQUIRE_PASSWORD = \"require_password\"\n49 \n",
+      "code": "65     MERGE_DISABLED = \"merge_disabled\"\n66     REQUIRE_PASSWORD = \"require_password\"\n67 \n",
       "col_offset": 23,
       "end_col_offset": 41,
       "filename": "saleor/saleor\\site\\__init__.py",
@@ -35907,9 +36151,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'require_password'",
-      "line_number": 48,
+      "line_number": 66,
       "line_range": [
-        48
+        66
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
@@ -35936,7 +36180,7 @@
       "test_name": "assert_used"
     },
     {
-      "code": "29     ACCOUNT_CHANGE_EMAIL_REQUESTED = \"account_change_email_requested\"\n30     ACCOUNT_SET_PASSWORD_REQUESTED = \"account_set_password_requested\"\n31     ACCOUNT_CONFIRMED = \"account_confirmed\"\n",
+      "code": "28     ACCOUNT_CHANGE_EMAIL_REQUESTED = \"account_change_email_requested\"\n29     ACCOUNT_SET_PASSWORD_REQUESTED = \"account_set_password_requested\"\n30     ACCOUNT_CONFIRMED = \"account_confirmed\"\n",
       "col_offset": 37,
       "end_col_offset": 69,
       "filename": "saleor/saleor\\webhook\\event_types.py",
@@ -35947,16 +36191,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'account_set_password_requested'",
-      "line_number": 30,
+      "line_number": 29,
       "line_range": [
-        30
+        29
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "199     STAFF_DELETED = \"staff_deleted\"\n200     STAFF_SET_PASSWORD_REQUESTED = \"staff_set_password_requested\"\n201 \n",
+      "code": "195     STAFF_DELETED = \"staff_deleted\"\n196     STAFF_SET_PASSWORD_REQUESTED = \"staff_set_password_requested\"\n197 \n",
       "col_offset": 35,
       "end_col_offset": 65,
       "filename": "saleor/saleor\\webhook\\event_types.py",
@@ -35967,9 +36211,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'staff_set_password_requested'",
-      "line_number": 200,
+      "line_number": 196,
       "line_range": [
-        200
+        196
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",

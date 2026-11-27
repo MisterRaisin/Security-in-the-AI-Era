@@ -9,8 +9,8 @@ All findings below are **tool-reported**. Phase 5 verifies them.
 |---|---|
 | Tool | Bandit 1.9.4 (PyCQA, Apache-2.0), installed from PyPI into a git-ignored `.venv` |
 | Runtime | CPython 3.14.5, Windows 11 |
-| Date of scan | 2026-11-26 (09:15 UTC) |
-| Target | the `saleor/` Python package, scanned recursively: 2,627 files, 223,470 LOC, 0 parse errors |
+| Date of scan | 2026-11-27 (13:44 UTC). A first run on 2026-11-26 had been made against a checkout of the `main` branch by mistake; it was repeated on a clean `git archive` export of commit 441357f and the outputs replaced. |
+| Target | the `saleor/` Python package, scanned recursively: 2,635 files, 226,990 LOC, 0 parse errors |
 | Excluded | test code only (`tests/`, `test_*.py`, `conftest.py`). Migrations, management commands and plugins are included. |
 | Config file | `Phase3/bandit.yaml` (exclusions only; no plugins skipped, no severity or confidence threshold) |
 | Suppressions | none. The code base has no `# nosec` markers (0 lines skipped). |
@@ -34,20 +34,20 @@ All of these rules are **syntactic AST pattern checks inside a single function**
 
 Complete output: `Phase3/scan/bandit_full.{json,txt}` and `Phase3/scan/bandit_injection_xss.{json,txt}`.
 
-**Full scan: 89 results** (High 2, Medium 1, Low 86).
+**Full scan: 96 results** (High 3, Medium 1, Low 92).
 
 | Rule | Count | In scope? |
 |---|---|---|
 | B608 `hardcoded_sql_expressions` (CWE-89) | 1 | **Yes**, SQL injection |
-| B105 / B106 hardcoded password string / funcarg (CWE-259) | 47 / 2 | No. These are credentials, and are mostly token names such as `"password_reset_link_sent"` |
+| B105 / B106 hardcoded password string / funcarg (CWE-259) | 53 / 2 | No. These are credentials, and are mostly token names such as `"password_reset_link_sent"` |
 | B101 `assert_used` (CWE-703) | 20 | No |
 | B311 `random` (CWE-330) | 16 | No (cryptography) |
-| B324 `hashlib` MD5 (CWE-327) | 2 | No. These are cache keys (`graphql/app/dataloaders/app.py:17`, `graphql/utils/__init__.py:276`) |
+| B324 `hashlib` MD5 (CWE-327) | 3 | No. These are cache keys and query hashes (`graphql/app/dataloaders/app.py:17`, `graphql/utils/__init__.py:276`, `graphql/webhook/utils.py:10`) |
 | B112 `try_except_continue` | 1 | No |
 
 **Scoped scan: 1 result**, the same B608 hit. Every other injection and XSS plugin returned zero results.
 
-No Bandit result falls in the Phase 2 component files (C1–C4). The only results there are two B101 `assert` hits in `graphql/order/bulk_mutations/order_bulk_create.py`, which are out of scope.
+No Bandit result falls in the Phase 2 component files (C1–C4). The nearest are two out-of-scope B101 `assert` hits in `graphql/order/bulk_mutations/order_bulk_create.py:1351,1651`, which is not one of those files.
 
 ## 5.3 Findings Table
 
@@ -55,7 +55,7 @@ Initial assessment is one of: **PV** = potentially valid, **FI** = requires furt
 
 | ID | Vulnerability type | File and line | Rule | Source | Sink | Tool explanation | Initial assessment |
 |---|---|---|---|---|---|---|---|
-| SA1 | SQL injection (CWE-89) | `discount/models.py:477-480` (`PromotionRule.get_old_channel_listing_ids`) | Bandit B608 `hardcoded_sql_expressions` (Medium / Medium) | `qunatity` parameter, always `len(rules_to_create)` | `cursor.execute(f"SELECT nextval(…) FROM generate_series(1, {qunatity})")` | "Possible SQL injection vector through string-based query construction": an f-string SQL literal is passed directly to `execute` | **FP** |
+| SA1 | SQL injection (CWE-89) | `discount/models.py:477-480` (`PromotionRule.get_old_channel_listing_ids`) | Bandit B608 `hardcoded_sql_expressions` (Medium / Medium) | `qunatity` (sic, Saleor's spelling) parameter, always `len(rules_to_create)` | `cursor.execute(f"SELECT nextval(…) FROM generate_series(1, {qunatity})")` | "Possible SQL injection vector through string-based query construction": an f-string SQL literal is passed directly to `execute` | **FP** |
 
 ## 5.4 Analysis
 
@@ -80,13 +80,13 @@ Initial assessment is one of: **PV** = potentially valid, **FI** = requires furt
 - **Assessment: FP.** No attacker-controlled string can reach the interpolation. The pattern is still poor practice; passing the value as `%s` with a parameter list would remove the warning.
 
 ### Quality and limitations
-- **Precision.** There is 1 in-scope result, and it is a false positive. The other 88 results are outside injection and XSS. Most are noise for this assignment, such as the 47 B105 hits on string constants that contain "password" or "token".
+- **Precision.** There is 1 in-scope result, and it is a false positive. The other 95 results are outside injection and XSS. Most are noise for this assignment, such as the 53 B105 hits on string constants that contain "password" or "token".
 - **No taint analysis.** B608 judges by syntax only. It flagged the harmless `int` interpolation above. It stayed silent on `core/management/commands/populatedb.py:78` (`cursor.execute(commands.getvalue())`), which executes a dynamically built SQL string, because no SQL literal is visible at the call. That case is not exploitable either: Django's `sqlsequencereset` generates the SQL, and the command is CLI-only.
-- **Saleor avoids the APIs that Bandit knows.** The non-test code has no `subprocess`/`os.system`, `eval`/`exec`, `.extra()`/`RawSQL`/`.raw()`, `mark_safe`/`format_html`, Jinja2 or Mako. Every other non-migration `cursor.execute` uses `%s` parameters (`core/db/locks.py:36-39`) or constant strings (`order/models.py:104`, `discount/models.py:400`). So the empty scoped scan mostly reflects the rule set's narrow coverage.
+- **Saleor avoids the APIs that Bandit knows.** The non-test code has no `subprocess`/`os.system`, `eval`/`exec`, `.extra()`/`RawSQL`/`.raw()`, `mark_safe`/`format_html`, Jinja2 or Mako. Apart from `populatedb` above, every other non-migration `cursor.execute` uses `%s` parameters (`core/db/locks.py:36-39`) or constant strings (`order/models.py:104`, `discount/models.py:400`). So the empty scoped scan mostly reflects the rule set's narrow coverage.
 - **Framework-specific sinks are not modelled.** Injection and XSS in Saleor run through Django ORM lookups, PostgreSQL `tsquery`, nh3 sanitizers, EditorJS JSON and pybars templates. Bandit has no rules for any of these. It also cannot follow data across GraphQL resolvers, Celery tasks or the database.
 - **Custom rules.** Bandit supports custom checks only as Python plugins (entry points), not declarative rules. Phase 3 uses the built-in rule set only.
 
-## Comparison with LLM Findings (Phase 2)
+## 5.5 Comparison with LLM Findings (Phase 2)
 
 | LLM finding | Bandit | Why Bandit did or did not report it |
 |---|---|---|
@@ -95,21 +95,21 @@ Initial assessment is one of: **PV** = potentially valid, **FI** = requires furt
 | L3, L4, L5 EditorJS attribute / URL / config sanitization | Not reported | Sanitizer-sufficiency logic (nh3, urllib3). There is no rule for it. |
 | L7, L10 `pybars.strlist` bypasses escaping (`plugins/email_common.py:139`, `:191`) | Not reported | This is the pybars equivalent of `mark_safe`, but B308/B703/B704 recognise only Django and markupsafe. |
 | L8 `%`-format in `ValidationError` (`graphql/account/i18n.py:95`) | Not reported | No rule |
-| L9, L11 URL scheme / host validation (`core/utils/url.py`, `type_handlers.py:506-513`) | Not reported | Logic flaw, not an API pattern |
+| L9 `order_details_url` in an email `<a href>` (`confirm_order.html:95`, `staff_confirm_order.html:197`); L11 file-URL prefix check (`type_handlers.py:506-513`) | Not reported | Logic flaw in URL handling, not an API pattern |
 | L12, L13 plain-text / derived attribute values | Not reported | Requires data flow to a consumer |
 | — | **SA1** (FP) | Not reported by the LLM. `discount/` was not in the Phase 2 file set. |
 
 **Overlap:** none. No issue was reported by both Bandit and the LLM. Bandit adds one finding, SA1, which is a likely false positive.
 
-**Summary.** The LLM found issues in how the application's own logic handles untrusted data, such as a deny-list sanitizer, a helper that bypasses escaping and a URL validator. Bandit cannot express any of these. Bandit's value here is mainly negative evidence: across the whole package it confirmed that the usual dangerous Python APIs are absent. That agrees with the LLM's "not vulnerable" conclusions for OS command injection, raw SQL and template injection (Phase 2 §4.5).
+**Summary.** The LLM found issues in how the application's own logic handles untrusted data, such as a deny-list sanitizer, a helper that bypasses escaping and a URL validator. Bandit cannot express any of these. Bandit's value here is mainly negative evidence: across the whole package it confirmed that the usual dangerous Python APIs are absent. That agrees with the paths Phase 2 judged not vulnerable: SQL injection through `SearchQuery`, SSTI in email templates and OS command injection (Phase 2, list after the §4.5 table).
 
-## Appendix: scan files
+## 5.6 Appendix: scan files
 
 | File | Content |
 |---|---|
 | `Phase3/bandit.yaml` | Bandit configuration (exclusions) |
 | `Phase3/run_bandit.sh` | Exact commands for both runs |
-| `Phase3/scan/bandit_full.json`, `.txt` | Complete scan output (89 results, per-file metrics) |
+| `Phase3/scan/bandit_full.json`, `.txt` | Complete scan output (96 results, per-file metrics) |
 | `Phase3/scan/bandit_injection_xss.json`, `.txt` | Injection/XSS-only scan output (1 result) |
 
 Reproduce from the HW1 root: `py -m venv .venv`, then `.venv/Scripts/python -m pip install bandit==1.9.4`, then `bash Phase3/run_bandit.sh`.

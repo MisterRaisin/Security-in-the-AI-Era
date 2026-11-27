@@ -1,4 +1,4 @@
-Run started:2026-11-26 09:16:08.030124+00:00
+Run started:2026-11-27 13:45:01.433510+00:00
 
 Test results:
 >> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'password_reset_link_sent'
@@ -145,20 +145,20 @@ Test results:
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
-   Location: saleor/saleor\asgi\gzip_compression.py:75:28
-74	                        if not started:
-75	                            assert start_message is not None
-76	                            started = True
+   Location: saleor/saleor\asgi\gzip_compression.py:57:28
+56	                        if not started:
+57	                            assert start_message is not None
+58	                            started = True
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
-   Location: saleor/saleor\asgi\gzip_compression.py:80:24
-79	                    elif message["type"] == "http.response.body" and not started:
-80	                        assert start_message is not None
-81	                        started = True
+   Location: saleor/saleor\asgi\gzip_compression.py:62:24
+61	                    elif message["type"] == "http.response.body" and not started:
+62	                        assert start_message is not None
+63	                        started = True
 
 --------------------------------------------------
 >> Issue: [B311:blacklist] Standard pseudo-random generators are not suitable for security/cryptographic purposes.
@@ -508,22 +508,22 @@ Test results:
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
-   Location: saleor/saleor\graphql\core\dataloaders.py:31:8
-30	        loader = context.dataloaders[key]
-31	        assert isinstance(loader, cls)
-32	        return loader
+   Location: saleor/saleor\graphql\core\dataloaders.py:35:8
+34	        loader = context.dataloaders[key]
+35	        assert isinstance(loader, cls)
+36	        return loader
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
-   Location: saleor/saleor\graphql\core\dataloaders.py:38:12
-37	        if current_thread_id != thread_id:
-38	            assert current_thread_id is None, (
-39	                "Dataloaders cannot be shared between threads"
-40	            )
-41	
+   Location: saleor/saleor\graphql\core\dataloaders.py:42:12
+41	        if current_thread_id != thread_id:
+42	            assert current_thread_id is None, (
+43	                "Dataloaders cannot be shared between threads"
+44	            )
+45	
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
@@ -592,20 +592,20 @@ Test results:
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
-   Location: saleor/saleor\graphql\order\bulk_mutations\order_bulk_create.py:1349:16
-1348	            else:
-1349	                assert order_data.channel
-1350	                lookup_key = f"shipping_price.{delivery_method.shipping_method.id}"
+   Location: saleor/saleor\graphql\order\bulk_mutations\order_bulk_create.py:1351:16
+1350	            else:
+1351	                assert order_data.channel
+1352	                lookup_key = f"shipping_price.{delivery_method.shipping_method.id}"
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
    Severity: Low   Confidence: High
    CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b101_assert_used.html
-   Location: saleor/saleor\graphql\order\bulk_mutations\order_bulk_create.py:1649:12
-1648	        try:
-1649	            assert order_data.order
-1650	            order = TransactionCreate.validate_input(
+   Location: saleor/saleor\graphql\order\bulk_mutations\order_bulk_create.py:1651:12
+1650	        try:
+1651	            assert order_data.order
+1652	            order = TransactionCreate.validate_input(
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
@@ -630,6 +630,16 @@ Test results:
 277	    return f"{label}:{query_hash}"
 
 --------------------------------------------------
+>> Issue: [B324:hashlib] Use of weak MD5 hash for security. Consider usedforsecurity=False
+   Severity: High   Confidence: High
+   CWE: CWE-327 (https://cwe.mitre.org/data/definitions/327.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html
+   Location: saleor/saleor\graphql\webhook\utils.py:10:11
+9	def get_subscription_query_hash(subscription_query: str) -> str:
+10	    return hashlib.md5(subscription_query.encode("utf-8")).hexdigest()
+11	
+
+--------------------------------------------------
 >> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: ''
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
@@ -646,6 +656,66 @@ Test results:
 1013	        payment.charge_status = ChargeStatus.FULLY_CHARGED
 1014	        payment.captured_amount = order.total.gross.amount
 1015	        payment.save(update_fields=["captured_amount", "charge_status", "modified_at"])
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: '1112'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\payment\gateways\dummy_credit_card\__init__.py:6:29
+5	
+6	TOKEN_PREAUTHORIZE_SUCCESS = "1112"
+7	TOKEN_PREAUTHORIZE_DECLINE = "1111"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: '1111'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\payment\gateways\dummy_credit_card\__init__.py:7:29
+6	TOKEN_PREAUTHORIZE_SUCCESS = "1112"
+7	TOKEN_PREAUTHORIZE_DECLINE = "1111"
+8	TOKEN_EXPIRED = "0069"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: '0069'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\payment\gateways\dummy_credit_card\__init__.py:8:16
+7	TOKEN_PREAUTHORIZE_DECLINE = "1111"
+8	TOKEN_EXPIRED = "0069"
+9	TOKEN_INSUFFICIENT_FUNDS = "9995"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: '9995'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\payment\gateways\dummy_credit_card\__init__.py:9:27
+8	TOKEN_EXPIRED = "0069"
+9	TOKEN_INSUFFICIENT_FUNDS = "9995"
+10	TOKEN_INCORRECT_CVV = "0127"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: '0127'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\payment\gateways\dummy_credit_card\__init__.py:10:22
+9	TOKEN_INSUFFICIENT_FUNDS = "9995"
+10	TOKEN_INCORRECT_CVV = "0127"
+11	TOKEN_DECLINE = "0002"
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: '0002'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: saleor/saleor\payment\gateways\dummy_credit_card\__init__.py:11:16
+10	TOKEN_INCORRECT_CVV = "0127"
+11	TOKEN_DECLINE = "0002"
+12	
 
 --------------------------------------------------
 >> Issue: [B105:hardcoded_password_string] Possible hardcoded password: ''
@@ -892,10 +962,10 @@ Test results:
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
-   Location: saleor/saleor\site\__init__.py:48:23
-47	    MERGE_DISABLED = "merge_disabled"
-48	    REQUIRE_PASSWORD = "require_password"
-49	
+   Location: saleor/saleor\site\__init__.py:66:23
+65	    MERGE_DISABLED = "merge_disabled"
+66	    REQUIRE_PASSWORD = "require_password"
+67	
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
@@ -912,20 +982,20 @@ Test results:
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
-   Location: saleor/saleor\webhook\event_types.py:30:37
-29	    ACCOUNT_CHANGE_EMAIL_REQUESTED = "account_change_email_requested"
-30	    ACCOUNT_SET_PASSWORD_REQUESTED = "account_set_password_requested"
-31	    ACCOUNT_CONFIRMED = "account_confirmed"
+   Location: saleor/saleor\webhook\event_types.py:29:37
+28	    ACCOUNT_CHANGE_EMAIL_REQUESTED = "account_change_email_requested"
+29	    ACCOUNT_SET_PASSWORD_REQUESTED = "account_set_password_requested"
+30	    ACCOUNT_CONFIRMED = "account_confirmed"
 
 --------------------------------------------------
 >> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'staff_set_password_requested'
    Severity: Low   Confidence: Medium
    CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
    More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
-   Location: saleor/saleor\webhook\event_types.py:200:35
-199	    STAFF_DELETED = "staff_deleted"
-200	    STAFF_SET_PASSWORD_REQUESTED = "staff_set_password_requested"
-201	
+   Location: saleor/saleor\webhook\event_types.py:196:35
+195	    STAFF_DELETED = "staff_deleted"
+196	    STAFF_SET_PASSWORD_REQUESTED = "staff_set_password_requested"
+197	
 
 --------------------------------------------------
 >> Issue: [B101:assert_used] Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
@@ -942,19 +1012,19 @@ Test results:
 --------------------------------------------------
 
 Code scanned:
-	Total lines of code: 223470
+	Total lines of code: 226990
 	Total lines skipped (#nosec): 0
 	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
 
 Run metrics:
 	Total issues (by severity):
 		Undefined: 0
-		Low: 86
+		Low: 92
 		Medium: 1
-		High: 2
+		High: 3
 	Total issues (by confidence):
 		Undefined: 0
 		Low: 0
-		Medium: 50
-		High: 39
+		Medium: 56
+		High: 40
 Files skipped (0):
