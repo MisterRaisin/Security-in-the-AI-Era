@@ -83,7 +83,7 @@ The database is stored in the Docker volume `saleor_saleor-db`. The compose proj
 |---|---|
 | `Assignment1.pdf` | The assignment |
 | `Application_Selection.md` | Choice of application and attacker models (`.html` version alongside) |
-| `Application_Selection_original.md` | Snapshot of the original proposal, before TA feedback |
-| `Phase1/` … `Phase5/` | Report and evidence for each phase |
+| `Phase1/` … `Phase7/` | Report and evidence for each phase |
+| `Final/` | Final report (Markdown, HTML, figures) |
 | `saleor/` | Saleor submodule (application under test) |
 | `docker-compose.local.yml` | Local stack: API, worker, Postgres, Redis, dashboard |
