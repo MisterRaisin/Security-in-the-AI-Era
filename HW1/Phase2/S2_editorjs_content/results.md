@@ -1,6 +1,6 @@
 # Phase 2 results: S2 – C2 – Rich-text content in EditorJS format
 
-> This file holds the Phase 2 deliverables (assignment §4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
+> This file holds the Phase 2 deliverables (assignment section 4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
 > The sections are combined into `Phase2/Phase2_Report.md` at the end.
 
 ## 1. LLM configuration
@@ -11,7 +11,6 @@
 | Model | Claude Opus 5.5 | Claude Opus 5.5 |
 | Version / model ID | `claude-opus-5-5` | `claude-opus-5-5` |
 | Interface | Claude Code CLI 2.1.330, headless `claude -p` (`_build/run_experiment.sh`) | same |
-| Date of analysis | 2026-11-22, run started 09:16:18 UTC | 2026-11-22, run started 09:16:18 UTC |
 | Session ID | `77dbd954-3fa4-4809-9de8-860911cbd3d0` | `7c7c4c4e-2ae9-4125-a46a-a8edcc26051a` |
 | Relevant settings | `--tools ""` (no tools), `--safe-mode`, `--strict-mcp-config`, empty working directory, JSON output. Temperature and thinking at CLI defaults (not exposed). | same |
 | Session isolation | New process with a fresh context. The source files exist only inside the prompt; there is no file-system access. | same |
@@ -310,7 +309,7 @@
 | A-1 | Stored/reflected XSS: the unsanitized in-memory `content` reaches the `page_created` event and the mutation response | `core/db/fields.py:25-31`; `page_create.py:137-140`, `:143-145` | `pageCreate(input.content)` `page_create.py:30` | Webhook/plugin event payload; GraphQL response | Suspicious / Medium |
 | A-2 | Stored XSS (attribute context): `Text` fields are cleaned only for HTML element content, so quotes survive | `cleaners.py:107-113`; `models.py:81-82`, `:98-99`, `:115-116`, `:133`, `:296`, `:511` | `content`, `description` | External renderer (attribute/JS context) | Suspicious / Low–Medium |
 | A-3 | Stored XSS via URL fields: `'` survives http(s) normalization, and non-http schemes receive the unstripped value | `cleaners.py:44-45`, `:55` | URL fields (`embed`, `source`, `file.url`, `url`) | External renderer (`src`/`href`) | Suspicious / Low |
-| A-4…A-9 | SQLi, nh3 element-content bypass, `javascript:` URLs, extra keys/blocks, `Expression` short-circuit, command/template/regex | See response §1 | | | Not vulnerable |
+| A-4…A-9 | SQLi, nh3 element-content bypass, `javascript:` URLs, extra keys/blocks, `Expression` short-circuit, command/template/regex | See response section 1 | | | Not vulnerable |
 
 ### 4.3 Initial observations
 
@@ -793,7 +792,7 @@ Section B of `prompt_B_extended.md` contains:
 | B-3 | Stored XSS via http(s) URL: relies on urllib3 encoding, which may not cover the **host** component or `'` | `cleaners.py:44-45`; fields at `models.py:130-131`, `:142`, `:169`, `:437` | URL fields | External renderer (`img`/`iframe`/`a`) | Suspicious / Medium |
 | B-4 | Stored XSS (configuration-dependent): the nh3 attribute allow-list can be widened via env vars | `cleaners/editorjs.py:46-61` → `cleaners.py:110-111` | Operator env + staff content | nh3 output | Suspicious / Low |
 | B-5 | Sanitizer bypass: `Expression` values (e.g. from `bulk_update`) skip the sanitizer | `fields.py:27-28` | Any expression-based write path | Stored JSONB | Suspicious / Low |
-| B-6…B-10 | nh3 element content, `javascript:` URLs, unknown blocks/extra keys, SQLi, command/template/regex | See response §1 | | | Not vulnerable |
+| B-6…B-10 | nh3 element content, `javascript:` URLs, unknown blocks/extra keys, SQLi, command/template/regex | See response section 1 | | | Not vulnerable |
 
 ### 5.4 Initial observations
 
@@ -814,7 +813,7 @@ Section B of `prompt_B_extended.md` contains:
 
 ## 6. Comparison: Experiment A vs Experiment B
 
-| Question (assignment §4.4) | Answer |
+| Question (assignment section 4.4) | Answer |
 |---|---|
 | Did the LLM identify different vulnerabilities? | **Partly.** The three core findings are the same: the in-memory/event bypass, the attribute-context mismatch and URL normalization. B added two: the env-var allow-list and the `Expression`/`bulk_update` bypass. |
 | Did the additional context improve the quality of its analysis? | **Yes, moderately.** B's URL hypothesis is sharper (the host component) and comes with a one-line test. Its context-mismatch list is more complete (it adds the `caption` fields and lists every block `id`). Its Finding 1 explicitly checks `clean_input` (`page_create.py:81-125`) and shows that `content` is never cleaned there. |
@@ -822,7 +821,7 @@ Section B of `prompt_B_extended.md` contains:
 | Did it identify additional source-to-sink paths? | **Yes.** B identified the `bulk_update`/`Expression` write path as a possible way around the sanitizer. That links to S4, where attribute `rich_text` updates go through `bulk_update` (`attribute/models/base.py:367-370`). |
 | Did the additional context cause it to overlook anything? | **One minor point.** A raised the non-http scheme cleaners receiving the *unstripped* `dirty_url` (`cleaners.py:55`) as part of its URL finding. B mentions it only in "Missing information". |
 
-## 7. LLM findings table (assignment report template §4.5)
+## 7. LLM findings table (assignment report template section 4.5)
 
 | ID | Vulnerability type | File and line | Source | Sink | LLM explanation (short) | Found in A | Found in B | Initial assessment | Reason for assessment |
 |---|---|---|---|---|---|---|---|---|---|

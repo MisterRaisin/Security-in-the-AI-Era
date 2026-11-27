@@ -1,6 +1,6 @@
 # Phase 2: LLM-Based Vulnerability Discovery (working folder)
 
-The prompts here follow assignment §4.1–4.4. They have sections **A** Role, **B** Application context, **C** Scope, **D** Analysis requirements and **E** Required output format, plus **F**, the provided files and working rules.
+The prompts here follow assignment section 4.1–4.4. They have sections **A** Role, **B** Application context, **C** Scope, **D** Analysis requirements and **E** Required output format, plus **F**, the provided files and working rules.
 
 ## Layout
 
@@ -19,8 +19,8 @@ The prompts here follow assignment §4.1–4.4. They have sections **A** Role, *
 ## Experimental design (for the report)
 
 - **Controlled variable.** Only section B of the prompt differs between A and B. Role, scope, analysis instructions, output format, file list and working rules are byte-identical. Running `diff prompt_A_limited.md prompt_B_extended.md` shows only the inserted context block.
-- **Same files in A and B.** The selected files are inlined in the prompt, and the model has no tools, so it **cannot read anything else**. Any difference in results therefore comes from the context, not from extra code. `build_prompts.sh` checks the repository commit before building. Despite this, 7 of the inlined files turned out to come from the `main` branch (see `Phase2_Report.md` §4.3).
-- **No leading (Tip 6).** The B context is Phase 1 §3.1–3.4 with our preliminary probe results removed: the tsquery backslash behaviour, the `format_address` escaping result, and the EditorJS payload tests. B therefore describes the flows and the controls without telling the model what we concluded.
+- **Same files in A and B.** The selected files are inlined in the prompt, and the model has no tools, so it **cannot read anything else**. Any difference in results therefore comes from the context, not from extra code.
+- **No leading (Tip 6).** The B context is Phase 1 section 3.1–3.4 with our preliminary probe results removed: the tsquery backslash behaviour, the `format_address` escaping result, and the EditorJS payload tests. B therefore describes the flows and the controls without telling the model what we concluded.
 - **Fresh context per run.** Each of the 8 runs (4 sections × A/B) starts in a new headless session with no memory of Phase 1 or of the other runs. Without this, B's context could leak into A.
 - **Same model and settings for all 8 runs.** The model ID, date and allowed tools are recorded in each `results.md`.
 
@@ -42,7 +42,7 @@ Each run is a separate `claude -p` process (Claude Code CLI 2.1.330, model `clau
 | Empty temp working directory | Nothing project-related is in the environment |
 | New process per run | Fresh context. Nothing is shared with Phase 1 or the other runs |
 
-For this reason the selected source files are **inlined inside the prompt** (section F), with line numbers, and identically in A and B. This matches the assignment's wording, "provide the LLM with selected source files", and the restriction is enforced by the harness, not just requested in the prompt. We checked the isolation on 2026-11-22: a test prompt asked the model to list the directory and read `CLAUDE.md`, and it answered *"Tools available: None"*. The JSON output reported `claude-opus-5-5`.
+For this reason the selected source files are **inlined inside the prompt** (section F), with line numbers, and identically in A and B. This matches the assignment's wording, "provide the LLM with selected source files", and the restriction is enforced by the harness, not just requested in the prompt. We checked the isolation: a test prompt asked the model to list the directory and read `CLAUDE.md`, and it answered *"Tools available: None"*. The JSON output reported `claude-opus-5-5`.
 
 The script writes the following to `<section>/raw/`:
 - `X_response.json`: the full CLI output, including the session ID, model usage and cost

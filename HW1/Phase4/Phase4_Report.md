@@ -10,13 +10,12 @@ All findings below are **tool-reported or produced by controlled manual tests on
 
 | Tool | Version | Role |
 |---|---|---|
-| OWASP ZAP | 2.17.0 (`zaproxy/zap-stable`, image built 2026-11-03), run headless via the Automation Framework | Crawl/explore the GraphQL API, passive scan, guided active scan (injection + XSS policy) |
+| OWASP ZAP | 2.17.0 (`zaproxy/zap-stable`), run headless via the Automation Framework | Crawl/explore the GraphQL API, passive scan, guided active scan (injection + XSS policy) |
 | sqlmap | 1.9.11 (PyPI, run in `python:3.12-slim`) | Focused SQL-injection testing of the five search/filter parameters |
 | Mailpit | 1.34.0 (`axllent/mailpit`) | Local SMTP sink, to capture the order-confirmation emails for the HTML-injection test (L7) |
 | Manual harness | Node 24 + `playwright-core` 1.48.2 driving the installed Google Chrome 158 | Scripted GraphQL requests and dashboard rendering checks (sinks that automated DAST cannot judge) |
-| Date of testing | 2026-11-27 | |
 
-**Why a guided scan and a manual harness, not only a point-and-shoot scan.** Saleor exposes a **single GraphQL endpoint**. A classic DAST spider sees one URL and one POST body; it has no form fields, no query-string parameters and no links to follow. ZAP's GraphQL add-on compensates by generating one operation per schema field, but (as §6.2 shows) the overwhelming majority of those generated operations are rejected by GraphQL validation, channel rules or permissions **before any Saleor resolver runs**. So the DAST work here is in three layers:
+**Why a guided scan and a manual harness, not only a point-and-shoot scan.** Saleor exposes a **single GraphQL endpoint**. A classic DAST spider sees one URL and one POST body; it has no form fields, no query-string parameters and no links to follow. ZAP's GraphQL add-on compensates by generating one operation per schema field, but (as section 6.2 shows) the overwhelming majority of those generated operations are rejected by GraphQL validation, channel rules or permissions **before any Saleor resolver runs**. So the DAST work here is in three layers:
 
 1. **ZAP default exploration** of the whole schema (anonymous) — to measure how little an unguided GraphQL scan actually reaches.
 2. **ZAP guided active scan** — 22 hand-built *valid* requests, one per Phase 1 input, every user-controlled value passed as a GraphQL **variable** so ZAP injects into exactly the right place, scanned with an injection + XSS-only policy.
@@ -40,7 +39,7 @@ Two Saleor **App** tokens are used (created by `setup_apps.mjs`, stored in the g
 | `phase4-zap-scanner` | all | the authenticated scanner for staff-only operations (orders, attributes, page/product writes) |
 | `phase4-attacker` | `MANAGE_PRODUCTS`, `MANAGE_PAGES` | the limited stored-XSS attacker of models #2 / #4 |
 
-**Recorded configuration changes** (local instance only): the User Emails and Admin Emails plugins were pointed at Mailpit (`host=phase4-mailpit, port=1025`) and a staff notification recipient linked to the admin user was added, so the order-confirmation emails are actually sent and captured (test M12). The dummy payment gateway (`mirumee.payments.dummy`) was already active in the sample data and was used to complete guest checkouts. A database snapshot was taken before Phase 4 (`pg_dump -Fc`) and is kept outside the repo.
+**Recorded configuration changes** (local instance only): the User Emails and Admin Emails plugins were pointed at Mailpit (`host=phase4-mailpit, port=1025`) and a staff notification recipient linked to the admin user was added, so the order-confirmation emails are actually sent and captured (test M12). The dummy payment gateway (`mirumee.payments.dummy`) was already active in the sample data and was used to complete guest checkouts.
 
 ---
 
@@ -137,7 +136,7 @@ Inert markers only: quote/apostrophe characters (attribute-breakout test), `data
 | M08 | L6 | `onclick` in the DB after the **create** path vs the **update (`bulk_update`)** path | **absent on both** → the sanitizer runs on `bulk_update` too → **L6 false positive, confirmed** |
 | M09 | L11 | file-attribute URL after the storage-root prefix | `…/media/https://example.invalid/x.pdf` and `…/media///example.invalid/x.pdf` returned **verbatim** as `file.url`; a `javascript:` remainder is **neutralised** (routed through storage, percent-encoded) → off-storage **link** injection, not XSS |
 | M10 | L12 | `plainText` stored and returned raw | stored raw in the DB **and** returned raw in the JSON response (correct for a JSON API) |
-| M12, M12b | L7 | guest-checkout `firstName` in the order-confirmation emails | rendered unescaped. Two checkouts were needed: order #21 (`<b data-p4=1>`) produced the customer email; the staff email is only sent once the notification recipient is linked to a staff user, so a second checkout, order #22 (`<b data-p4s=1>`), produced the staff email. The original M12 log was later overwritten by the Phase 7 retest, which reused the script (now `../Phase7/retest_L7_checkout.log`); the captured emails are unaffected. |
+| M12, M12b | L7 | guest-checkout `firstName` in the order-confirmation emails | rendered unescaped. Two checkouts were needed: order #21 (`<b data-p4=1>`) produced the customer email; the staff email is only sent once the notification recipient is linked to a staff user, so a second checkout, order #22 (`<b data-p4s=1>`), produced the staff email. |
 
 ### M11 — does the dashboard execute any stored payload? (the real stored-XSS sink)
 The dashboard (React, 3.23.46) is the only in-environment HTML renderer. Logged in as the superuser, each stored item was opened, collapsed sections expanded, the body hovered, and the console + DOM inspected (`scripts/m11b_dashboard.mjs`, `m11c_l4img.mjs`). **No `console.log('P4…')` ever fired** and **no attribute breakout node was ever created.**
@@ -178,27 +177,30 @@ PV = potentially valid, FI = needs investigation, FP = likely false positive.
 | D6 (=L8) | `%`-format string | `checkoutCreate` | `phone` | manual | n/a (manual test M04) | `%(x)s` | format directive evaluated in error text | **FI (low)** |
 | D7 (=L11) | Off-storage/stored link via file URL | `productUpdate(attributes.file)` | `file` | manual | n/a (manual test M09) | `<root>https://example.invalid/…` | returned verbatim; dashboard shows label only | **FI** (link injection; not XSS) |
 | D8 (=L9) | URL scheme → email `href` | `redirectUrl` | `redirectUrl` | manual | n/a (manual test M13) | `javascript://localhost/…` | accepted by the validator | **FI (low)** |
-| — (L2/L3/L4/L12) | Stored XSS candidates | dashboard sinks | — | manual | n/a (manual tests M05–M11) | inert markers | **no execution in the dashboard** | **FP/unconfirmed in dashboard** |
+| D9 (=L2) | Unsanitized content in the mutation response | `pageCreate` | `content` | manual | n/a (manual test M05) | `<b onclick="…">` | `onclick` in the response only; database clean | **FI** |
+| — (L3/L4/L6/L12) | Stored XSS candidates | dashboard sinks | — | manual | n/a (manual tests M06–M11) | inert markers | **no execution in the dashboard** | not reported as DAST findings |
 
 ---
 
 ## 6.6 Comparison with LLM (Phase 2) and SAST (Phase 3)
 
-| Underlying issue | LLM (P2) | SAST / Bandit (P3) | DAST (P4) | Note |
+Manual testing is part of DAST, so the DAST column counts both the scanners and the manual tests.
+
+| Underlying issue | LLM | SAST (Bandit) | DAST | Note |
 |---|---|---|---|---|
-| L1 tsquery injection | ✔ (both A/B) | ✗ | ✔ (manual M03; **error reproduced**) | Neither ZAP nor sqlmap flagged it — no rule models the `tsquery` language; found only by driving the input and reading the DB error. |
-| L7 email HTML injection | ✔ | ✗ | ✔ (manual M12, **end-to-end**) | The finding with the highest impact. It is reachable only by completing a checkout and reading the raw email, which a spider does not do. |
-| L6 `bulk_update` bypass | ✔ (FI) | ✗ | ✔ **refuted** (M08) | DAST turned an LLM "investigate" into a confirmed FP by comparing DB rows on both write paths. |
-| L11 off-storage file URL | ✔ | ✗ | ✔ (M09) — link injection, not XSS | |
-| L2/L3/L4/L12 stored-XSS candidates | ✔ | ✗ | ✔ **not executed** in the dashboard (M05–M12) | DAST supplied the missing browser evidence the LLM could not. |
-| L8 phone format string | ✔ (A only) | ✗ | ✔ (M04) | |
-| L9 redirect scheme | ✔ | ✗ | ✔ (M13) | |
-| SA1 f-string SQL (`discount/models.py`) | ✗ | ✔ (B608) | ✗ | Not reachable by DAST: the value is an `int` length; outside the Phase 2 file set. |
-| ZAP D1/D2 alerts | ✗ | ✗ | ✔ (but **FP**) | Pure DAST noise; no counterpart in LLM or SAST. |
+| L1 `tsquery` injection | Yes | No | Yes (M03, D4) | Error reproduced. No ZAP or sqlmap rule models `tsquery`. |
+| L7 email HTML injection | Yes | No | Yes (M12, D5) | Reachable only by completing a checkout and reading the email. |
+| L2 unsanitized page content in the response | Yes | No | Yes (M05, D9) | The gap is visible only in the mutation response. |
+| L11 external file link | Yes | No | Yes (M09, D7) | Link injection, not XSS. |
+| L8 phone format string | Yes (A only) | No | Yes (M04, D6) | |
+| L9 redirect scheme | Yes | No | Yes (M13, D8) | |
+| L3, L4, L6, L12 stored-XSS candidates | Yes | No | No (tested, nothing executed) | DAST supplied the browser and database evidence that rules them out. |
+| SA1 f-string SQL | No | Yes (B608) | No | The value is an integer. |
+| ZAP D1 and D2 alerts | No | No | Yes (false positives) | No counterpart in LLM or SAST. |
 
-**What DAST added.** Zero *new* true vulnerabilities over the LLM, and 59 automated false positives (2 SQLi + 57 "XSS-in-JSON"). Its real value was **verification**: it reproduced L1 as a live database error, proved L7 end-to-end in captured emails, and — through manual dashboard testing — showed that none of the stored-XSS candidates (L2, L3, L4, L11, L12) execute in the only in-environment renderer. The automated scanners (ZAP active rules, sqlmap) found **nothing exploitable**; every true or interesting result came from manual tests driven by the Phase 1 flows and the Phase 2 hypotheses.
+**What DAST added.** DAST reported 8 unique issues (D1-D2 and D4-D9, with D3 merged into D1). Three were later confirmed (L1, L7, L11), the same three the LLM reported. The automated part (ZAP, sqlmap) found nothing real and raised 59 false-positive alerts. The manual part proved L1 and L7 and showed that none of the stored-XSS candidates execute in the dashboard.
 
-**What DAST missed and why.** The automated rules are built for REST/HTML apps: a boolean-SQLi rule that string-matches response differences mis-fires on a full-text search and on a throttled login; an XSS rule keys on reflected markup but the API only ever returns `application/json`; no rule models PostgreSQL `tsquery`, nh3/EditorJS, pybars `strlist`, or a React dashboard. sqlmap could not find SQLi because there is none — every query uses bound parameters. The GraphQL coverage problem (§6.2) means an unguided scan never even reaches the interesting resolvers.
+**What DAST missed and why.** The automated rules are built for REST and HTML applications. ZAP's boolean SQL check misfires on full-text search and on a throttled login, its XSS check fires on JSON responses that browsers do not render, and no rule models PostgreSQL `tsquery`, nh3, pybars helpers or a React dashboard. sqlmap found no SQL injection because every query uses bound parameters. An unguided scan reaches very little of the code (section 6.2).
 
 ## Appendix: Phase 4 artifacts
 

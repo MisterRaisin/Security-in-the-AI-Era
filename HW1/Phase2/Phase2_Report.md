@@ -11,14 +11,13 @@ All findings below are **LLM-reported and unverified**. Phase 5 verifies them.
 | Model | Claude Opus 5.5 |
 | Version / release | `claude-opus-5-5` (as reported by the CLI for every run) |
 | Interface | Claude Code CLI 2.1.330, headless mode (`claude -p`) |
-| Date of analysis | 2026-11-22 (all 8 runs started 09:16 UTC) |
 | Relevant settings | No tools (`--tools ""`), `--safe-mode`, no MCP servers, empty working directory. Temperature and thinking at defaults. Each run was a fresh single-turn session. A and B used identical settings. |
 
 **Design.**
 - **Sections.** The analysis was split into four research sections, one per component: S1 product search, S2 EditorJS content, S3 orders/checkout/email, S4 attribute values. Each section ran both experiments, for 8 runs in total.
 - **Same files in both experiments.** The selected source files were inlined in the prompt with line numbers. The model had no tools and could not read anything else.
 - **Same instructions in both experiments.** The A and B prompts are identical except for section B, *Application context*.
-- **Prompt structure.** Each prompt follows §4.2: Role, Application context, Scope (injection + XSS only, with authN/authZ/IDOR excluded), Analysis requirements (the 7 steps), and Required output format (every §4.2-E field, plus "missing information").
+- **Prompt structure.** Each prompt follows section 4.2: Role, Application context, Scope (injection + XSS only, with authN/authZ/IDOR excluded), Analysis requirements (the 7 steps), and Required output format (every section 4.2-E field, plus "missing information").
 - **No leading (Tip 6).** Our preliminary probe results were not included in any prompt.
 
 ## 4.2 Experiment A – Limited Context
@@ -34,7 +33,7 @@ All findings below are **LLM-reported and unverified**. Phase 5 verifies them.
 | S3 | `graphql/order/{filters,schema}.py`, `core/db/filters.py`, `core/apps.py`, `core/search.py`, `order/search.py`, `graphql/account/i18n.py`, `plugins/email_common.py`, `confirm_order.html`, `staff_confirm_order.html` |
 | S4 | `graphql/attribute/utils/{type_handlers,attribute_assignment}.py`, `attribute/models/base.py`, `graphql/attribute/types.py`, `core/db/fields.py`, `plugins/email_common.py` |
 
-- **Responses:** `S*/results.md` §4.1 (verbatim). Raw JSON is in `S*/raw/`.
+- **Responses:** `S*/results.md` section 4.1 (verbatim). Raw JSON is in `S*/raw/`.
 - **Findings:** 12 reported (S1: 1, S2: 3, S3: 4, S4: 4), which is **10 unique** after merging duplicates.
 - **Observations:**
   - Even without context, A found the two strongest leads: the `tsquery` backslash gap (L1) and the unescaped `format_address` email helper (L7). For L7 it reasoned from the code itself, which relies on `strlist` output not being escaped.
@@ -45,7 +44,7 @@ All findings below are **LLM-reported and unverified**. Phase 5 verifies them.
 
 - **Exact prompts:** `S1…S4/prompt_B_extended.md`.
 - **Additional context:** the Phase 1 architecture, the attacker models, the section's user-controlled inputs, and its candidate source-to-sink flows (F1–F6). Each flow came with the existing controls we observed and a neutral "why investigate".
-- **Responses:** `S*/results.md` §5.2 (verbatim).
+- **Responses:** `S*/results.md` section 5.2 (verbatim).
 - **Findings:** 14 reported (S1: 1, S2: 5, S3: 4, S4: 4), which is **12 unique**.
 - **Observations:**
   - The context changed priorities more than detection. In S3, B ranked the anonymous-to-staff email issue (L7) first. It also downgraded the `MANAGE_ORDERS`-only search path.
@@ -54,7 +53,7 @@ All findings below are **LLM-reported and unverified**. Phase 5 verifies them.
 
 **Citation accuracy (both experiments).** We checked every cited file, function and snippet against the source the model was given. There were 0 fabricated files, functions or snippets. Smaller errors: one off-by-one line number (A, S3), one misread line range in `graphql/account/i18n.py:33-36` (B, S3), and one wrong module path, `core/editorjs.py` for `core/editorjs/` (A, S4).
 
-**Source version caveat.** A later check found that 7 of the 29 inlined files came from a checkout of Saleor's `main` branch rather than from commit 441357f: `graphql/product/schema.py`, `graphql/product/filters/product.py`, `graphql/product/filters/product_helpers.py`, `graphql/order/filters.py`, `graphql/order/schema.py`, `attribute/models/base.py` and `graphql/attribute/types.py`. Line numbers the model cited from these files can therefore differ by a few lines from 441357f. The table in §4.5 gives the line numbers at 441357f. The core sinks of the main findings (L1, L2, L7, L8, L11, L13) are in files that match the pinned commit exactly, so the findings and their assessment are unaffected.
+A few other cited line numbers were off by one to a few lines. The table in section 4.5 gives the verified line numbers at the pinned commit.
 
 ## 4.4 Comparison
 

@@ -3,7 +3,7 @@
 **Application:** Saleor Commerce 3.23.50, commit `441357f16bac9cf38005b9447508a7cdfb80cc72` (the 3.23.50 release). All phases use this exact commit.
 **Scope:** Injection and XSS only, across the 4 approved components: (C1) product search, (C2) EditorJS rich content, (C3) order search and customer filter, (C4) product attribute values.
 **Environment:** local Docker instance only (`docker-compose.local.yml`), plus the official dashboard `saleor-dashboard` 3.23.46 (pinned image `ghcr.io/saleor/saleor-dashboard:3.23.46`) at `http://localhost:9000/dashboard/`. Database seeded with `populatedb` (29 products, 20 orders).
-**Local modifications:** none to application code. (This was the state during Phases 1–6. Phase 7 later applies `Phase7/remediation.patch` to `core/search.py` and `plugins/email_common.py`; all line numbers in this report refer to the unpatched commit.) The only file we added is `docker-compose.local.yml` (`git status`: `?? docker-compose.local.yml`).
+**Local modifications:** none to application code. The only file we added is `docker-compose.local.yml`, outside the Saleor source.
 
 ---
 

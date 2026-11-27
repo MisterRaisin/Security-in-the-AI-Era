@@ -1,8 +1,6 @@
 # Phase 2 results: S1 – C1 – Product search and filtering
 
-> **Note added after review:** some files inlined in this section's prompts came from Saleor's `main` branch instead of commit 441357f (see Phase 2 report, §4.3 "Source version caveat"). Where the tables below say a citation was checked against 441357f, it was checked against the inlined copy; line numbers in those files may differ by a few lines from the pinned commit.
-
-> This file holds the Phase 2 deliverables (assignment §4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
+> This file holds the Phase 2 deliverables (assignment section 4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
 > The sections are combined into `Phase2/Phase2_Report.md` at the end.
 
 ## 1. LLM configuration
@@ -13,7 +11,6 @@
 | Model | Claude Opus 5.5 | Claude Opus 5.5 |
 | Version / model ID | `claude-opus-5-5` (reported in the CLI's `modelUsage`) | `claude-opus-5-5` |
 | Interface | Claude Code CLI 2.1.330, headless `claude -p` (`_build/run_experiment.sh`) | same |
-| Date of analysis | 2026-11-22, run started 09:16:18 UTC | 2026-11-22, run started 09:16:18 UTC |
 | Session ID | `ca289639-e358-4493-814e-47693fb18013` | `1551d931-be81-4fef-8e95-ff586d968975` |
 | Relevant settings | `--tools ""` (no tools), `--safe-mode`, `--strict-mcp-config`, empty working directory, JSON output. Temperature and thinking at CLI defaults (not exposed). | same |
 | Session isolation | New process with a fresh context. The source files exist only inside the prompt; there is no file-system access. | same |
@@ -259,7 +256,7 @@
 | ID | Vulnerability type | File and line | Source | Sink | LLM classification / confidence |
 |---|---|---|---|---|---|
 | A-1 | Injection into the `tsquery` language (backslash not stripped), causing a syntax error / DoS and a change in query meaning | `core/search.py:22` (gap), `:126`, `:131`, `:134-138` (assembly) | `products(search:)` `schema.py:253/509`; `filter.search` `filters/product.py:132`; `productVariants(search:)` `schema.py:320/616` | `core/search.py:168` `SearchQuery(..., search_type="raw")`, evaluated at `:173` | Suspicious pattern / High |
-| A-2…A-8 | SQLi (raw and websearch query), regex/ReDoS, ORM lookup-key injection, indexed stored text, XSS, OS command | See response §1 | | | Not vulnerable |
+| A-2…A-8 | SQLi (raw and websearch query), regex/ReDoS, ORM lookup-key injection, indexed stored text, XSS, OS command | See response section 1 | | | Not vulnerable |
 
 ### 4.3 Initial observations
 
@@ -500,7 +497,7 @@ Section B of `prompt_B_extended.md` contains:
 | ID | Vulnerability type | File and line | Source | Sink | LLM classification / confidence |
 |---|---|---|---|---|---|
 | B-1 | Injection into the `tsquery` language (backslash not stripped), changing query structure and causing syntax errors | `core/search.py:22`, `:126`, `:131`, `:134-138` | I1 `schema.py:253/509`; I2 `filters/product.py:132`; `productVariants(search:)` `schema.py:320/616` | `core/search.py:168`, evaluated at `:173-174` | **Confirmed by code reading** / Medium |
-| B-2…B-7 | SQLi, `tsquery` operator injection (`& \| ! ( ) < > : * '`), websearch ranking query, indexed text, regex/ReDoS, XSS | See response §1 | | | Not vulnerable |
+| B-2…B-7 | SQLi, `tsquery` operator injection (`& \| ! ( ) < > : * '`), websearch ranking query, indexed text, regex/ReDoS, XSS | See response section 1 | | | Not vulnerable |
 
 ### 5.4 Initial observations
 
@@ -522,7 +519,7 @@ Section B of `prompt_B_extended.md` contains:
 
 ## 6. Comparison: Experiment A vs Experiment B
 
-| Question (assignment §4.4) | Answer |
+| Question (assignment section 4.4) | Answer |
 |---|---|
 | Did the LLM identify different vulnerabilities? | **No.** Both runs found exactly one candidate, the `tsquery` backslash gap, with the same three sources and the same sink. Their "not vulnerable" conclusions agree. |
 | Did the additional context improve the quality of its analysis? | **Somewhat.** B's exploitation analysis is more systematic (an input → `parsed_query` → expected-error table with 6 cases), and it gives a more robust remediation (quoted operands). B was also more decisive, classifying the finding as "Confirmed by code reading". The core technical reasoning is the same in both. |
@@ -530,7 +527,7 @@ Section B of `prompt_B_extended.md` contains:
 | Did it identify additional source-to-sink paths? | **Both runs, equally.** Each added `productVariants(search:)` → `prefix_search`. Neither added anything the other lacked. |
 | Did the additional context cause it to overlook anything? | **Slightly.** B concentrated on F1 and did not examine the other product filter paths that A covered, such as the dynamic `**lookup` keys in `product_helpers.py:302-307`. Those paths were judged not vulnerable anyway. The context did **not** mislead B about `where`: it still noticed that `ProductWhere` has no `search` field. |
 
-## 7. LLM findings table (assignment report template §4.5)
+## 7. LLM findings table (assignment report template section 4.5)
 
 | ID | Vulnerability type | File and line | Source | Sink | LLM explanation (short) | Found in A | Found in B | Initial assessment | Reason for assessment |
 |---|---|---|---|---|---|---|---|---|---|

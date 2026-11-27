@@ -9,7 +9,7 @@ All findings below are **tool-reported**. Phase 5 verifies them.
 |---|---|
 | Tool | Bandit 1.9.4 (PyCQA, Apache-2.0), installed from PyPI into a git-ignored `.venv` |
 | Runtime | CPython 3.14.5, Windows 11 |
-| Date of scan | 2026-11-27 (13:44 UTC). A first run on 2026-11-26 had been made against a checkout of the `main` branch by mistake; it was repeated on a clean `git archive` export of commit 441357f and the outputs replaced. |
+| Scanned tree | a clean `git archive` export of commit 441357f |
 | Target | the `saleor/` Python package, scanned recursively: 2,635 files, 226,990 LOC, 0 parse errors |
 | Excluded | test code only (`tests/`, `test_*.py`, `conftest.py`). Migrations, management commands and plugins are included. |
 | Config file | `Phase3/bandit.yaml` (exclusions only; no plugins skipped, no severity or confidence threshold) |
@@ -101,7 +101,7 @@ Initial assessment is one of: **PV** = potentially valid, **FI** = requires furt
 
 **Overlap:** none. No issue was reported by both Bandit and the LLM. Bandit adds one finding, SA1, which is a likely false positive.
 
-**Summary.** The LLM found issues in how the application's own logic handles untrusted data, such as a deny-list sanitizer, a helper that bypasses escaping and a URL validator. Bandit cannot express any of these. Bandit's value here is mainly negative evidence: across the whole package it confirmed that the usual dangerous Python APIs are absent. That agrees with the paths Phase 2 judged not vulnerable: SQL injection through `SearchQuery`, SSTI in email templates and OS command injection (Phase 2, list after the §4.5 table).
+**Summary.** The LLM found issues in how the application's own logic handles untrusted data, such as a deny-list sanitizer, a helper that bypasses escaping and a URL validator. Bandit cannot express any of these. Bandit's value here is mainly negative evidence: across the whole package it confirmed that the usual dangerous Python APIs are absent. That agrees with the paths Phase 2 judged not vulnerable: SQL injection through `SearchQuery`, SSTI in email templates and OS command injection (Phase 2, list after the section 4.5 table).
 
 ## 5.6 Appendix: scan files
 

@@ -1,6 +1,6 @@
 # Phase 2 results: {{SECTION}}
 
-> This file holds the Phase 2 deliverables (assignment §4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
+> This file holds the Phase 2 deliverables (assignment section 4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
 > The sections are combined into `Phase2/Phase2_Report.md` at the end.
 
 ## 1. LLM configuration
@@ -11,7 +11,6 @@
 | Model | | |
 | Version / model ID | | |
 | Interface | Claude Code CLI 2.1.330, headless `claude -p` (`_build/run_experiment.sh`) | same |
-| Date of analysis | | |
 | Relevant settings | `--tools ""` (no tools), `--safe-mode`, `--strict-mcp-config`, empty working dir, JSON output; temperature and thinking at CLI defaults (not exposed) | same |
 | Session isolation | New process with fresh context; source files only inside the prompt; no file system access | same |
 | Differences between A and B settings | | |
@@ -86,7 +85,7 @@ Section B of `prompt_B_extended.md`: the architecture block and this section's i
 
 ## 6. Comparison: Experiment A vs Experiment B
 
-| Question (assignment §4.4) | Answer |
+| Question (assignment section 4.4) | Answer |
 |---|---|
 | Did the LLM identify different vulnerabilities? | |
 | Did the additional context improve the quality of its analysis? | |
@@ -94,7 +93,7 @@ Section B of `prompt_B_extended.md`: the architecture block and this section's i
 | Did it identify additional source-to-sink paths? | |
 | Did the additional context cause it to overlook anything? | |
 
-## 7. LLM findings table (assignment report template §4.5)
+## 7. LLM findings table (assignment report template section 4.5)
 
 Use one row per unique finding in this section (merge A and B duplicates). Initial assessment is one of: **Potentially valid**, **Likely false positive**, **Requires further investigation**.
 

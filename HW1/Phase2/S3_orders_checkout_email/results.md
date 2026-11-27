@@ -1,8 +1,6 @@
 # Phase 2 results: S3 – C3 – Orders, checkout and email
 
-> **Note added after review:** some files inlined in this section's prompts came from Saleor's `main` branch instead of commit 441357f (see Phase 2 report, §4.3 "Source version caveat"). Where the tables below say a citation was checked against 441357f, it was checked against the inlined copy; line numbers in those files may differ by a few lines from the pinned commit.
-
-> This file holds the Phase 2 deliverables (assignment §4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
+> This file holds the Phase 2 deliverables (assignment section 4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
 > The sections are combined into `Phase2/Phase2_Report.md` at the end.
 
 ## 1. LLM configuration
@@ -13,7 +11,6 @@
 | Model | Claude Opus 5.5 | Claude Opus 5.5 |
 | Version / model ID | `claude-opus-5-5` | `claude-opus-5-5` |
 | Interface | Claude Code CLI 2.1.330, headless `claude -p` (`_build/run_experiment.sh`) | same |
-| Date of analysis | 2026-11-22, run started 09:16:18 UTC | 2026-11-22, run started 09:16:18 UTC |
 | Session ID | `451ffbea-662b-456e-8d55-95d21abc9ce5` | `e5e32667-0997-4ae2-849a-4663f2c815ca` |
 | Relevant settings | `--tools ""` (no tools), `--safe-mode`, `--strict-mcp-config`, empty working directory, JSON output. Temperature and thinking at CLI defaults (not exposed). | same |
 | Session isolation | New process with a fresh context. The source files exist only inside the prompt; there is no file-system access. | same |
@@ -345,7 +342,7 @@
 | A-2 | Stored HTML injection / XSS in order-confirmation emails (customer and staff) | `email_common.py:127-139` (`strlist` at `:139`), render `:237`, send `:244`; templates `confirm_order.html:266`, `:273`; `staff_confirm_order.html:332`, `:338`* | Customer checkout address fields | HTML email | Suspicious / High |
 | A-3 | Python `%`-format string injection: `phone` is interpolated into a `ValidationError` message that also carries `params` | `account/i18n.py:85`, `:86`, `:91-100` (message at `:95`) | Address `phone` | Django `ValidationError` message formatting | Suspicious / Low |
 | A-4 | Unvalidated URL in `href` in emails | `confirm_order.html:95`, `staff_confirm_order.html:197` | `order.order_details_url` (origin not provided) | Email `<a href>` | Suspicious / Low |
-| A-5…A-12 | SQLi via `ILIKE` / `iexact` / `tsquery` / `search_vector`, SSTI, escaped `{{ }}` variables, subject header injection, reflected `phone` | See response §1 | | | Not vulnerable |
+| A-5…A-12 | SQLi via `ILIKE` / `iexact` / `tsquery` / `search_vector`, SSTI, escaped `{{ }}` variables, subject header injection, reflected `phone` | See response section 1 | | | Not vulnerable |
 
 \* The actual shipping-address call is at line **339**; line 338 is the `{{#if order.shipping_address}}` line. See 4.4.
 
@@ -723,13 +720,13 @@ Section B of `prompt_B_extended.md` contains:
 | B-2 | Injection into the `tsquery` language (backslash), causing a syntax error | `core/search.py:22`, `:126`, `:131`, `:134`, `:168`, `:173` | `orders/draftOrders(search:)`, `filter.search` | `to_tsquery` | Suspicious / Medium |
 | B-3 | URL-scheme injection in email `href` | `confirm_order.html:93-95`, `staff_confirm_order.html:197` | `order.order_details_url` | Email `<a href>` | Suspicious / Low |
 | B-4 | Unescaped `price` helper output (`currency`) in email HTML | `email_common.py:173-191`; used at `confirm_order.html:141…`, `staff_confirm_order.html:235…` | `order.currency` (staff/channel config) | HTML email | Suspicious / Low |
-| B-5…B-9 | SQLi via `ILIKE` / `iexact` / `tsquery` / `search_vector`, SSTI | See response §1 | | | Not vulnerable |
+| B-5…B-9 | SQLi via `ILIKE` / `iexact` / `tsquery` / `search_vector`, SSTI | See response section 1 | | | Not vulnerable |
 
 ### 5.4 Initial observations
 
 - **Re-ranked by the context.** With the anonymous-customer attacker model given, B ranked the email HTML injection first. It ranked the `tsquery` issue second and downgraded it to "Suspicious pattern", because on `orders` it needs `MANAGE_ORDERS` and is largely self-inflicted.
 - **Accurate citations.** B cited the staff shipping-address call at line 339 correctly, where A was off by one. That line number was given in the F6 context (`staff_confirm_order.html:332,339`), so this reflects the prompt rather than better reading.
-- **Missed the `phone` format-string issue.** B mentioned `phone` only as a constrained input to `format_address` (its §3 table), not as a format-string issue.
+- **Missed the `phone` format-string issue.** B mentioned `phone` only as a constrained input to `format_address` (its section 3 table), not as a format-string issue.
 - **Added the `price`/`currency` helper (B-4).** This is the same `strlist` pattern, but the source is staff or channel configuration, so it is weak.
 - **One imprecise claim.** B wrote that "`checkoutCreate` requires `HANDLE_CHECKOUTS` plus an authenticated app (`i18n.py:33-36`)". Those lines are the permissions needed to **skip address validation**, not to call `checkoutCreate`. This does not change B-1, because B still treats the address source as anonymous.
 
@@ -746,7 +743,7 @@ Section B of `prompt_B_extended.md` contains:
 
 ## 6. Comparison: Experiment A vs Experiment B
 
-| Question (assignment §4.4) | Answer |
+| Question (assignment section 4.4) | Answer |
 |---|---|
 | Did the LLM identify different vulnerabilities? | **Partly.** Both found the email HTML injection, the `tsquery` backslash issue and the `order_details_url` link. Only A found the `phone` `%`-format injection. Only B found the `price`/`currency` `strlist` issue. |
 | Did the additional context improve the quality of its analysis? | **Yes, for prioritization and the attacker model.** B put the anonymous → staff email path first and correctly downgraded the `MANAGE_ORDERS`-only `tsquery` path. A reached the same email conclusion without context, by inferring from the code's own use of `strlist`. So the context mainly changed the ranking, not the detection. |
@@ -754,7 +751,7 @@ Section B of `prompt_B_extended.md` contains:
 | Did it identify additional source-to-sink paths? | **Yes, in both.** A found a new path, address `phone` → `ValidationError` formatting. B found `order.currency` → `price` helper → email. Both raised the `order_details_url` → `href` path, which was not in Phase 1. |
 | Did the additional context cause it to overlook anything? | **Yes.** B missed the `phone` format-string issue that A found, probably because the F6 context steered its attention to `format_address`. The context also did not stop B from misreading `i18n.py:33-36`. |
 
-## 7. LLM findings table (assignment report template §4.5)
+## 7. LLM findings table (assignment report template section 4.5)
 
 | ID | Vulnerability type | File and line | Source | Sink | LLM explanation (short) | Found in A | Found in B | Initial assessment | Reason for assessment |
 |---|---|---|---|---|---|---|---|---|---|

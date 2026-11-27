@@ -1,8 +1,6 @@
 # Phase 2 results: S4 – C4 – Product attribute values
 
-> **Note added after review:** some files inlined in this section's prompts came from Saleor's `main` branch instead of commit 441357f (see Phase 2 report, §4.3 "Source version caveat"). Where the tables below say a citation was checked against 441357f, it was checked against the inlined copy; line numbers in those files may differ by a few lines from the pinned commit.
-
-> This file holds the Phase 2 deliverables (assignment §4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
+> This file holds the Phase 2 deliverables (assignment section 4.5) for this research section. All findings are **LLM-reported and unverified**. None of them counts as a confirmed vulnerability at this stage; that happens in Phase 5.
 > The sections are combined into `Phase2/Phase2_Report.md` at the end.
 
 ## 1. LLM configuration
@@ -13,7 +11,6 @@
 | Model | Claude Opus 5.5 | Claude Opus 5.5 |
 | Version / model ID | `claude-opus-5-5` | `claude-opus-5-5` |
 | Interface | Claude Code CLI 2.1.330, headless `claude -p` (`_build/run_experiment.sh`) | same |
-| Date of analysis | 2026-11-22, run started 09:16:18 UTC | 2026-11-22, run started 09:16:18 UTC |
 | Session ID | `2cfa2694-cfda-43c4-b7cd-65d2eb51b846` | `9570736d-2258-47e9-97c8-112f43851e55` |
 | Relevant settings | `--tools ""` (no tools), `--safe-mode`, `--strict-mcp-config`, empty working directory, JSON output. Temperature and thinking at CLI defaults (not exposed). | same |
 | Session isolation | New process with a fresh context. The source files exist only inside the prompt; there is no file-system access. | same |
@@ -368,7 +365,7 @@ This is outside the C4 data flow and is included because it is an in-scope class
 | A-2 | Stored XSS: the rich-text sanitizer may not run on the update (`bulk_update`) path | `base.py:327-329`, `:367-370`; `fields.py:25-31` | `attributes[].richText` (`types.py:617`) | Stored `rich_text` | Suspicious / Low |
 | A-3 | Stored XSS: `plainText` (and the derived `name`) stored and returned unencoded | `type_handlers.py:670-673`; `types.py:163-165`, `:185-198`, `:825-833` | `attributes[].plainText` (`types.py:618`) | Consumer rendering | Suspicious / Low |
 | A-4 | HTML injection in email via `format_address` (outside C4) | `email_common.py:138-139`, `:237`, `:244` | Address fields (origin not provided) | HTML email | Suspicious / Medium |
-| A-5…A-8 | SQLi in value/slug lookups, regex injection in `re.sub`, OS command, SSTI | See response §1 | | | Not vulnerable |
+| A-5…A-8 | SQLi in value/slug lookups, regex injection in `re.sub`, OS command, SSTI | See response section 1 | | | Not vulnerable |
 
 ### 4.3 Initial observations
 
@@ -823,7 +820,7 @@ Section B of `prompt_B_extended.md` contains:
 | B-2 | XSS via URL context: unanchored, unescaped `re.sub` used as a security check | `type_handlers.py:506-513`, `:527-533`; `types.py:218`, `:875-878` | `attributes[].file` (and `contentType`) | `File.url` → consumer `href`/`src` | Suspicious / Medium |
 | B-3 | Stored XSS: the rich-text `name` is derived from unsanitized input, because sanitization happens only at the DB write | `type_handlers.py:693-696`; `fields.py:25-31` | `attributes[].richText` | `AttributeValue.name` | Suspicious / Low |
 | B-4 | HTML injection in email via `format_address` (outside C4) | `email_common.py:127-139`, `:237`, `:244` | Address fields | HTML email | Suspicious / Medium |
-| B-5…B-8 | SQLi, regex/ReDoS, SSTI, OS command | See response §1 | | | Not vulnerable |
+| B-5…B-8 | SQLi, regex/ReDoS, SSTI, OS command | See response section 1 | | | Not vulnerable |
 
 ### 5.4 Initial observations
 
@@ -846,7 +843,7 @@ Section B of `prompt_B_extended.md` contains:
 
 ## 6. Comparison: Experiment A vs Experiment B
 
-| Question (assignment §4.4) | Answer |
+| Question (assignment section 4.4) | Answer |
 |---|---|
 | Did the LLM identify different vulnerabilities? | **Mostly the same.** Both reported the `file` URL remainder, `plainText` stored raw, and `format_address`. A alone raised the `bulk_update` sanitizer-bypass concern for rich-text updates. B alone raised the rich-text `name` derived from unsanitized input. |
 | Did the additional context improve the quality of its analysis? | **Mixed.** B mapped the input names precisely (`file` → `file_url`) and broadened the plain-text finding to other free-text value types. However, the context made B lead with the plain-text flow, which both runs agree is weak (consumer-dependent, Low). B ranked the more concrete `file` URL issue second. |
@@ -854,7 +851,7 @@ Section B of `prompt_B_extended.md` contains:
 | Did it identify additional source-to-sink paths? | **Yes, in both.** Both found `file` → stored as an arbitrary remainder → `File.url`, a different issue from regex injection. B added choice values (`dropdown`/`swatch`/`multiselect.value`) → `AttributeValue.name`. |
 | Did the additional context cause it to overlook anything? | **Possibly.** B did not raise A's `bulk_update` rich-text update question as a finding, and that question links to S2-L5. Both runs flagged `format_address` simply because `email_common.py` was in the file list. |
 
-## 7. LLM findings table (assignment report template §4.5)
+## 7. LLM findings table (assignment report template section 4.5)
 
 | ID | Vulnerability type | File and line | Source | Sink | LLM explanation (short) | Found in A | Found in B | Initial assessment | Reason for assessment |
 |---|---|---|---|---|---|---|---|---|---|

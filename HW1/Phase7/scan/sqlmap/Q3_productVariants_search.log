@@ -1,81 +1,0 @@
-        ___
-       __H__
- ___ ___[.]_____ ___ ___  {1.9.11#pip}
-|_ -| . ["]     | .'| . |
-|___|_  [']_|_|_|__,|  _|
-      |_|V...       |_|   https://sqlmap.org
-
-[!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
-
-[*] starting @ 13:42:50 /2026-11-27/
-
-[13:42:50] [INFO] parsing HTTP request from '/work/_req/Q3_productVariants_search.req'
-[13:42:50] [WARNING] using '/work/out' as the output directory
-custom injection marker ('*') found in POST body. Do you want to process it? [Y/n/q] Y
-JSON data found in POST body. Do you want to process it? [Y/n/q] Y
-[13:42:50] [INFO] flushing session file
-[13:42:50] [INFO] testing connection to the target URL
-[13:42:50] [INFO] checking if the target is protected by some kind of WAF/IPS
-[13:42:51] [INFO] testing if the target URL content is stable
-[13:42:51] [INFO] target URL content is stable
-[13:42:51] [INFO] testing if (custom) POST parameter 'JSON #1*' is dynamic
-[13:42:51] [INFO] (custom) POST parameter 'JSON #1*' appears to be dynamic
-[13:42:51] [WARNING] heuristic (basic) test shows that (custom) POST parameter 'JSON #1*' might not be injectable
-[13:42:51] [INFO] testing for SQL injection on (custom) POST parameter 'JSON #1*'
-[13:42:51] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause'
-[13:42:56] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause'
-[13:43:01] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause (NOT)'
-[13:43:07] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (subquery - comment)'
-[13:43:09] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause (subquery - comment)'
-[13:43:11] [INFO] testing 'AND boolean-based blind - WHERE or HAVING clause (comment)'
-[13:43:12] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause (comment)'
-[13:43:13] [INFO] testing 'OR boolean-based blind - WHERE or HAVING clause (NOT - comment)'
-[13:43:13] [INFO] testing 'Boolean-based blind - Parameter replace (original value)'
-[13:43:13] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL)'
-[13:43:13] [INFO] testing 'Boolean-based blind - Parameter replace (DUAL - original value)'
-[13:43:13] [INFO] testing 'Boolean-based blind - Parameter replace (CASE)'
-[13:43:14] [INFO] testing 'Boolean-based blind - Parameter replace (CASE - original value)'
-[13:43:14] [INFO] testing 'HAVING boolean-based blind - WHERE, GROUP BY clause'
-[13:43:17] [INFO] testing 'PostgreSQL AND boolean-based blind - WHERE or HAVING clause (CAST)'
-[13:43:21] [INFO] testing 'PostgreSQL OR boolean-based blind - WHERE or HAVING clause (CAST)'
-[13:43:24] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace'
-[13:43:24] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace (original value)'
-[13:43:25] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace (GENERATE_SERIES)'
-[13:43:25] [INFO] testing 'PostgreSQL boolean-based blind - Parameter replace (GENERATE_SERIES - original value)'
-[13:43:25] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY, GROUP BY clause'
-[13:43:25] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY clause (original value)'
-[13:43:25] [INFO] testing 'PostgreSQL boolean-based blind - ORDER BY clause (GENERATE_SERIES)'
-[13:43:25] [INFO] testing 'PostgreSQL boolean-based blind - Stacked queries'
-[13:43:27] [INFO] testing 'PostgreSQL boolean-based blind - Stacked queries (GENERATE_SERIES)'
-[13:43:29] [INFO] testing 'PostgreSQL AND error-based - WHERE or HAVING clause'
-[13:43:32] [INFO] testing 'PostgreSQL OR error-based - WHERE or HAVING clause'
-[13:43:34] [INFO] testing 'PostgreSQL error-based - Parameter replace'
-[13:43:34] [INFO] testing 'PostgreSQL error-based - Parameter replace (GENERATE_SERIES)'
-[13:43:34] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause'
-[13:43:34] [INFO] testing 'PostgreSQL error-based - ORDER BY, GROUP BY clause (GENERATE_SERIES)'
-[13:43:34] [INFO] testing 'PostgreSQL > 8.1 stacked queries (comment)'
-[13:43:35] [INFO] testing 'PostgreSQL > 8.1 stacked queries'
-[13:43:37] [INFO] testing 'PostgreSQL stacked queries (heavy query - comment)'
-[13:43:39] [INFO] testing 'PostgreSQL stacked queries (heavy query)'
-[13:43:41] [INFO] testing 'PostgreSQL < 8.2 stacked queries (Glibc - comment)'
-[13:43:42] [INFO] testing 'PostgreSQL < 8.2 stacked queries (Glibc)'
-[13:43:44] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind'
-[13:43:47] [INFO] testing 'PostgreSQL > 8.1 OR time-based blind'
-[13:43:49] [INFO] testing 'PostgreSQL > 8.1 AND time-based blind (comment)'
-[13:43:51] [INFO] testing 'PostgreSQL > 8.1 OR time-based blind (comment)'
-[13:43:52] [INFO] testing 'PostgreSQL AND time-based blind (heavy query)'
-[13:43:55] [INFO] testing 'PostgreSQL OR time-based blind (heavy query)'
-[13:43:56] [INFO] testing 'PostgreSQL AND time-based blind (heavy query - comment)'
-[13:43:58] [INFO] testing 'PostgreSQL OR time-based blind (heavy query - comment)'
-[13:43:59] [INFO] testing 'PostgreSQL > 8.1 time-based blind - Parameter replace'
-[13:43:59] [INFO] testing 'PostgreSQL time-based blind - Parameter replace (heavy query)'
-[13:43:59] [INFO] testing 'PostgreSQL > 8.1 time-based blind - ORDER BY, GROUP BY clause'
-[13:43:59] [INFO] testing 'PostgreSQL time-based blind - ORDER BY, GROUP BY clause (heavy query)'
-it is recommended to perform only basic UNION tests if there is not at least one other (potential) technique found. Do you want to reduce the number of requests? [Y/n] Y
-[13:43:59] [INFO] testing 'Generic UNION query (NULL) - 1 to 10 columns'
-[13:44:01] [INFO] testing 'Generic UNION query (random number) - 1 to 10 columns'
-[13:44:03] [WARNING] (custom) POST parameter 'JSON #1*' does not seem to be injectable
-[13:44:03] [CRITICAL] all tested parameters do not appear to be injectable. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
-
-[*] ending @ 13:44:03 /2026-11-27/
-

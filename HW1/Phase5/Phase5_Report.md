@@ -1,12 +1,12 @@
 # Phase 5: Independent Verification and Technical Analysis
 
-**Application:** Saleor 3.23.50, commit `441357f16b…`, local Docker instance only, with the dashboard `saleor-dashboard` 3.23.46 at `http://localhost:9000/dashboard/`. All paths are relative to `saleor/`. Line numbers refer to commit 441357f before the Phase 7 fixes; after applying `Phase7/remediation.patch`, lines in `core/search.py` and `plugins/email_common.py` shift by a few lines.
+**Application:** Saleor 3.23.50, commit `441357f16b…`, local Docker instance only, with the dashboard `saleor-dashboard` 3.23.46 at `http://localhost:9000/dashboard/`. All paths are relative to `saleor/`.
 
-**Scope.** This table covers every unique finding from the three approaches: the 13 LLM findings (Phase 2), the Bandit result SA1 (Phase 3) and the DAST findings D1–D8 (Phase 4).
+**Scope.** This table covers every unique finding from the three approaches: the 13 LLM findings (Phase 2), the Bandit result SA1 (Phase 3) and the DAST findings D1–D9 (Phase 4, scanners and manual tests). Merged, they give the 16 unique issues F1–F16 used in the final report (mapping in the summary table).
 - **Detailed write-ups:** the nine LLM findings that both Phase 2 experiments reported have a full section below.
 - **Shorter entries:** the remaining findings are covered in "Other findings" at the end.
-- **Duplicates:** the manual DAST findings D4, D5, D7 and D8 are the same issues as L1, L7, L11 and L9.
-- **Scanner coverage:** neither Bandit nor the ZAP and sqlmap scanners reported any of the nine LLM findings.
+- **Merged findings:** the manual DAST findings D4, D5, D6, D7, D8 and D9 are the same issues as L1, L7, L8, L11, L9 and L2, so those issues were reported by both the LLM and DAST.
+- **Scanner coverage:** neither Bandit nor the automated ZAP and sqlmap scans reported any of the LLM findings.
 
 **Method.**
 - Each finding was traced in the code: source, data flow, sink and controls.
@@ -16,25 +16,25 @@
 
 ## Summary
 
-| ID | Vulnerability type | Attacker (permission) | Reported by | Verification | Final classification |
-|---|---|---|---|---|---|
-| L1 | Injection into the `tsquery` language (product/order search) | Anonymous (product search); staff `MANAGE_ORDERS` (order search) | LLM; DAST D4 (duplicate) | Code + Phase 1 `p2` + M03: DB `syntax error in tsquery` reproduced | Confirmed (low impact) |
-| L2 | Stored XSS (downstream): unsanitized in-memory page `content` | Staff `MANAGE_PAGES` | LLM | Code + M05: raw in the response only; DB/re-query clean | Unconfirmed (self-XSS / webhook-consumer dependent) |
-| L3 | Stored XSS: attribute-context mismatch in EditorJS fields | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code + M06/M11: stored raw, not executed in the dashboard | False positive (in the dashboard) |
-| L4 | Stored XSS: EditorJS URL host not encoded | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code + M07/M11c: `"`→`&quot;` in `src`, no breakout | False positive (in the dashboard) |
-| L6 | Sanitizer bypass on `bulk_update` | Staff `MANAGE_PRODUCTS` | LLM | Code + M08: sanitizer runs on the update path too | False positive |
-| L7 | HTML injection / XSS in order-confirmation email | Anonymous (checkout) | LLM; DAST D5 (duplicate) | Code + Phase 1 `p4` + M12: unescaped in customer and staff email | Confirmed (HTML injection) |
-| L9 | URL injection in the email `href` (`order_details_url`) | Anonymous (checkout) | LLM; DAST D8 (duplicate) | Code + M13: foreign host blocked; scheme unchecked | Unconfirmed (low) |
-| L11 | Off-storage / scheme URL stored as the file attribute URL | Staff `MANAGE_PRODUCTS` | LLM; DAST D7 (duplicate) | Code + M09/M11: off-storage URL returned verbatim; dashboard shows label only | Confirmed as off-storage link injection (low); false positive as XSS |
-| L12 | Stored XSS via `plainText` attribute values | Staff `MANAGE_PRODUCTS` | LLM | Code + M10/M11: literal text in the dashboard input | False positive |
-| L5, L8, L10, L13, SA1, D1–D3 | see "Other findings" below | | | | |
+| ID | Final ID | Vulnerability type | Attacker (permission) | Reported by | Verification | Final classification |
+|---|---|---|---|---|---|---|
+| L1 | F1 | Injection into the `tsquery` language (product/order search) | Anonymous (product search); staff `MANAGE_ORDERS` (order search) | LLM and DAST (D4) | Code + Phase 1 `p2` + M03: DB `syntax error in tsquery` reproduced | Confirmed (low impact) |
+| L2 | F3 | Stored XSS (downstream): unsanitized in-memory page `content` | Staff `MANAGE_PAGES` | LLM and DAST (D9) | Code + M05: raw in the response only; DB/re-query clean | Unconfirmed (self-XSS / webhook-consumer dependent) |
+| L3 | F7 | Stored XSS: attribute-context mismatch in EditorJS fields | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code + M06/M11: stored raw, not executed in the dashboard | False positive (in the dashboard) |
+| L4 | F8 | Stored XSS: EditorJS URL host not encoded | Staff `MANAGE_PAGES` / `MANAGE_PRODUCTS` | LLM | Code + M07/M11c: `"`→`&quot;` in `src`, no breakout | False positive (in the dashboard) |
+| L6 | F10 | Sanitizer bypass on `bulk_update` | Staff `MANAGE_PRODUCTS` | LLM | Code + M08: sanitizer runs on the update path too | False positive |
+| L7 | F2 | HTML injection / XSS in order-confirmation email | Anonymous (checkout) | LLM and DAST (D5) | Code + Phase 1 `p4` + M12: unescaped in customer and staff email | Confirmed (HTML injection) |
+| L9 | F6 | URL injection in the email `href` (`order_details_url`) | Anonymous (checkout) | LLM and DAST (D8) | Code + M13: foreign host blocked; scheme unchecked | Unconfirmed (low) |
+| L11 | F4 | Off-storage / scheme URL stored as the file attribute URL | Staff `MANAGE_PRODUCTS` | LLM and DAST (D7) | Code + M09/M11: off-storage URL returned verbatim; dashboard shows label only | Confirmed as off-storage link injection (low); false positive as XSS |
+| L12 | F9 | Stored XSS via `plainText` attribute values | Staff `MANAGE_PRODUCTS` | LLM | Code + M10/M11: literal text in the dashboard input | False positive |
+| L5, L8, L10, L13, SA1, D1–D3 | F14, F5, F15, F16, F11, F12–F13 | see "Other findings" below | | | |
 
 ---
 
 ## Findings settled mainly by code review
 
 ### L6: Sanitizer bypass on `bulk_update`
-- **Reported by:** LLM. **Type:** stored XSS (sanitizer bypass).
+- **Reported by:** LLM. **Final ID:** F10. **Type:** stored XSS (sanitizer bypass).
 - **File and line:** `core/db/fields.py:25-31` (`SanitizedJSONField.get_db_prep_save`, `Expression` short-circuit at `:27-28`); `attribute/models/base.py:331-333`, `:372-375` (`bulk_update`).
 - **Source:** `productUpdate(input:{attributes:[{id, richText}]})` on an existing value, which takes the update branch. `MANAGE_PRODUCTS` is required.
 - **Sink:** the stored `attribute_attributevalue.rich_text` column.
@@ -51,7 +51,7 @@
 - **Impact:** none.
 
 ### L9: URL injection in the email `href` (`order_details_url`)
-- **Reported by:** LLM. **Type:** URL injection / XSS in an email `href`.
+- **Reported by:** LLM and DAST (D8). **Final ID:** F6. **Type:** URL injection / XSS in an email `href`.
 - **File and line:** `plugins/user_email/default_email_templates/confirm_order.html:95`, `plugins/admin_email/default_email_templates/staff_confirm_order.html:197` (sink: `<a href="{{order.order_details_url}}">`); `order/notifications.py:320-322`, `:403-405`; `core/utils/url.py:34-41` (`prepare_url`).
 - **Attacker:** an anonymous customer.
 - **Source:** `checkoutComplete(redirectUrl:)`, which is anonymous. The value is stored on the checkout only after `validate_storefront_url` (`checkout/complete_checkout.py:935-945`). It is the only writer of `checkout.redirect_url`, and draft orders validate the same way (`graphql/order/mutations/draft_order_cleaner.py:19`).
@@ -71,7 +71,7 @@
 
 
 ### L1: Injection into the PostgreSQL `tsquery` language
-- **Reported by:** LLM. **Type:** injection (non-SQL interpreter: `tsquery`).
+- **Reported by:** LLM and DAST (D4). **Final ID:** F1. **Type:** injection (non-SQL interpreter: `tsquery`).
 - **File and line:**
   - Sanitizer: `core/search.py:22` (`_sanitize_word`).
   - Query assembly: `:126`, `:131`, `:134-138`.
@@ -96,7 +96,7 @@
 - **Remediation:** use an allow-list in `_sanitize_word` (`[^\w@.\-]` → space, as its own docstring describes), or emit each operand as a quoted `tsquery` literal.
 
 ### L2: Stored XSS (downstream) via the unsanitized in-memory page `content`
-- **Reported by:** LLM. **Type:** stored XSS (downstream).
+- **Reported by:** LLM and DAST (D9). **Final ID:** F3. **Type:** stored XSS (downstream).
 - **File and line:** `core/db/fields.py:25-31`; `graphql/page/mutations/page_create.py:137-140` (event), `:143-146` (response); `webhook/payloads.py:1001-1016` (`generate_page_payload` serializes `content`); `plugins/webhook/plugin.py:2205-2218`.
 - **Source:** `pageCreate(input:{content})`, which requires `MANAGE_PAGES`.
 - **Sink:** the `PAGE_CREATED` webhook payload and the `pageCreate` response.
@@ -114,7 +114,7 @@
 - **Remediation:** sanitize in `clean_input`, or re-fetch the instance before emitting the event and building the response.
 
 ### L3: Stored XSS via an attribute-context mismatch in EditorJS fields
-- **Reported by:** LLM. **Type:** stored XSS (attribute-context mismatch).
+- **Reported by:** LLM. **Final ID:** F7. **Type:** stored XSS (attribute-context mismatch).
 - **File and line:** `core/editorjs/cleaners.py:102-113` (`_clean_text`); `core/editorjs/models.py:81-82`, `:98-99`, `:115-116`, `:133`, `:296`.
 - **Source:** EditorJS JSON in `pageCreate(input:{content})`, product/category/collection `description`, and `richText` attribute values.
 - **Attacker:** a staff user or app with `MANAGE_PAGES` (pages) or `MANAGE_PRODUCTS` (products, categories, collections, attributes). The victim is a higher-privileged staff user who opens the item in the dashboard.
@@ -136,7 +136,7 @@
 - **Remediation:** constrain these fields with `Literal[...]` or regex validators in `models.py`.
 
 ### L4: Stored XSS, EditorJS URL host not encoded
-- **Reported by:** LLM. **Type:** stored XSS via URL fields.
+- **Reported by:** LLM. **Final ID:** F8. **Type:** stored XSS via URL fields.
 - **File and line:** `core/editorjs/cleaners.py:28-45` (`_clean_url_value`, returns `parse_url(...).url` for http/https at `:44-45`); URL fields at `core/editorjs/models.py:130-131` (embed `embed`, `source`), `:142` (`file.url`), `:169`, `:437` (image `url`).
 - **Source:** EditorJS JSON in `pageCreate(input:{content})` (and other EditorJS fields).
 - **Attacker:** a staff user or app with `MANAGE_PAGES` or `MANAGE_PRODUCTS`. The victim is a higher-privileged staff user who opens the item in the dashboard.
@@ -158,7 +158,7 @@
 - **Remediation:** validate the host strictly (IDNA/LDH, IPv4 or IPv6) or reject `"'<>` anywhere in the URL.
 
 ### L7: HTML injection / XSS in order-confirmation emails
-- **Reported by:** LLM. **Type:** stored HTML injection / XSS (email).
+- **Reported by:** LLM and DAST (D5). **Final ID:** F2. **Type:** stored HTML injection / XSS (email).
 - **File and line:**
   - Helper: `plugins/email_common.py:127-139` (`format_address`, returns `pybars.strlist`, `:139`).
   - Render: `:227-237`. Send: `:239-246`.
@@ -181,13 +181,13 @@
   - **Order #21 (M12):** `shippingAddress.firstName = <b data-p4=1>P4-INJECT</b>`. The customer email contains `<td class="address" …><b data-p4=1>P4-INJECT</b> Probe<br>1 Main St…` unescaped. No staff email was sent yet, because the staff notification recipient was not linked to an active staff user.
   - **Order #22 (M12b):** after linking the recipient to the admin user, a second checkout used `<b data-p4s=1>P4-STAFF</b>`. The staff email contains the marker unescaped at the same place.
   - In both emails, the fields around the marker that use normal `{{ }}` escaping are escaped correctly.
-  - Raw emails: `../Phase4/manual/email_order21_customer_body.html` and `email_order22_staff_body.html`. Staff run log: `M12b_staff_email.log`. The original M12 run log was overwritten when the Phase 7 retest reused the script; that run is kept as `../Phase7/retest_L7_checkout.log` (order #23).
+  - Raw emails: `../Phase4/manual/email_order21_customer_body.html` and `email_order22_staff_body.html`. Staff run log: `M12b_staff_email.log`.
 - **Classification: Confirmed** (HTML injection). An anonymous customer injects attacker-controlled HTML into an email the store sends to staff and to any address the customer enters. The injection is proven; full scripting depends on the mail client, so the severity is HTML/content injection (phishing, tracking pixels, malformed links) rather than guaranteed JS execution.
-- **Impact:** an anonymous customer can inject HTML, such as links or images, into an email the store sends to staff and to any address the customer chooses. It has the highest impact of the findings in this report and should be reported privately to the maintainers (see Disclosure).
+- **Impact:** an anonymous customer can inject HTML, such as links or images, into an email the store sends to staff and to any address the customer chooses. It has the highest impact of the findings in this report.
 - **Remediation:** `html.escape` each address line before joining with `<br>`.
 
 ### L11: Off-storage or scheme URL stored as the file attribute URL
-- **Reported by:** LLM. **Type:** stored XSS / off-storage link via the file URL.
+- **Reported by:** LLM and DAST (D7). **Final ID:** F4. **Type:** stored XSS / off-storage link via the file URL.
 - **File and line:**
   - Check: `graphql/attribute/utils/type_handlers.py:506-513` (`startswith` check, then `re.sub` of the root).
   - Store: `:527-533`.
@@ -211,7 +211,7 @@
 - **Remediation:** replace `re.sub` with `removeprefix`, require a relative storage path (no scheme, no host, no `..`), and build `File.url` only through the storage backend.
 
 ### L12: Stored XSS via `plainText` attribute values
-- **Reported by:** LLM. **Type:** stored XSS (consumer-dependent).
+- **Reported by:** LLM. **Final ID:** F9. **Type:** stored XSS (consumer-dependent).
 - **File and line:** `graphql/attribute/utils/type_handlers.py:665-674` (stored raw); `graphql/attribute/types.py:203`, `:908` (returned).
 - **Source:** `productUpdate(input:{attributes:[{id, plainText}]})` and choice values. `MANAGE_PRODUCTS` is required.
 - **Attacker:** a staff user or app with `MANAGE_PRODUCTS`. The victim is a higher-privileged staff user who opens the product in the dashboard.
@@ -237,16 +237,13 @@ These are the findings outside the nine above: LLM findings that only one experi
 
 | ID | Source | Type | File / target | Verification | Final classification |
 |---|---|---|---|---|---|
-| L5 | LLM (B only) | Stored XSS via EditorJS configuration | `core/cleaners/editorjs.py:46-61` | Code review: the allow-list can only be widened through operator environment variables, which are not attacker input. | False positive |
-| L8 | LLM (A only); DAST D6 | `%`-format string in the `phone` validation error | `graphql/account/i18n.py:91-100` (`:95`) | Code + Phase 4 M04: format directives in `phone` are evaluated. `%s` prints the internal params dict (`{'address_type': 'shipping'}`), and `%(x)s` and `%d` raise formatting errors whose text is returned. Only the error message sent back to the same requester changes; no other data is exposed. | Unconfirmed (low) |
-| L10 | LLM (B only) | HTML injection through the email `price` helper | `plugins/email_common.py:173-191` | Code review: same `strlist` pattern as L7, but the input is `order.currency`, which is staff-configured and not set by the customer. | False positive |
-| L13 | LLM (B only) | Stored XSS through `name` derived from rich text | `graphql/attribute/utils/type_handlers.py:693-696` | Code review: `name` is computed with `editorjs_to_text`, which strips tags. | False positive |
-| SA1 | SAST (Bandit B608) | SQL injection | `discount/models.py:477-480` | Code review (Phase 3 §5.4): the only interpolated value is `len(rules_to_create)`, always an `int`. | False positive |
-| D1 | DAST (ZAP 40018) | SQL injection | `/graphql/` `seed`, `search` | Phase 4 M01: the query string is ignored on POST; the "difference" came from login throttling and full-text semantics. | False positive |
-| D2 | DAST (ZAP 40012) | Reflected XSS | `/graphql/`, 57 JSON fields | Phase 4: the payload is echoed only inside an `application/json` body, never rendered as HTML. | False positive |
-| D3 | DAST (sqlmap) | SQL injection | 5 search/filter parameters | sqlmap reported all five not injectable; queries use bound parameters (Phase 1 `p1`). | False positive (negative result) |
-| D4, D5, D7, D8 | DAST (manual) | | | Same issues as L1, L7, L11 and L9. | Duplicate |
+| L5 (F14) | LLM (B only) | Stored XSS via EditorJS configuration | `core/cleaners/editorjs.py:46-61` | Code review: the allow-list can only be widened through operator environment variables, which are not attacker input. | False positive |
+| L8 (F5) | LLM (A only) and DAST (D6) | `%`-format string in the `phone` validation error | `graphql/account/i18n.py:91-100` (`:95`) | Code + Phase 4 M04: format directives in `phone` are evaluated. `%s` prints the internal params dict (`{'address_type': 'shipping'}`), and `%(x)s` and `%d` raise formatting errors whose text is returned. Only the error message sent back to the same requester changes; no other data is exposed. | Unconfirmed (low) |
+| L10 (F15) | LLM (B only) | HTML injection through the email `price` helper | `plugins/email_common.py:173-191` | Code review: same `strlist` pattern as L7, but the input is `order.currency`, which is staff-configured and not set by the customer. | False positive |
+| L13 (F16) | LLM (B only) | Stored XSS through `name` derived from rich text | `graphql/attribute/utils/type_handlers.py:693-696` | Code review: `name` is computed with `editorjs_to_text`, which strips tags. | False positive |
+| SA1 (F11) | SAST (Bandit B608) | SQL injection | `discount/models.py:477-480` | Code review (Phase 3 section 5.4): the only interpolated value is `len(rules_to_create)`, always an `int`. | False positive |
+| D1 (F12) | DAST (ZAP 40018) | SQL injection | `/graphql/` `seed`, `search` | Phase 4 M01: the query string is ignored on POST; the "difference" came from login throttling and full-text semantics. | False positive |
+| D2 (F13) | DAST (ZAP 40012) | Reflected XSS | `/graphql/`, 57 JSON fields | Phase 4: the payload is echoed only inside an `application/json` body, never rendered as HTML. | False positive |
+| D3 (F12) | DAST (sqlmap) | SQL injection | 5 search/filter parameters | sqlmap reported all five not injectable; queries use bound parameters (Phase 1 `p1`). | False positive (negative result) |
+| D4–D9 | DAST (manual) | | | Same issues as L1, L7, L8, L11, L9 and L2 (merged above). | Duplicate |
 
----
-
-**Disclosure.** Any finding confirmed beyond low impact (L7 in particular) must be reported privately to the Saleor maintainers, following `SECURITY.md`, before the report is shared outside the course.

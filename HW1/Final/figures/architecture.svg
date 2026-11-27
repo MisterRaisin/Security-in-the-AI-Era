@@ -1,80 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" font-family="Segoe UI, Arial, sans-serif" font-size="13">
   <defs>
     <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#475569"/></marker>
     <style>
-      .box{rx:8;stroke-width:1.5;}
+      .box{stroke-width:1.5;}
       .lbl{fill:#0f172a;font-weight:600;}
-      .sub{fill:#475569;font-size:11px;}
+      .sub{fill:#475569;font-size:11.5px;}
       .svc{fill:#eff6ff;stroke:#2563eb;}
       .data{fill:#f0fdf4;stroke:#16a34a;}
       .ext{fill:#fef3c7;stroke:#d97706;}
       .edge{stroke:#475569;stroke-width:1.4;fill:none;}
-      .etxt{fill:#334155;font-size:10.5px;}
+      .etxt{fill:#334155;font-size:11px;}
     </style>
   </defs>
-  <rect x="0" y="0" width="880" height="430" fill="#ffffff"/>
-  <text x="20" y="26" font-size="15" font-weight="700" fill="#0f172a">Saleor 3.23.50 — local test architecture (HW1)</text>
+  <rect x="0" y="0" width="900" height="440" fill="#ffffff"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#0f172a">Saleor local test architecture</text>
 
-  <!-- attacker -->
-  <rect class="box ext" x="20" y="70" width="150" height="70"/>
-  <text class="lbl" x="30" y="98">Attacker / client</text>
-  <text class="sub" x="30" y="116">anonymous (search,</text>
-  <text class="sub" x="30" y="130">checkout) · staff App</text>
+  <rect class="box ext" rx="8" x="20" y="70" width="170" height="74"/>
+  <text class="lbl" x="32" y="96">Client / attacker</text>
+  <text class="sub" x="32" y="115">anonymous: search, checkout</text>
+  <text class="sub" x="32" y="131">staff: token or App</text>
 
-  <!-- dashboard -->
-  <rect class="box ext" x="20" y="300" width="150" height="70"/>
-  <text class="lbl" x="30" y="328">Dashboard (React)</text>
-  <text class="sub" x="30" y="346">saleor-dashboard</text>
-  <text class="sub" x="30" y="360">3.23.46 · XSS sink</text>
+  <rect class="box ext" rx="8" x="20" y="290" width="170" height="74"/>
+  <text class="lbl" x="32" y="316">Dashboard (React)</text>
+  <text class="sub" x="32" y="335">saleor-dashboard 3.23.46</text>
+  <text class="sub" x="32" y="351">renders stored content</text>
 
-  <!-- API -->
-  <rect class="box svc" x="260" y="60" width="200" height="90"/>
-  <text class="lbl" x="272" y="88">GraphQL API (Django)</text>
-  <text class="sub" x="272" y="108">graphene · :8000/graphql/</text>
-  <text class="sub" x="272" y="124">resolvers, mutations,</text>
-  <text class="sub" x="272" y="138">nh3 / EditorJS / pybars</text>
+  <rect class="box svc" rx="8" x="320" y="60" width="220" height="94"/>
+  <text class="lbl" x="334" y="88">GraphQL API (Django)</text>
+  <text class="sub" x="334" y="108">POST :8000/graphql/</text>
+  <text class="sub" x="334" y="124">resolvers and mutations</text>
+  <text class="sub" x="334" y="140">nh3 / EditorJS sanitizer</text>
 
-  <!-- worker -->
-  <rect class="box svc" x="260" y="300" width="200" height="70"/>
-  <text class="lbl" x="272" y="328">Celery worker</text>
-  <text class="sub" x="272" y="346">email render + send</text>
-  <text class="sub" x="272" y="360">(pybars templates)</text>
+  <rect class="box svc" rx="8" x="320" y="290" width="220" height="74"/>
+  <text class="lbl" x="334" y="316">Celery worker</text>
+  <text class="sub" x="334" y="335">renders and sends emails</text>
+  <text class="sub" x="334" y="351">(pybars templates)</text>
 
-  <!-- postgres -->
-  <rect class="box data" x="560" y="60" width="150" height="70"/>
-  <text class="lbl" x="572" y="88">PostgreSQL 15</text>
-  <text class="sub" x="572" y="108">ORM (bound params)</text>
-  <text class="sub" x="572" y="122">tsvector / tsquery</text>
+  <rect class="box data" rx="8" x="680" y="50" width="190" height="70"/>
+  <text class="lbl" x="694" y="77">PostgreSQL 15</text>
+  <text class="sub" x="694" y="96">ORM with bound parameters</text>
+  <text class="sub" x="694" y="111">full-text search (tsquery)</text>
 
-  <!-- redis -->
-  <rect class="box data" x="560" y="160" width="150" height="56"/>
-  <text class="lbl" x="572" y="186">Redis 7</text>
-  <text class="sub" x="572" y="202">cache · Celery broker</text>
+  <rect class="box data" rx="8" x="680" y="160" width="190" height="56"/>
+  <text class="lbl" x="694" y="185">Redis 7</text>
+  <text class="sub" x="694" y="203">cache, Celery broker</text>
 
-  <!-- mail -->
-  <rect class="box ext" x="560" y="300" width="150" height="70"/>
-  <text class="lbl" x="572" y="328">Mailpit (test)</text>
-  <text class="sub" x="572" y="346">SMTP sink for the</text>
-  <text class="sub" x="572" y="360">email evidence (L7)</text>
+  <rect class="box ext" rx="8" x="680" y="290" width="190" height="74"/>
+  <text class="lbl" x="694" y="316">Mailpit</text>
+  <text class="sub" x="694" y="335">local SMTP sink that</text>
+  <text class="sub" x="694" y="351">captures sent emails</text>
 
-  <!-- edges -->
-  <path class="edge" d="M170,100 L256,100" marker-end="url(#arr)"/>
-  <text class="etxt" x="178" y="92">GraphQL POST</text>
-  <path class="edge" d="M460,105 L556,98" marker-end="url(#arr)"/>
-  <text class="etxt" x="470" y="90">SQL (params)</text>
-  <path class="edge" d="M460,120 L556,175" marker-end="url(#arr)"/>
-  <path class="edge" d="M360,150 L360,298" marker-end="url(#arr)"/>
-  <text class="etxt" x="366" y="230">enqueue task</text>
-  <path class="edge" d="M460,335 L556,335" marker-end="url(#arr)"/>
-  <text class="etxt" x="470" y="326">send email</text>
-  <path class="edge" d="M95,300 L95,142" marker-end="url(#arr)"/>
-  <text class="etxt" x="40" y="225">renders stored</text>
-  <text class="etxt" x="40" y="238">content (browser)</text>
-  <path class="edge" d="M170,330 L256,330" marker-end="url(#arr)"/>
-  <text class="etxt" x="178" y="322">GraphQL</text>
+  <path class="edge" d="M190,107 L316,107" marker-end="url(#arr)"/>
+  <text class="etxt" x="214" y="98">GraphQL request</text>
+  <path class="edge" d="M540,90 L676,86" marker-end="url(#arr)"/>
+  <text class="etxt" x="572" y="79">SQL</text>
+  <path class="edge" d="M540,130 L676,186" marker-end="url(#arr)"/>
+  <text class="etxt" x="560" y="178">queue task</text>
+  <path class="edge" d="M774,216 L774,232 L430,232 L430,286" marker-end="url(#arr)"/>
+  <text class="etxt" x="440" y="262">task picked up</text>
+  <path class="edge" d="M540,327 L676,327" marker-end="url(#arr)"/>
+  <text class="etxt" x="572" y="318">email (SMTP)</text>
+  <path class="edge" d="M190,315 L316,140" marker-end="url(#arr)"/>
+  <text class="etxt" x="200" y="245">GraphQL request</text>
 
-  <!-- legend -->
-  <rect x="20" y="398" width="14" height="14" class="box svc"/><text class="sub" x="40" y="410">Saleor service (analyzed)</text>
-  <rect x="235" y="398" width="14" height="14" class="box data"/><text class="sub" x="255" y="410">Datastore</text>
-  <rect x="360" y="398" width="14" height="14" class="box ext"/><text class="sub" x="380" y="410">Client / renderer / test tool</text>
+  <rect x="20" y="402" width="14" height="14" rx="3" class="box svc"/><text class="sub" x="40" y="414">Saleor service (analyzed)</text>
+  <rect x="240" y="402" width="14" height="14" rx="3" class="box data"/><text class="sub" x="260" y="414">Datastore</text>
+  <rect x="360" y="402" width="14" height="14" rx="3" class="box ext"/><text class="sub" x="380" y="414">Client, renderer or test tool</text>
 </svg>

@@ -9,7 +9,7 @@ index b27f79fa0c..2b9b5e07aa 100644
 -    Replaced with space: parentheses, &, |, !, :, <, >, ', *
 +    Replaced with space: everything else (incl. backslash and all tsquery
 +    metacharacters), using an allow-list so no operator or escape character
-+    can reach to_tsquery(). See HW1 Phase 7 (L1 / F1).
++    can reach to_tsquery().
      """
 -    return re.sub(r"[()&|!:<>\'*]", " ", word).strip()
 +    return re.sub(r"[^\w@.\-]", " ", word).strip()
@@ -29,7 +29,7 @@ index cdd2a1aaa9..e3979332ce 100644
      phone = address.get("phone")
      if include_phone and phone:
          address_lines.append(str(phone))
-+    # HW1 Phase 7 (L7 / F2): the helper returns pybars.strlist, which pybars emits
++    # The helper returns pybars.strlist, which pybars emits
 +    # without escaping. Address fields are attacker-controlled (anonymous checkout),
 +    # so each line must be HTML-escaped here before it is marked safe.
 +    address_lines = [html.escape(line) for line in address_lines]

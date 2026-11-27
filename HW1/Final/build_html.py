@@ -2,7 +2,7 @@
 - renders Markdown (markdown-it-py, with tables + heading anchors)
 - inlines figures/*.svg and base64-embeds local <img> (so the file is portable / PDF-ready)
 - adds a title block, auto table of contents, and print CSS
-Run from HW1/:  HW1/.venv/Scripts/python Final/build_html.py
+Run:  python Final/build_html.py
 """
 import base64, mimetypes, re, pathlib
 from markdown_it import MarkdownIt
@@ -34,6 +34,15 @@ def embed(m):
 
 # <img src="..." alt="..."> produced by markdown-it for ![alt](src)
 body = re.sub(r'<img src="([^"]+)" alt="([^"]*)"\s*/?>', embed, body)
+
+# Keep short table cells (IDs, Yes/No, short codes) on one line
+def nowrap(m):
+    inner = m.group(3)
+    txt = re.sub("<.*?>", "", inner).strip()
+    if len(txt) <= 14:
+        return f'<{m.group(1)}{m.group(2)} style="white-space:nowrap">{inner}</{m.group(1)}>'
+    return m.group(0)
+body = re.sub(r'<(td|th)([^>]*)>(.*?)</>', nowrap, body, flags=re.S)
 
 # Build a table of contents from h2/h3
 toc = []
@@ -67,10 +76,11 @@ html = f"""<!doctype html>
   p{{margin:10px 0;}}
   a{{color:var(--accent);text-decoration:none;}} a:hover{{text-decoration:underline;}}
   code{{background:var(--code);padding:1px 5px;border-radius:4px;font-size:85%;
-    font-family:"Cascadia Code",Consolas,monospace;}}
+    font-family:"Cascadia Code",Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;}}
   pre{{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;border:1px solid var(--line);}}
   pre code{{background:none;padding:0;font-size:12.5px;}}
-  table{{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px;display:block;overflow-x:auto;}}
+  table{{border-collapse:collapse;width:100%;margin:14px 0;font-size:13px;}}
+  td code{{overflow-wrap:break-word;}}
   th,td{{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}}
   th{{background:#f8fafc;font-weight:600;}}
   tr:nth-child(even) td{{background:#fcfdff;}}
@@ -88,14 +98,13 @@ html = f"""<!doctype html>
     .wrap{{max-width:none;padding:0 6mm;}}
     h2,h3{{break-after:avoid;}} .fig{{break-inside:avoid;}}
     table{{display:table;overflow:visible;font-size:10.5px;}} tr{{break-inside:avoid;}}
-    th,td{{padding:4px 6px;overflow-wrap:anywhere;}}
+    th,td{{padding:4px 6px;overflow-wrap:break-word;}}
     pre{{white-space:pre-wrap;overflow-wrap:anywhere;}}
     a{{color:var(--ink);}}
   }}
 </style></head>
 <body><div class="wrap">
   <div class="title"><h1>{title}</h1>
-    <div class="meta">Yuval Rosiner (209783786) &middot; Saar Zelevski (323131037) &middot; Security analysis of Saleor 3.23.50</div>
   </div>
   <div class="panel"><h3 style="margin-top:14px">Contents</h3>{toc_html}</div>
   {body}
