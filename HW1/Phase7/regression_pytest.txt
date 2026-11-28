@@ -1,0 +1,2 @@
+$ docker exec saleor-api-1 python -m pytest saleor/core/tests/test_search.py saleor/core/tests/test_postgresql_search.py saleor/plugins/tests/test_email_common.py -q
+86 passed, 11 warnings in 276.49s (0:04:36)

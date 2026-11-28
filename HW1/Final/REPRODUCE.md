@@ -30,7 +30,7 @@ Stop with `docker compose -f docker-compose.local.yml down` (add `-v` to delete 
 ## 2. Test setup
 
 ```bash
-docker run -d --name repro-mailpit --network saleor_default -p 8025:8025 axllent/mailpit:latest   # mail sink, web UI on :8025
+docker run -d --name repro-mailpit --network saleor_default -p 8025:8025 axllent/mailpit:v1.34.0   # mail sink (the version we used), web UI on :8025
 (cd dast/scripts && npm install)                                                      # playwright-core
 node dast/scripts/setup_apps.mjs       # two API accounts: scanner (all permissions), attacker (MANAGE_PRODUCTS, MANAGE_PAGES)
 node dast/scripts/setup_fixtures.mjs   # test attributes, product, page type
@@ -67,4 +67,16 @@ Manual tests (each writes its log and summary to `dast/manual/`):
 
 The scripts write their output to `sast/scan/`, `dast/scan/` and `dast/manual/`. The outputs we obtained are in the `SAST_DAST_Scans/` folder of the submission (`SAST_Bandit/`, `DAST_ZAP/`, `DAST_sqlmap/`, `DAST_manual_tests/`).
 
-`suggested_fixes.patch` contains the two fixes proposed in Section 9 of the report. Apply it from the `saleor/` folder with `git apply ../Reproduction/suggested_fixes.patch` (or `patch -p1`).
+## 5. Remediation retest
+
+`fixes.patch` contains the two fixes from Section 9 of the report.
+
+```bash
+(cd ../saleor && git apply ../Reproduction/fixes.patch)        # or: patch -p1 < ../Reproduction/fixes.patch
+docker compose -f docker-compose.local.yml restart api worker
+docker exec saleor-api-1 python -m pytest saleor/core/tests/test_search.py \
+    saleor/core/tests/test_postgresql_search.py saleor/plugins/tests/test_email_common.py -q
+node dast/scripts/retest_fixes.mjs     # F1 search inputs and F2 emails; writes dast/manual/retest_results.md
+bash sast/run_bandit.sh
+(cd ../saleor && git apply -R ../Reproduction/fixes.patch)     # back to the original code
+```

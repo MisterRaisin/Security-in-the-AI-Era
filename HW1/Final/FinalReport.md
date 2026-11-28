@@ -70,7 +70,7 @@ The API is then at `http://localhost:8000/graphql/` and the dashboard at `http:/
 - created two API accounts: a scanner with all permissions, and an "attacker" with only `MANAGE_PRODUCTS` and `MANAGE_PAGES`,
 - pointed the two email plugins at Mailpit and added a staff notification recipient.
 
-No application code was modified.
+No application code was modified, except for applying the two fixes in Section 9 to retest them.
 
 ### 2.4 Selected components
 
@@ -269,7 +269,7 @@ Bandit rules match code patterns. They do not track data from an input to a sink
 |---|---|
 | OWASP ZAP 2.17.0 | Headless, GraphQL add-on. An exploration of the full schema with the passive scan, then an active scan with only the injection and XSS rules enabled. Strength high and threshold low for reflected and persistent XSS (40012, 40014), SQL injection (40018, 40022), OS command injection (90020) and template injection (90035); strength and threshold medium for the other injection rules (time-based SQL for other databases, NoSQL, LDAP, XPath, XXE, XSLT, expression language, CRLF, SSI, format string). All other rules off |
 | sqlmap 1.9.11 | `--level=5 --risk=3 --technique=BEUST --dbms=PostgreSQL` on five search and filter parameters |
-| Manual testing | GraphQL requests scripted in Node, Chrome to view the dashboard, Mailpit to read emails |
+| Manual testing | GraphQL requests scripted in Node, Chrome to view the dashboard, Mailpit v1.34.0 to read emails |
 
 ### 6.2 Application exploration
 Saleor has a single GraphQL endpoint, so a normal web crawler finds nothing to follow. ZAP's GraphQL add-on generated 2,473 operations from the schema. We decoded every response to see what actually ran:
@@ -623,29 +623,40 @@ For F1-F6 the LLM reported the issue first. The DAST "Yes" comes from manual tes
 
 ## 9. Remediation
 
-We recommend the following fixes for the two main confirmed vulnerabilities.
+We fixed the two main confirmed vulnerabilities, one injection and one HTML injection, at the root cause. To retest them we applied both fixes, restarted the API and the worker, and repeated the original tests.
 
 ### Vulnerability 1: `tsquery` injection (F1)
 - **Root cause:** `_sanitize_word` in `core/search.py:22` uses a deny-list that misses the backslash, the `tsquery` escape character.
-- **Current code:**
+- **Original code:**
   ```python
   return re.sub(r"[()&|!:<>\'*]", " ", word).strip()
   ```
-- **Suggested fix:** keep only safe characters, as the function's own docstring describes:
+- **Fixed code:** keep only safe characters, as the function's own docstring describes:
   ```python
   return re.sub(r"[^\w@.\-]", " ", word).strip()
   ```
 - **Why it works:** no operator or escape character can reach `to_tsquery`. Prefix, OR, NOT and phrase search still work, because Saleor adds those operators itself after cleaning each word.
+- **Regression test:** Saleor's own tests for search and email formatting (`core/tests/test_search.py`, `core/tests/test_postgresql_search.py`, `plugins/tests/test_email_common.py`): 86 passed, 0 failed.
+- **DAST retest (M03 inputs):**
+
+| `search` value | Before the fix | After the fix |
+|---|---|---|
+| `jui` | 4 products | 4 products |
+| `jui\` | 0 products | 4 products |
+| `"juice\"` | Error: there is no escaped character | 4 products |
+| `"apple juice\"` | Error: syntax error in tsquery | 1 product |
+| `"apple juice"` | 1 product | 1 product |
+| `coffee OR tea` | 3 products | 3 products |
 
 ### Vulnerability 2: HTML injection in order emails (F2)
 - **Root cause:** `format_address` in `plugins/email_common.py:127-139` returns `pybars.strlist`, which pybars prints without escaping, so customer address fields reach the email as HTML.
-- **Current code:**
+- **Original code:**
   ```python
   if inline is True:
       return pybars.strlist([", ".join(address_lines)])
   return pybars.strlist(["<br>".join(address_lines)])
   ```
-- **Suggested fix:** escape each line before it is marked safe (with `import html` at the top of the module):
+- **Fixed code:** escape each line before it is marked safe (with `import html` at the top of the module):
   ```python
   address_lines = [html.escape(line) for line in address_lines]
   if inline is True:
@@ -653,8 +664,16 @@ We recommend the following fixes for the two main confirmed vulnerabilities.
   return pybars.strlist(["<br>".join(address_lines)])
   ```
 - **Why it works:** the data is escaped at the exact point where it becomes "safe" HTML. This covers every template and every address field, and the `<br>` line breaks added by the helper still work.
+- **Regression test:** the same 86 tests, which include the `format_address` tests.
+- **DAST retest (M12):** a new guest checkout with `<b data-p4=1>P4-INJECT</b>` in `firstName` (order #26). The address block in both the customer and the staff email is now:
+  ```
+  &lt;b data-p4=1&gt;P4-INJECT&lt;/b&gt; Probe<br>1 Main St<br>NEW YORK, NY 10001<br>UNITED STATES<br>+12025550123
+  ```
 
-Both changes are also submitted as a patch file with the reproduction files. The fixes for the lower-severity issues are listed with each finding in Section 7.
+### SAST retest
+Bandit 1.9.4 with the same configuration reports 0 results for the two changed files. The scoped injection and XSS scan of the whole package still reports only SA1 (F11), so the fixes add no new result.
+
+The fixes for the lower-severity issues are listed with each finding in Section 7.
 
 ---
 
@@ -958,8 +977,8 @@ def get_old_channel_listing_ids(qunatity):
 The screenshot for F9 is in Section 7.
 
 ### Appendix H. Version, configuration and reproduction
-- **Application:** Saleor 3.23.50, commit `441357f16bac9cf38005b9447508a7cdfb80cc72`, with no code changes.
+- **Application:** Saleor 3.23.50, commit `441357f16bac9cf38005b9447508a7cdfb80cc72`. All findings were tested on the unchanged code; the fixes in Section 9 were applied only for the retest.
 - **Dashboard:** `ghcr.io/saleor/saleor-dashboard:3.23.46`.
 - **Configuration:** `DEBUG=True`, sample data loaded with `populatedb`, admin user `admin@example.com`.
-- **DAST additions:** a Mailpit container on the same Docker network, two API accounts (scanner and attacker), both email plugins pointed at Mailpit, and a staff notification recipient.
+- **DAST additions:** a Mailpit v1.34.0 container on the same Docker network, two API accounts (scanner and attacker), both email plugins pointed at Mailpit, and a staff notification recipient.
 - **Deployment:** the commands in Section 2.3. The submitted reproduction files contain the Docker Compose file, step-by-step instructions, and the scripts for the ZAP, sqlmap and manual tests.

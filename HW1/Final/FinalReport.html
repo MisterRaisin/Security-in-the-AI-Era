@@ -48,7 +48,7 @@
 <body><div class="wrap">
   <div class="title"><h1>LLM-Assisted Detection and Verification of Injection and XSS Vulnerabilities in Saleor</h1>
   </div>
-  <div class="panel"><h3 style="margin-top:14px">Contents</h3><ul class='toc'><li class="toc2"><a href="#1-executive-summary">1. Executive Summary</a></li><li class="toc2"><a href="#2-application-selection-and-description">2. Application Selection and Description</a></li><li class="toc3"><a href="#21-overview">2.1 Overview</a></li><li class="toc3"><a href="#22-technology-stack">2.2 Technology stack</a></li><li class="toc3"><a href="#23-installation-and-configuration">2.3 Installation and configuration</a></li><li class="toc3"><a href="#24-selected-components">2.4 Selected components</a></li><li class="toc2"><a href="#3-application-architecture-and-attack-surface">3. Application Architecture and Attack Surface</a></li><li class="toc3"><a href="#31-architecture-diagram">3.1 Architecture diagram</a></li><li class="toc3"><a href="#32-user-controlled-inputs">3.2 User-controlled inputs</a></li><li class="toc3"><a href="#33-source-to-sink-flows">3.3 Source-to-sink flows</a></li><li class="toc3"><a href="#34-attack-surface-summary">3.4 Attack surface summary</a></li><li class="toc2"><a href="#4-llm-based-vulnerability-discovery">4. LLM-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#41-configuration">4.1 Configuration</a></li><li class="toc3"><a href="#42-experiments-a-and-b">4.2 Experiments A and B</a></li><li class="toc3"><a href="#43-comparison-of-a-and-b">4.3 Comparison of A and B</a></li><li class="toc3"><a href="#44-llm-findings">4.4 LLM findings</a></li><li class="toc2"><a href="#5-sast-based-vulnerability-discovery">5. SAST-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#51-tool-and-configuration">5.1 Tool and configuration</a></li><li class="toc3"><a href="#52-results">5.2 Results</a></li><li class="toc3"><a href="#53-findings-table">5.3 Findings table</a></li><li class="toc3"><a href="#54-analysis">5.4 Analysis</a></li><li class="toc2"><a href="#6-dast-based-vulnerability-discovery">6. DAST-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#61-tools-and-configuration">6.1 Tools and configuration</a></li><li class="toc3"><a href="#62-application-exploration">6.2 Application exploration</a></li><li class="toc3"><a href="#63-results">6.3 Results</a></li><li class="toc3"><a href="#64-manual-testing">6.4 Manual testing</a></li><li class="toc3"><a href="#65-findings-table">6.5 Findings table</a></li><li class="toc2"><a href="#7-independent-verification-and-technical-analysis">7. Independent Verification and Technical Analysis</a></li><li class="toc3"><a href="#f1-injection-into-the-postgresql-tsquery-language">F1: injection into the PostgreSQL tsquery language</a></li><li class="toc3"><a href="#f2-html-injection-in-order-confirmation-emails">F2: HTML injection in order-confirmation emails</a></li><li class="toc3"><a href="#f3-page-content-sanitized-only-on-the-database-copy">F3: page content sanitized only on the database copy</a></li><li class="toc3"><a href="#f4-external-link-through-the-file-attribute-url">F4: external link through the file attribute URL</a></li><li class="toc3"><a href="#f5-format-string-in-the-phone-validation-error">F5: format string in the phone validation error</a></li><li class="toc3"><a href="#f6-url-scheme-not-checked-for-the-email-link">F6: URL scheme not checked for the email link</a></li><li class="toc3"><a href="#f7-editorjs-fields-without-a-value-allow-list">F7: EditorJS fields without a value allow-list</a></li><li class="toc3"><a href="#f8-editorjs-url-host-not-encoded">F8: EditorJS URL host not encoded</a></li><li class="toc3"><a href="#f9-raw-plain-text-attribute">F9: raw plain-text attribute</a></li><li class="toc3"><a href="#f10-sanitizer-bypass-on-bulk-update">F10: sanitizer bypass on bulk update</a></li><li class="toc3"><a href="#f11-f-string-sql-in-discounts">F11: f-string SQL in discounts</a></li><li class="toc3"><a href="#f12-zap-and-sqlmap-sql-injection-results">F12: ZAP and sqlmap SQL injection results</a></li><li class="toc3"><a href="#f13-zap-reflected-xss-in-json">F13: ZAP reflected XSS in JSON</a></li><li class="toc3"><a href="#f14-sanitizer-settings">F14: sanitizer settings</a></li><li class="toc3"><a href="#f15-price-email-helper">F15: price email helper</a></li><li class="toc3"><a href="#f16-attribute-name-from-rich-text">F16: attribute name from rich text</a></li><li class="toc2"><a href="#8-comparison-and-evaluation">8. Comparison and Evaluation</a></li><li class="toc3"><a href="#81-consolidated-findings-matrix">8.1 Consolidated findings matrix</a></li><li class="toc3"><a href="#82-discussion">8.2 Discussion</a></li><li class="toc2"><a href="#9-remediation">9. Remediation</a></li><li class="toc3"><a href="#vulnerability-1-tsquery-injection-f1">Vulnerability 1: tsquery injection (F1)</a></li><li class="toc3"><a href="#vulnerability-2-html-injection-in-order-emails-f2">Vulnerability 2: HTML injection in order emails (F2)</a></li><li class="toc2"><a href="#10-conclusions-and-recommendations">10. Conclusions and Recommendations</a></li><li class="toc2"><a href="#11-appendices">11. Appendices</a></li><li class="toc3"><a href="#appendix-a-llm-prompts">Appendix A. LLM prompts</a></li><li class="toc3"><a href="#appendix-b-llm-response-excerpt">Appendix B. LLM response (excerpt)</a></li><li class="toc3"><a href="#appendix-c-sast-report-scoped-bandit-scan-complete-output">Appendix C. SAST report (scoped Bandit scan, complete output)</a></li><li class="toc3"><a href="#appendix-d-dast-reports-summary">Appendix D. DAST reports (summary)</a></li><li class="toc3"><a href="#appendix-e-test-requests-and-responses">Appendix E. Test requests and responses</a></li><li class="toc3"><a href="#appendix-f-source-code-excerpts">Appendix F. Source-code excerpts</a></li><li class="toc3"><a href="#appendix-g-screenshots">Appendix G. Screenshots</a></li><li class="toc3"><a href="#appendix-h-version-configuration-and-reproduction">Appendix H. Version, configuration and reproduction</a></li></ul></div>
+  <div class="panel"><h3 style="margin-top:14px">Contents</h3><ul class='toc'><li class="toc2"><a href="#1-executive-summary">1. Executive Summary</a></li><li class="toc2"><a href="#2-application-selection-and-description">2. Application Selection and Description</a></li><li class="toc3"><a href="#21-overview">2.1 Overview</a></li><li class="toc3"><a href="#22-technology-stack">2.2 Technology stack</a></li><li class="toc3"><a href="#23-installation-and-configuration">2.3 Installation and configuration</a></li><li class="toc3"><a href="#24-selected-components">2.4 Selected components</a></li><li class="toc2"><a href="#3-application-architecture-and-attack-surface">3. Application Architecture and Attack Surface</a></li><li class="toc3"><a href="#31-architecture-diagram">3.1 Architecture diagram</a></li><li class="toc3"><a href="#32-user-controlled-inputs">3.2 User-controlled inputs</a></li><li class="toc3"><a href="#33-source-to-sink-flows">3.3 Source-to-sink flows</a></li><li class="toc3"><a href="#34-attack-surface-summary">3.4 Attack surface summary</a></li><li class="toc2"><a href="#4-llm-based-vulnerability-discovery">4. LLM-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#41-configuration">4.1 Configuration</a></li><li class="toc3"><a href="#42-experiments-a-and-b">4.2 Experiments A and B</a></li><li class="toc3"><a href="#43-comparison-of-a-and-b">4.3 Comparison of A and B</a></li><li class="toc3"><a href="#44-llm-findings">4.4 LLM findings</a></li><li class="toc2"><a href="#5-sast-based-vulnerability-discovery">5. SAST-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#51-tool-and-configuration">5.1 Tool and configuration</a></li><li class="toc3"><a href="#52-results">5.2 Results</a></li><li class="toc3"><a href="#53-findings-table">5.3 Findings table</a></li><li class="toc3"><a href="#54-analysis">5.4 Analysis</a></li><li class="toc2"><a href="#6-dast-based-vulnerability-discovery">6. DAST-Based Vulnerability Discovery</a></li><li class="toc3"><a href="#61-tools-and-configuration">6.1 Tools and configuration</a></li><li class="toc3"><a href="#62-application-exploration">6.2 Application exploration</a></li><li class="toc3"><a href="#63-results">6.3 Results</a></li><li class="toc3"><a href="#64-manual-testing">6.4 Manual testing</a></li><li class="toc3"><a href="#65-findings-table">6.5 Findings table</a></li><li class="toc2"><a href="#7-independent-verification-and-technical-analysis">7. Independent Verification and Technical Analysis</a></li><li class="toc3"><a href="#f1-injection-into-the-postgresql-tsquery-language">F1: injection into the PostgreSQL tsquery language</a></li><li class="toc3"><a href="#f2-html-injection-in-order-confirmation-emails">F2: HTML injection in order-confirmation emails</a></li><li class="toc3"><a href="#f3-page-content-sanitized-only-on-the-database-copy">F3: page content sanitized only on the database copy</a></li><li class="toc3"><a href="#f4-external-link-through-the-file-attribute-url">F4: external link through the file attribute URL</a></li><li class="toc3"><a href="#f5-format-string-in-the-phone-validation-error">F5: format string in the phone validation error</a></li><li class="toc3"><a href="#f6-url-scheme-not-checked-for-the-email-link">F6: URL scheme not checked for the email link</a></li><li class="toc3"><a href="#f7-editorjs-fields-without-a-value-allow-list">F7: EditorJS fields without a value allow-list</a></li><li class="toc3"><a href="#f8-editorjs-url-host-not-encoded">F8: EditorJS URL host not encoded</a></li><li class="toc3"><a href="#f9-raw-plain-text-attribute">F9: raw plain-text attribute</a></li><li class="toc3"><a href="#f10-sanitizer-bypass-on-bulk-update">F10: sanitizer bypass on bulk update</a></li><li class="toc3"><a href="#f11-f-string-sql-in-discounts">F11: f-string SQL in discounts</a></li><li class="toc3"><a href="#f12-zap-and-sqlmap-sql-injection-results">F12: ZAP and sqlmap SQL injection results</a></li><li class="toc3"><a href="#f13-zap-reflected-xss-in-json">F13: ZAP reflected XSS in JSON</a></li><li class="toc3"><a href="#f14-sanitizer-settings">F14: sanitizer settings</a></li><li class="toc3"><a href="#f15-price-email-helper">F15: price email helper</a></li><li class="toc3"><a href="#f16-attribute-name-from-rich-text">F16: attribute name from rich text</a></li><li class="toc2"><a href="#8-comparison-and-evaluation">8. Comparison and Evaluation</a></li><li class="toc3"><a href="#81-consolidated-findings-matrix">8.1 Consolidated findings matrix</a></li><li class="toc3"><a href="#82-discussion">8.2 Discussion</a></li><li class="toc2"><a href="#9-remediation">9. Remediation</a></li><li class="toc3"><a href="#vulnerability-1-tsquery-injection-f1">Vulnerability 1: tsquery injection (F1)</a></li><li class="toc3"><a href="#vulnerability-2-html-injection-in-order-emails-f2">Vulnerability 2: HTML injection in order emails (F2)</a></li><li class="toc3"><a href="#sast-retest">SAST retest</a></li><li class="toc2"><a href="#10-conclusions-and-recommendations">10. Conclusions and Recommendations</a></li><li class="toc2"><a href="#11-appendices">11. Appendices</a></li><li class="toc3"><a href="#appendix-a-llm-prompts">Appendix A. LLM prompts</a></li><li class="toc3"><a href="#appendix-b-llm-response-excerpt">Appendix B. LLM response (excerpt)</a></li><li class="toc3"><a href="#appendix-c-sast-report-scoped-bandit-scan-complete-output">Appendix C. SAST report (scoped Bandit scan, complete output)</a></li><li class="toc3"><a href="#appendix-d-dast-reports-summary">Appendix D. DAST reports (summary)</a></li><li class="toc3"><a href="#appendix-e-test-requests-and-responses">Appendix E. Test requests and responses</a></li><li class="toc3"><a href="#appendix-f-source-code-excerpts">Appendix F. Source-code excerpts</a></li><li class="toc3"><a href="#appendix-g-screenshots">Appendix G. Screenshots</a></li><li class="toc3"><a href="#appendix-h-version-configuration-and-reproduction">Appendix H. Version, configuration and reproduction</a></li></ul></div>
   
 <p><strong>Home Assignment 1, final report.</strong></p>
 <table>
@@ -215,7 +215,7 @@ docker compose -f docker-compose.local.yml up -d
 <li>created two API accounts: a scanner with all permissions, and an &quot;attacker&quot; with only <code>MANAGE_PRODUCTS</code> and <code>MANAGE_PAGES</code>,</li>
 <li>pointed the two email plugins at Mailpit and added a staff notification recipient.</li>
 </ul>
-<p>No application code was modified.</p>
+<p>No application code was modified, except for applying the two fixes in Section 9 to retest them.</p>
 <h3 id="24-selected-components">2.4 Selected components</h3>
 <table>
 <thead>
@@ -810,7 +810,7 @@ docker compose -f docker-compose.local.yml up -d
 </tr>
 <tr>
 <td>Manual testing</td>
-<td>GraphQL requests scripted in Node, Chrome to view the dashboard, Mailpit to read emails</td>
+<td>GraphQL requests scripted in Node, Chrome to view the dashboard, Mailpit v1.34.0 to read emails</td>
 </tr>
 </tbody>
 </table>
@@ -1538,35 +1538,84 @@ docker compose -f docker-compose.local.yml up -d
 </ol>
 <hr />
 <h2 id="9-remediation">9. Remediation</h2>
-<p>We recommend the following fixes for the two main confirmed vulnerabilities.</p>
+<p>We fixed the two main confirmed vulnerabilities, one injection and one HTML injection, at the root cause. To retest them we applied both fixes, restarted the API and the worker, and repeated the original tests.</p>
 <h3 id="vulnerability-1-tsquery-injection-f1">Vulnerability 1: <code>tsquery</code> injection (F1)</h3>
 <ul>
 <li><strong>Root cause:</strong> <code>_sanitize_word</code> in <code>core/search.py:22</code> uses a deny-list that misses the backslash, the <code>tsquery</code> escape character.</li>
-<li><strong>Current code:</strong><pre><code class="language-python">return re.sub(r&quot;[()&amp;|!:&lt;&gt;\'*]&quot;, &quot; &quot;, word).strip()
+<li><strong>Original code:</strong><pre><code class="language-python">return re.sub(r&quot;[()&amp;|!:&lt;&gt;\'*]&quot;, &quot; &quot;, word).strip()
 </code></pre>
 </li>
-<li><strong>Suggested fix:</strong> keep only safe characters, as the function's own docstring describes:<pre><code class="language-python">return re.sub(r&quot;[^\w@.\-]&quot;, &quot; &quot;, word).strip()
+<li><strong>Fixed code:</strong> keep only safe characters, as the function's own docstring describes:<pre><code class="language-python">return re.sub(r&quot;[^\w@.\-]&quot;, &quot; &quot;, word).strip()
 </code></pre>
 </li>
 <li><strong>Why it works:</strong> no operator or escape character can reach <code>to_tsquery</code>. Prefix, OR, NOT and phrase search still work, because Saleor adds those operators itself after cleaning each word.</li>
+<li><strong>Regression test:</strong> Saleor's own tests for search and email formatting (<code>core/tests/test_search.py</code>, <code>core/tests/test_postgresql_search.py</code>, <code>plugins/tests/test_email_common.py</code>): 86 passed, 0 failed.</li>
+<li><strong>DAST retest (M03 inputs):</strong></li>
 </ul>
+<table>
+<thead>
+<tr>
+<th><code>search</code> value</th>
+<th>Before the fix</th>
+<th>After the fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jui</code></td>
+<td>4 products</td>
+<td>4 products</td>
+</tr>
+<tr>
+<td><code>jui\</code></td>
+<td>0 products</td>
+<td>4 products</td>
+</tr>
+<tr>
+<td><code>&quot;juice\&quot;</code></td>
+<td>Error: there is no escaped character</td>
+<td>4 products</td>
+</tr>
+<tr>
+<td><code>&quot;apple juice\&quot;</code></td>
+<td>Error: syntax error in tsquery</td>
+<td>1 product</td>
+</tr>
+<tr>
+<td><code>&quot;apple juice&quot;</code></td>
+<td>1 product</td>
+<td>1 product</td>
+</tr>
+<tr>
+<td><code>coffee OR tea</code></td>
+<td>3 products</td>
+<td>3 products</td>
+</tr>
+</tbody>
+</table>
 <h3 id="vulnerability-2-html-injection-in-order-emails-f2">Vulnerability 2: HTML injection in order emails (F2)</h3>
 <ul>
 <li><strong>Root cause:</strong> <code>format_address</code> in <code>plugins/email_common.py:127-139</code> returns <code>pybars.strlist</code>, which pybars prints without escaping, so customer address fields reach the email as HTML.</li>
-<li><strong>Current code:</strong><pre><code class="language-python">if inline is True:
+<li><strong>Original code:</strong><pre><code class="language-python">if inline is True:
     return pybars.strlist([&quot;, &quot;.join(address_lines)])
 return pybars.strlist([&quot;&lt;br&gt;&quot;.join(address_lines)])
 </code></pre>
 </li>
-<li><strong>Suggested fix:</strong> escape each line before it is marked safe (with <code>import html</code> at the top of the module):<pre><code class="language-python">address_lines = [html.escape(line) for line in address_lines]
+<li><strong>Fixed code:</strong> escape each line before it is marked safe (with <code>import html</code> at the top of the module):<pre><code class="language-python">address_lines = [html.escape(line) for line in address_lines]
 if inline is True:
     return pybars.strlist([&quot;, &quot;.join(address_lines)])
 return pybars.strlist([&quot;&lt;br&gt;&quot;.join(address_lines)])
 </code></pre>
 </li>
 <li><strong>Why it works:</strong> the data is escaped at the exact point where it becomes &quot;safe&quot; HTML. This covers every template and every address field, and the <code>&lt;br&gt;</code> line breaks added by the helper still work.</li>
+<li><strong>Regression test:</strong> the same 86 tests, which include the <code>format_address</code> tests.</li>
+<li><strong>DAST retest (M12):</strong> a new guest checkout with <code>&lt;b data-p4=1&gt;P4-INJECT&lt;/b&gt;</code> in <code>firstName</code> (order #26). The address block in both the customer and the staff email is now:<pre><code>&amp;lt;b data-p4=1&amp;gt;P4-INJECT&amp;lt;/b&amp;gt; Probe&lt;br&gt;1 Main St&lt;br&gt;NEW YORK, NY 10001&lt;br&gt;UNITED STATES&lt;br&gt;+12025550123
+</code></pre>
+</li>
 </ul>
-<p>Both changes are also submitted as a patch file with the reproduction files. The fixes for the lower-severity issues are listed with each finding in Section 7.</p>
+<h3 id="sast-retest">SAST retest</h3>
+<p>Bandit 1.9.4 with the same configuration reports 0 results for the two changed files. The scoped injection and XSS scan of the whole package still reports only SA1 (F11), so the fixes add no new result.</p>
+<p>The fixes for the lower-severity issues are listed with each finding in Section 7.</p>
 <hr />
 <h2 id="10-conclusions-and-recommendations">10. Conclusions and Recommendations</h2>
 <p><strong>Which approach was most effective?</strong> The LLM for discovery: it reported every issue that was later confirmed, with accurate code references. It reasons about the application's own logic, such as a deny-list, an escaping helper or a URL check, which is where the real problems were. DAST, through manual testing, was the most effective for proof.</p>
@@ -2113,10 +2162,10 @@ if not validate_host(domain, settings.ALLOWED_CLIENT_HOSTS):
 <p>The screenshot for F9 is in Section 7.</p>
 <h3 id="appendix-h-version-configuration-and-reproduction">Appendix H. Version, configuration and reproduction</h3>
 <ul>
-<li><strong>Application:</strong> Saleor 3.23.50, commit <code>441357f16bac9cf38005b9447508a7cdfb80cc72</code>, with no code changes.</li>
+<li><strong>Application:</strong> Saleor 3.23.50, commit <code>441357f16bac9cf38005b9447508a7cdfb80cc72</code>. All findings were tested on the unchanged code; the fixes in Section 9 were applied only for the retest.</li>
 <li><strong>Dashboard:</strong> <code>ghcr.io/saleor/saleor-dashboard:3.23.46</code>.</li>
 <li><strong>Configuration:</strong> <code>DEBUG=True</code>, sample data loaded with <code>populatedb</code>, admin user <code>admin@example.com</code>.</li>
-<li><strong>DAST additions:</strong> a Mailpit container on the same Docker network, two API accounts (scanner and attacker), both email plugins pointed at Mailpit, and a staff notification recipient.</li>
+<li><strong>DAST additions:</strong> a Mailpit v1.34.0 container on the same Docker network, two API accounts (scanner and attacker), both email plugins pointed at Mailpit, and a staff notification recipient.</li>
 <li><strong>Deployment:</strong> the commands in Section 2.3. The submitted reproduction files contain the Docker Compose file, step-by-step instructions, and the scripts for the ZAP, sqlmap and manual tests.</li>
 </ul>
 
